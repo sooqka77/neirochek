@@ -230,6 +230,27 @@
             </div>
           </section>` : '';
 
+        const mv = r.mapsVisibility;
+        const mvOk = mv && (mv.rankings || []).filter(q => q.ok);
+        const mvRow = (x) => `<tr style="${x.isYou ? 'background:#FEF9C3;' : (x.isBrand ? 'background:#F1F5F9;' : '')}"><td class="mono">${x.pos}</td><td><b>${esc(x.title)}</b>${x.isAd ? ' <span class="badge" style="background:#FEF3C7;color:#B45309;">реклама</span>' : ''}${x.isYou ? ' ← вы' : (x.isBrand ? ' · ваша другая карточка' : '')}</td><td class="mono">${x.rating ? Number(x.rating).toFixed(1) : '—'}</td><td class="mono">${x.ratingCount || 0}</td></tr>`;
+        const mvOwn = mv ? (mv.brandCards || []).filter(c => c.sameNiche) : [];
+        const mvNs = mv ? (mv.brandCards || []).filter(c => !c.sameNiche) : [];
+        const mapsVisBlock = mvOk && mvOk.length ? `
+          <section class="card" id="part-search">
+            <span class="eyebrow">Поиск глазами клиента · Яндекс Карты</span>
+            <h2 style="font-size:20px;margin-bottom:6px;">Что видит человек рядом, когда ищет без вашего названия</h2>
+            <p class="hint" style="margin-bottom:10px;">Срез ${esc(String(mv.checkedAt || '').slice(0, 10))} с точки на карте у вашей карточки. Выдача зависит от того, где стоит человек; повторяйте замер раз в две недели.</p>
+            <div class="split-2">
+              ${mvOk.map(q => `<div><b>«${esc(q.query)}»</b> — ${q.position ? `вы на ${q.position}-м месте` : (q.brandPosition ? `ваша другая карточка на ${q.brandPosition}-м месте` : 'вас нет в первых 15')}
+                <div class="tbl-wrap"><table class="audit-tbl" style="min-width:0;"><thead><tr><th>#</th><th>Место</th><th>★</th><th>Оценок</th></tr></thead><tbody>${q.top.slice(0, 6).map(mvRow).join('')}</tbody></table></div></div>`).join('')}
+            </div>
+            ${mvOwn.length >= 2 ? `<div style="margin-top:14px;"><b>Карточки бренда: ${mvOwn.length}, вместе ${mv.brandTotals.ratingCount} оценок и ${mv.brandTotals.reviewCount} отзывов</b>
+              <div class="tbl-wrap"><table class="audit-tbl" style="min-width:0;"><thead><tr><th>Название</th><th>Адрес</th><th>★</th><th>Оценок</th><th>Отзывов</th></tr></thead><tbody>
+              ${mvOwn.map(c => `<tr style="${c.isYou ? 'background:#FEF9C3;' : ''}"><td><b>${esc(c.title)}</b>${c.isYou ? ' ← эта' : ''}</td><td>${esc(String(c.address || '').replace(/^Москва,\s*/, ''))}</td><td class="mono">${c.rating ? Number(c.rating).toFixed(1) : '—'}</td><td class="mono">${c.ratingCount || 0}</td><td class="mono">${c.reviewCount || 0}</td></tr>`).join('')}
+              </tbody></table></div></div>` : ''}
+            ${mvNs.length ? `<p class="hint" style="margin-top:10px;">Тёзки другого профиля рядом: ${mvNs.map(c => `«${esc(c.title)}» (${esc((c.categories || [])[0] || '')})`).join(', ')}.</p>` : ''}
+          </section>` : '';
+
         const drafts = Array.isArray(r.replyDrafts) ? r.replyDrafts : [];
         const draftsBlock = drafts.length ? `
           <section class="card" id="part-replies">
@@ -308,6 +329,8 @@
               </div>
             `).join('')}
           </section>
+
+          ${mapsVisBlock}
 
           <section class="card" id="part-maps">
             <span class="eyebrow">Часть 1 · Карты, 2ГИС, Zoon и Отзовик</span>
