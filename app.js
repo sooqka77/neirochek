@@ -758,7 +758,7 @@
         <div class="pillar-row">
           <span>${esc(pl.label)}</span>
           <div class="bar-track"></div>
-          <span class="mono" style="text-align:right;font-weight:700;color:var(--muted);">не проверено</span>
+          <span class="mono" style="text-align:right;font-weight:700;color:var(--muted);white-space:nowrap;font-size:12px;justify-self:end;">не проверено</span>
         </div>`;
       }
       const pct = Math.round((pl.score / pl.max) * 100);
