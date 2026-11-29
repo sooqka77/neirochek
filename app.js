@@ -254,6 +254,19 @@
     if (noteText) $('scan-note').textContent = noteText;
   }
 
+  /* Вид занятий из отметок карточки: «футбол» + «дети» → «секция по футболу для детей» */
+  const ACTIVITY_DATIVE = { 'футбол': 'футболу', 'хоккей': 'хоккею', 'плавание': 'плаванию', 'бокс': 'боксу', 'теннис': 'теннису', 'баскетбол': 'баскетболу', 'волейбол': 'волейболу', 'гимнастика': 'гимнастике', 'художественная гимнастика': 'художественной гимнастике', 'танцы': 'танцам', 'шахматы': 'шахматам', 'робототехника': 'робототехнике', 'каратэ': 'каратэ', 'дзюдо': 'дзюдо', 'самбо': 'самбо', 'тхэквондо': 'тхэквондо', 'фигурное катание': 'фигурному катанию', 'английский язык': 'английскому языку', 'программирование': 'программированию', 'рисование': 'рисованию' };
+  function activityTermFromCard(m) {
+    const at = m && m.attributes;
+    if (!at) return '';
+    const kind = (at.kinds || []).map(k => String(k).toLowerCase()).find(k => !/групп|индивид|занятия|персональ/.test(k));
+    if (!kind) return '';
+    const kids = (at.ages || []).some(a => /дет|подрост|малыш/i.test(a));
+    const dat = ACTIVITY_DATIVE[kind];
+    const base = dat ? `секция по ${dat}` : `занятия «${kind}»`;
+    return kids ? `${base} для детей` : base;
+  }
+
   async function runAutomatedCheck() {
     if (isScanning) return;
     const errEl = $('form-error');
@@ -291,6 +304,7 @@
     pt.siteSummary = '';
     pt.cardLoaded = false;
     pt.napChecked = false;
+    pt.activityTerm = '';
     saveState();
 
     const api = getBackendUrl();
@@ -338,6 +352,7 @@
               if (vk && !pt.vkUrl) pt.vkUrl = vk.href;
             }
             pt.cardLoaded = true;
+            pt.activityTerm = activityTermFromCard(m);
             if ((m.rating || 0) >= 4.7 && (m.reviewCount || 0) >= 20) pt.readiness.hasYandexStrong = true;
             if ((sem.recent30d || 0) >= 2) pt.readiness.reviewsFresh = true;
             if ((sem.replyRate || 0) >= 70) pt.readiness.ownerRepliesFacts = true;
