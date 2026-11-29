@@ -804,3 +804,18 @@ p { margin: 0; }
 .unk-actions .btn { min-width: 64px; }
 .cta-personal { margin: 6px 0 4px; padding-left: 20px; display: grid; gap: 7px; font-size: 15px; line-height: 1.45; color: #CBD5E1; max-width: 70ch; }
 .cta-personal b { color: #FFFFFF; }
+
+/* Акценты экрана результата: короче текст, вопросы — отдельной короткой карточкой */
+.f-more { margin-top: 6px; }
+.f-more > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--muted); list-style: none; display: inline-flex; gap: 4px; align-items: center; }
+.f-more > summary::-webkit-details-marker { display: none; }
+.f-more > summary::after { content: "▾"; font-size: 11px; }
+.f-more[open] > summary::after { content: "▴"; }
+.f-more .f-why { margin: 6px 0 0; }
+.unk-list { display: grid; gap: 0; margin-top: 10px; }
+.unk-row { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
+.unk-row:first-child { border-top: 0; }
+.unk-q b { display: block; font-size: 15px; }
+.unk-q span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.unk-row .unk-actions { margin-top: 0; flex-wrap: nowrap; }
+@media (max-width: 720px) { .unk-row { grid-template-columns: 1fr; gap: 8px; } }

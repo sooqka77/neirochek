@@ -115,8 +115,8 @@
       <section class="card" id="results-section">
         <div class="card-head">
           <div>
-            <span class="eyebrow">Результат проверки · Бренд + Небренд</span>
             <h2 style="font-size:22px;" id="res-title">Индекс видимости в ИИ</h2>
+            <p class="hint" id="res-addr" style="margin-top:2px;"></p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
             <button type="button" class="btn btn-outline btn-sm" id="btn-new-check">Проверить другую точку</button>
@@ -154,13 +154,11 @@
       <!-- 2. КОНКУРЕНТЫ И ИСТОЧНИКИ -->
       <section class="split-2">
         <div class="card">
-          <span class="eyebrow">Из живых ответов ИИ</span>
           <h3 style="font-size:18px;">Кого ИИ советует вместо вас</h3>
           <p class="hint" style="margin-top:4px;">Компании, которые выпали по запросам в вашем районе.</p>
           <div class="rank-list" id="comp-rank-list"></div>
         </div>
         <div class="card">
-          <span class="eyebrow">Карта пробелов цитирования</span>
           <h3 style="font-size:18px;">Откуда ИИ берёт ответы</h3>
           <p class="hint" style="margin-top:4px;">Площадки, на которые опираются нейросети.</p>
           <div class="rank-list" id="domain-rank-list"></div>
@@ -171,7 +169,6 @@
       <section class="card">
         <div class="card-head">
           <div>
-            <span class="eyebrow">Главные причины, почему ИИ выбирает конкурентов</span>
             <h2 style="font-size:20px;">Что исправить в первую очередь</h2>
           </div>
         </div>
@@ -194,7 +191,6 @@
 
       <!-- 4. ЯСНЫЙ ПЕРЕХОД К ОПЛАТЕ ПРЯМО ПОСЛЕ РЕЗУЛЬТАТА -->
       <section class="result-cta-card no-print">
-        <span class="pill" style="align-self:flex-start;background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.2);color:#FFFFFF;">СЛЕДУЮЩИЙ ШАГ · ГОТОВЫЕ РЕКОМЕНДАЦИИ И ВНЕДРЕНИЕ</span>
         <h3>Получите персональные рекомендации и готовые материалы, чтобы попасть в топ-3</h3>
         <p id="cta-generic">Бесплатная проверка показывает картину. В платном отчёте вы получаете пошаговый план под вашу точку, разбор 50 отзывов и конкурентов, готовые тексты, прайс, QR-помощник и код для сайта — внедряется за 15 минут.</p>
         <ul class="cta-personal hidden" id="cta-personal"></ul>
@@ -203,6 +199,13 @@
           <button type="button" class="btn btn-light" data-order-plan="Рекомендации по 1 каналу (250 ₽ · 1 точка)">План рекомендаций по ИИ — 250 ₽</button>
           <a class="btn btn-ghost-dark btn-sm" href="./konstrukterra.html" target="_blank" rel="noopener">Пример PRO-отчёта ↗</a>
         </div>
+      </section>
+
+      <!-- 4б. ЧТО НЕ ПРОВЕРИЛИ САМИ: короткие вопросы «да / нет» -->
+      <section class="card hidden" id="unk-section">
+        <h2 style="font-size:18px;">Уточните пару пунктов — индекс станет точнее</h2>
+        <p class="hint" style="margin-top:2px;">Это мы не смогли проверить автоматически.</p>
+        <div class="unk-list" id="unk-list"></div>
       </section>
 
       <!-- 5. ДЕТАЛИ И ИНСТРУМЕНТЫ (АККУРАТНО СВЁРНУТЫ — 0 ШУМА, 100% ЦЕННОСТИ) -->

@@ -485,15 +485,11 @@
       if (f.level === 'unknown') {
         const needsCard = ['hasYandexStrong', 'reviewsFresh', 'ownerRepliesFacts', 'reviewsHaveScenarios'].includes(f.key);
         return `
-        <div class="finding unknown">
-          <span class="f-tag unknown">${tag}</span>
-          <div>
-            <h4>${esc(f.title)}</h4>
-            <p class="f-why">${esc(f.fix)}</p>
-            <div class="unk-actions">${needsCard
-              ? '<button type="button" class="btn btn-outline btn-xs" data-unk-card="1">Добавить ссылку на карточку ↑</button>'
-              : `<button type="button" class="btn btn-outline btn-xs" data-unk-key="${esc(f.key)}" data-unk-answer="yes">Да</button><button type="button" class="btn btn-outline btn-xs" data-unk-key="${esc(f.key)}" data-unk-answer="no">Нет</button>`}</div>
-          </div>
+        <div class="unk-row">
+          <div class="unk-q"><b>${esc(f.title)}</b><span>${esc(f.fix)}</span></div>
+          <div class="unk-actions">${needsCard
+            ? '<button type="button" class="btn btn-outline btn-xs" data-unk-card="1">Добавить ссылку ↑</button>'
+            : `<button type="button" class="btn btn-outline btn-xs" data-unk-key="${esc(f.key)}" data-unk-answer="yes">Да</button><button type="button" class="btn btn-outline btn-xs" data-unk-key="${esc(f.key)}" data-unk-answer="no">Нет</button>`}</div>
         </div>`;
       }
       return `
@@ -501,8 +497,8 @@
           <span class="f-tag ${f.level}">${tag}</span>
           <div>
             <h4>${esc(f.title)}</h4>
-            <p class="f-why">${esc(f.why)}</p>
             <div class="f-fix"><b>Что сделать:</b> ${esc(f.fix)}</div>
+            ${f.why ? `<details class="f-more"><summary>Почему это важно</summary><p class="f-why">${esc(f.why)}</p></details>` : ''}
           </div>
         </div>
       `;
@@ -729,7 +725,9 @@
     const safePt = Object.assign({}, pt, { name: pt.name || 'Ваш бизнес', city: pt.city || 'Москва' });
     const audit = NeiroEngine.runGeoAudit(safePt);
 
-    $('res-title').textContent = safePt.name + (safePt.district ? ` · ${safePt.district}` : '');
+    $('res-title').textContent = safePt.name;
+    const addrEl = $('res-addr');
+    if (addrEl) addrEl.textContent = String(safePt.address || safePt.district || safePt.city || '').replace(/^Москва,\s*/, '');
     $('res-score').textContent = audit.totalScore;
     const stBadge = $('res-status');
     stBadge.textContent = audit.status.label;
@@ -805,24 +803,22 @@
     const cardUnknown = unknowns.filter(f => audit.cardKeys.includes(f.key));
     const otherUnknown = unknowns.filter(f => !audit.cardKeys.includes(f.key));
     const cardAsk = cardUnknown.length ? `
-        <div class="finding unknown">
-          <span class="f-tag unknown">Проверьте</span>
-          <div>
-            <h4>Карточка на Яндекс Картах и отзывы не проверены</h4>
-            <p class="f-why">Алиса берёт факты о местном бизнесе прежде всего из Яндекс Карт. Добавьте ссылку на вашу карточку — проверим рейтинг, свежесть отзывов, ответы и о чём пишут клиенты.</p>
-            <div class="unk-actions"><button type="button" class="btn btn-outline btn-xs" data-unk-card="1">Добавить ссылку на карточку ↑</button></div>
-          </div>
+        <div class="unk-row">
+          <div class="unk-q"><b>Карточка на Яндекс Картах и отзывы не проверены</b><span>Алиса берёт факты о местном бизнесе прежде всего из Карт. Добавьте ссылку — проверим рейтинг, свежие отзывы и ответы.</span></div>
+          <div class="unk-actions"><button type="button" class="btn btn-outline btn-xs" data-unk-card="1">Добавить ссылку ↑</button></div>
         </div>` : '';
-    $('top-findings').innerHTML = renderFindingsList(topIssues.length ? topIssues : audit.findings.slice(0, 3)) + (unknowns.length ? `
-      <div class="unk-box">
-        <h4 class="unk-title">Это мы не смогли проверить сами — ответьте, и индекс станет точнее</h4>
-        ${cardAsk}${otherUnknown.length ? renderFindingsList(otherUnknown) : ''}
-      </div>` : '');
+    $('top-findings').innerHTML = renderFindingsList(topIssues.length ? topIssues : audit.findings.filter(f => f.level !== 'unknown').slice(0, 3));
+    const unkSec = $('unk-section');
+    if (unkSec) {
+      unkSec.classList.toggle('hidden', !unknowns.length);
+      $('unk-list').innerHTML = cardAsk + (otherUnknown.length ? renderFindingsList(otherUnknown) : '');
+    }
     $('all-findings-label').textContent = `Показать все ${audit.findings.length} факторов GEO (критично: ${audit.counts.red}, улучшить: ${audit.counts.yellow}${audit.counts.unknown ? `, проверить: ${audit.counts.unknown}` : ''})`;
 
+    const listed = audit.findings.filter(f => f.level !== 'unknown');
     const filtered = state.findingFilter === 'all'
-      ? audit.findings
-      : audit.findings.filter(f => f.level === state.findingFilter);
+      ? listed
+      : listed.filter(f => f.level === state.findingFilter);
     $('res-findings').innerHTML = renderFindingsList(filtered);
 
     renderProArtifacts(safePt, audit);
