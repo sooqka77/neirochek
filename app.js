@@ -864,6 +864,19 @@
     });
     $('btn-print-report').addEventListener('click', () => window.print());
 
+    function planToTariff(plan) {
+      const planLow = String(plan || '').toLowerCase();
+      return planLow.includes('250') ? 'recs_250'
+        : planLow.includes('3 карточ') ? 'pack_3'
+        : planLow.includes('10 карточ') ? 'pack_10'
+        : planLow.includes('vip') || planLow.includes('5 000') ? 'vip_5000'
+        : 'pro_950';
+    }
+    function payLinkFor(tariffId) {
+      const links = (window.NEIRO_CONFIG && window.NEIRO_CONFIG.payLinks) || {};
+      return links[tariffId] || '';
+    }
+
     // Order / pricing modal
     const ordBack = $('order-backdrop');
     let selectedPlan = '';
@@ -873,7 +886,10 @@
         const pt = getPoint();
         $('order-plan-label').textContent = selectedPlan;
         $('ord-point').value = [pt.name, pt.district || pt.city, pt.yandexUrl || pt.siteUrl].filter(Boolean).join(' · ');
-        $('order-status').textContent = '';
+        const link = payLinkFor(planToTariff(selectedPlan));
+        $('order-status').textContent = link ? 'После оплаты пришлём отчёт на этот контакт в течение 24 часов.' : '';
+        const sub = document.querySelector('#order-form button[type="submit"]');
+        if (sub) sub.textContent = link ? `Оплатить ${planToTariff(selectedPlan) === 'recs_250' ? '250' : '950'} ₽ →` : 'Перейти к получению →';
         ordBack.classList.remove('hidden');
         trackEvent('order_open', { plan: selectedPlan });
       });
@@ -885,12 +901,7 @@
       const pointName = ($('ord-point').value || '').trim();
       const contact = ($('ord-contact').value || '').trim();
       const pt = getPoint();
-      const planLow = selectedPlan.toLowerCase();
-      const tariffId = planLow.includes('250') ? 'recs_250'
-        : planLow.includes('3 карточ') ? 'pack_3'
-        : planLow.includes('10 карточ') ? 'pack_10'
-        : planLow.includes('vip') || planLow.includes('5 000') ? 'vip_5000'
-        : 'pro_950';
+      const tariffId = planToTariff(selectedPlan);
       const api = getBackendUrl();
       const stEl = $('order-status');
       stEl.textContent = 'Сохраняем заявку...';
@@ -923,6 +934,13 @@
             return;
           }
         } catch (_) {}
+      }
+      const payLink = payLinkFor(tariffId);
+      if (payLink) {
+        trackEvent('pay_redirect', { plan: selectedPlan, tariffId });
+        stEl.textContent = 'Заявка сохранена. Открываем страницу оплаты...';
+        setTimeout(() => { window.location.href = payLink; }, 400);
+        return;
       }
       const txt = `Заявка NeiroScan (${selectedPlan}): ${pointName} | Контакт: ${contact}`;
       copyText(txt, 'Заявка отправлена и скопирована!');

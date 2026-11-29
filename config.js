@@ -5,7 +5,14 @@
  */
 window.NEIRO_CONFIG = {
   backendUrl: 'https://api.checkgeo.ru',
-  metrikaId: null
+  metrikaId: null,
+  /* Оплата по ссылкам PayKeeper (касса ООО «Нука»). Отчёт после оплаты выдаём вручную
+   * из /admin/stats по контакту заявки. Когда в geo-api появятся ключи ЮKassa,
+   * сервер вернёт mode:'payment' и ссылки ниже перестанут использоваться сами. */
+  payLinks: {
+    recs_250: 'https://lnk.paykeeper.ru/f2ankQ9d',
+    pro_950: 'https://lnk.paykeeper.ru/bD5EZrRT'
+  }
 };
 (function () {
   try {
