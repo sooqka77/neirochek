@@ -67,22 +67,21 @@
               <input type="text" id="g-district" placeholder="Например: Москва, Коммунарка">
             </div>
             <div class="field">
-              <label for="g-site">Сайт <span class="hint" style="font-weight:400;">(необязательно)</span></label>
-              <input type="text" id="g-site" inputmode="url" placeholder="vash-site.ru">
-            </div>
-            <div class="field">
-              <label for="g-yandex">Ссылка на Яндекс Карты <span class="hint" style="font-weight:400;">(необязательно)</span></label>
-              <input type="text" id="g-yandex" inputmode="url" placeholder="https://yandex.ru/maps/org/... или /profile/...">
-            </div>
-            <div class="field">
               <label for="g-niche">Ниша</label>
               <select id="g-niche"></select>
             </div>
             <div class="field">
-              <label for="g-usp">Главная услуга / фишка <span class="hint" style="font-weight:400;">(необязательно)</span></label>
-              <input type="text" id="g-usp" placeholder="Робототехника 6–12 лет, пробное 0 ₽">
+              <label for="g-site">Сайт <span class="hint" style="font-weight:400;">(необязательно)</span></label>
+              <input type="text" id="g-site" inputmode="url" placeholder="vash-site.ru">
             </div>
           </div>
+
+          <details style="margin-top:10px;">
+            <summary class="hint" style="cursor:pointer;font-size:13px;user-select:none;">+ Добавить ссылку на Яндекс Карты (для сверки карточки)</summary>
+            <div class="field" style="margin-top:8px;">
+              <input type="text" id="g-yandex" inputmode="url" placeholder="https://yandex.ru/maps/org/... или /profile/...">
+            </div>
+          </details>
 
           <div id="form-error" class="form-error hidden"></div>
 
@@ -225,6 +224,7 @@
 
         <div class="form-grid">
           <div class="field"><label for="g-city">Город</label><input type="text" id="g-city" placeholder="Москва"></div>
+          <div class="field"><label for="g-usp">Главная услуга / фишка</label><input type="text" id="g-usp" placeholder="Робототехника 6–12 лет, пробное 0 ₽"></div>
           <div class="field"><label for="g-address">Точный адрес</label><input type="text" id="g-address" placeholder="ул. Эдварда Грига, 5"></div>
           <div class="field"><label for="g-comp">Главный конкурент рядом</label><input type="text" id="g-comp" placeholder="Например: Яркие дети"></div>
           <div class="field"><label for="g-aliases">Синонимы / латиница</label><input type="text" id="g-aliases" placeholder="Квант, Kvant"></div>
