@@ -196,8 +196,13 @@
         .trim();
       // Балансируем незакрытую «
       if (cand.includes('«') && !cand.includes('»')) cand += '»';
+      cand = cand.split(/\s+\/\s+/)[0].trim();
+      // Мусор из ответов ИИ: «Не указано название», голые ссылки, обрывки
+      if (/^(не\s+указан|без\s+названия|название|нет\s+данных|неизвестн)/i.test(cand)) continue;
+      if (/^(https?:\/\/|www\.)|^[\w.-]+\.(ru|com|рф|net|org|su)\/?$/i.test(cand)) continue;
       if (cand.length >= 2 && cand.length <= 48 && !/^(источник|сайт[\s-]*источник|адрес|рейтинг|отзыв|цена|цены|плюс|минус|итого|почему|аргумент|сайт|особенност|совет|важно|формат|возраст|услуг|направлен|график|контакт|телефон|примечан|рекомендац|вывод|главное)/i.test(cand)) {
-        competitors.push(cand);
+        const norm = cand.toLowerCase().replace(/[«»"'\s]+/g, ' ').trim();
+        if (!competitors.some(c => c.toLowerCase().replace(/[«»"'\s]+/g, ' ').trim() === norm)) competitors.push(cand);
       }
     }
 
@@ -285,6 +290,36 @@
     { key: 'hasExternalMentions', pillar: 'entity', weight: 6, label: 'Есть упоминания на сторонних сайтах (подборки, районные паблики, партнёры)', why: 'Внешние упоминания — главный сигнал авторитетности для нейропоиска (аналог ссылок в классическом SEO).', fix: 'Разместитесь в 3–5 локальных медиа, районных Telegram-каналах с веб-версией и партнёрских подборках.' }
   ];
 
+  const UNKNOWN_QUESTIONS = {
+    hasYandexStrong: 'Добавьте ссылку на карточку Яндекс Карт — проверим рейтинг, отзывы и прайс сами.',
+    reviewsFresh: 'Добавьте ссылку на карточку Яндекс Карт — посчитаем свежие отзывы сами.',
+    ownerRepliesFacts: 'Добавьте ссылку на карточку Яндекс Карт — проверим ваши ответы на отзывы.',
+    reviewsHaveScenarios: 'Добавьте ссылку на карточку Яндекс Карт — разберём, о чём пишут клиенты.',
+    has2gisFull: 'У вас есть заполненная карточка в 2ГИС: описание, фото, график, ответы на отзывы?',
+    hasZoonOtzovik: 'Есть ваша карточка на Zoon, Отзовике или IRecommend?',
+    hasNicheCatalogs: 'Вы есть в профильных каталогах и подборках вашей ниши?',
+    napConsistent: 'Телефон, адрес и название совпадают на сайте, в Яндексе и 2ГИС?',
+    hasExternalMentions: 'О вас писали районные паблики, СМИ или партнёры (со ссылкой)?'
+  };
+  // Как звучит фактор, когда он НЕ выполнен (заголовки в READINESS_CHECKS описывают цель)
+  const MISS_LABELS = {
+    hasYandexStrong: 'Карточка на Яндекс Картах слабее, чем нужно ИИ (рейтинг 4,7+, 30+ отзывов, прайс)',
+    has2gisFull: 'Карточка в 2ГИС не заполнена полностью',
+    hasZoonOtzovik: 'Нет профилей на Zoon, Отзовике и IRecommend',
+    hasNicheCatalogs: 'Нет в профильных каталогах и подборках ниши',
+    reviewsHaveScenarios: 'В отзывах мало конкретики: услуга, возраст, район',
+    reviewsFresh: 'Мало свежих отзывов за последние 1–2 месяца',
+    ownerRepliesFacts: 'В ответах на отзывы нет услуг и района',
+    hasLocalPage: 'Нет отдельной страницы точки с адресом, районом и ценами',
+    hasFaqOnSite: 'На сайте нет блока «вопрос — ответ»',
+    hasSchemaLocal: 'На сайте нет разметки Schema.org для организации',
+    botsAllowed: 'robots.txt закрывает сайт от поисковых и ИИ-ботов',
+    hasLlmsTxt: 'Нет файла /llms.txt (необязательно)',
+    napConsistent: 'Название, адрес или телефон отличаются на сайте и в картах',
+    hasExternalMentions: 'Нет упоминаний на сторонних сайтах'
+  };
+  const CARD_KEYS = ['hasYandexStrong', 'reviewsFresh', 'ownerRepliesFacts', 'reviewsHaveScenarios'];
+
   function runGeoAudit(point) {
     const niche = NeiroData.NICHES[point.niche] || NeiroData.NICHES.other;
     const prompts = buildPromptMatrix(point);
@@ -292,27 +327,33 @@
 
     // 1. Считаем AI-Readiness (0–100)
     const pillars = {
-      sources: { key: 'sources', label: 'Карты и каталоги (Алиса/ИИ)', score: 0, max: 36 },
-      reviews: { key: 'reviews', label: 'Семантика и свежесть отзывов', score: 0, max: 25 },
-      tech: { key: 'tech', label: 'Сайт и разметка для ИИ', score: 0, max: 24 },
-      entity: { key: 'entity', label: 'Чистота бренда (Entity)', score: 0, max: 15 }
+      sources: { key: 'sources', label: 'Карты и каталоги (Алиса/ИИ)', score: 0, max: 36, unknown: 0 },
+      reviews: { key: 'reviews', label: 'Семантика и свежесть отзывов', score: 0, max: 25, unknown: 0 },
+      tech: { key: 'tech', label: 'Сайт и разметка для ИИ', score: 0, max: 24, unknown: 0 },
+      entity: { key: 'entity', label: 'Чистота бренда (Entity)', score: 0, max: 15, unknown: 0 }
     };
+    // Что не удалось проверить автоматически — не считаем ни плюсом, ни дырой (уходит в «Проверьте»)
+    const unknownMap = point.readinessUnknown || {};
 
     const findings = [];
     for (const chk of READINESS_CHECKS) {
-      if (readinessMap[chk.key]) {
+      if (unknownMap[chk.key] && !readinessMap[chk.key]) {
+        pillars[chk.pillar].unknown += chk.weight;
+        findings.push({ level: 'unknown', pillar: pillars[chk.pillar].label, key: chk.key, title: chk.label, why: chk.why, fix: UNKNOWN_QUESTIONS[chk.key] || 'Отметьте, если это уже сделано.', weight: 0 });
+      } else if (readinessMap[chk.key]) {
         pillars[chk.pillar].score += chk.weight;
         findings.push({ level: 'green', pillar: pillars[chk.pillar].label, title: chk.label, why: chk.why, fix: 'Поддерживать в актуальном состоянии.', weight: 0 });
       } else {
         const level = chk.weight >= 8 ? 'red' : 'yellow';
-        findings.push({ level, pillar: pillars[chk.pillar].label, title: chk.label, why: chk.why, fix: chk.fix, weight: chk.weight });
+        findings.push({ level, pillar: pillars[chk.pillar].label, key: chk.key, title: MISS_LABELS[chk.key] || chk.label, why: chk.why, fix: chk.fix, weight: chk.weight });
       }
     }
 
-    const readinessScore = clamp(
-      pillars.sources.score + pillars.reviews.score + pillars.tech.score + pillars.entity.score,
-      0, 100
-    );
+    const unknownTotal = pillars.sources.unknown + pillars.reviews.unknown + pillars.tech.unknown + pillars.entity.unknown;
+    for (const pl of Object.values(pillars)) pl.max -= pl.unknown;
+    const readinessScore = clamp(Math.round(
+      (pillars.sources.score + pillars.reviews.score + pillars.tech.score + pillars.entity.score) / Math.max(1, 100 - unknownTotal) * 100
+    ), 0, 100);
 
     // 2. Агрегируем реальные проверки промптов (полный текст ответа ИЛИ быстрый 1-тап статус с телефона)
     const promptResults = point.promptResults || {};
@@ -387,7 +428,11 @@
       ? clamp(Math.round(mentionRate * 0.40 + top3Rate * 0.15 + readinessScore * 0.45), 0, 100)
       : readinessScore;
 
-    const status =
+    const status = discoveryTested === 0 ? (
+      totalScore >= 75 ? { code: 'good', label: 'Хорошая готовность к ИИ', summary: 'Ответы нейросетей в этот раз получить не удалось — индекс посчитан по сайту и карточке. Запустите проверку ещё раз, чтобы увидеть, советует ли вас ИИ.' } :
+      totalScore >= 45 ? { code: 'mid', label: 'Частичная готовность к ИИ', summary: 'Ответы нейросетей в этот раз получить не удалось — индекс посчитан по сайту и карточке. Запустите проверку ещё раз, чтобы увидеть, советует ли вас ИИ.' } :
+      { code: 'bad', label: 'Низкая готовность к ИИ', summary: 'Ответы нейросетей в этот раз получить не удалось — индекс посчитан по сайту и карточке. Запустите проверку ещё раз, чтобы увидеть, советует ли вас ИИ.' }
+    ) :
       totalScore >= 75 ? { code: 'good', label: 'ИИ знает и советует вас', summary: 'Сильная видимость в нейросетях — удерживайте свежие отзывы, следите за галлюцинациями и расширяйте сценарии.' } :
       totalScore >= 45 ? { code: 'mid', label: 'Частичная видимость в ИИ', summary: 'ИИ упоминает вас не по всем сценариям: часть трафика уходит конкурентам из-за пробелов в каталогах и структуре сайта.' } :
       { code: 'bad', label: 'Невидимка для Алисы и ChatGPT', summary: 'По районным запросам нейросети советуют конкурентов. Хорошая новость: в малом бизнесе РФ это исправляется за 30–60 дней белыми шагами.' };
@@ -406,13 +451,15 @@
         present: checkDomainPresence(domain, point)
       }));
 
-    const lvlOrder = { red: 0, yellow: 1, green: 2 };
+    const lvlOrder = { red: 0, yellow: 1, unknown: 2, green: 3 };
     findings.sort((a, b) => lvlOrder[a.level] - lvlOrder[b.level] || b.weight - a.weight);
 
     return {
       niche,
       prompts,
       readinessScore,
+      unknownTotal,
+      cardKeys: CARD_KEYS,
       totalScore,
       status,
       pillars: Object.values(pillars),
@@ -420,7 +467,8 @@
       counts: {
         red: findings.filter(f => f.level === 'red').length,
         yellow: findings.filter(f => f.level === 'yellow').length,
-        green: findings.filter(f => f.level === 'green').length
+        green: findings.filter(f => f.level === 'green').length,
+        unknown: findings.filter(f => f.level === 'unknown').length
       },
       live: {
         testedCount,

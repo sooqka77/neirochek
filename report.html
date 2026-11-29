@@ -230,14 +230,29 @@
             </div>
           </section>` : '';
 
+        const drafts = Array.isArray(r.replyDrafts) ? r.replyDrafts : [];
+        const draftsBlock = drafts.length ? `
+          <section class="card" id="part-replies">
+            <span class="eyebrow">Готово к вставке</span>
+            <h2 style="font-size:20px;margin-bottom:6px;">Ответы на ${drafts.length} свежих отзывов без ответа</h2>
+            <p class="hint" style="margin-bottom:12px;">Прочитайте, поправьте под себя и вставьте в Яндекс Бизнесе → Отзывы. Ответ с названием и районом видят клиенты, поиск и нейросети — молчание они тоже видят.</p>
+            ${drafts.map((d, i) => `
+              <div class="script-card">
+                <div class="script-head"><b>${esc(d.author || 'Клиент')} · ${esc(String(d.rating || ''))}★ · ${esc(d.date || '')}</b><button type="button" class="btn btn-outline btn-sm no-print" data-copy-id="rd-${i}" data-copy-msg="Ответ скопирован!">Копировать ответ</button></div>
+                <p class="hint" style="margin:0 0 6px;">«${esc(String(d.review || '').replace(/^[«"\s]+|[»"\s]+$/g, '').slice(0, 260))}${String(d.review || '').length > 260 ? '…' : ''}»</p>
+                <div class="script-text" id="rd-${i}">${esc(d.reply)}</div>
+              </div>`).join('')}
+          </section>` : '';
+
+        const hasWeak = (r.competitors || []).some(c => c.weakness);
         const compBlock = (r.competitors && r.competitors.length) ? `
           <section class="card" id="part-comp">
             <span class="eyebrow">Конкурентная разведка</span>
             <h2 style="font-size:20px;margin-bottom:6px;">Кто забирает ваш спрос и «Приём конкурента → ваша адаптация»</h2>
             <div class="tbl-wrap"><table class="audit-tbl">
-              <thead><tr><th>Конкурент</th><th>Что работает у них</th><th>Слабое место</th><th>Ваша адаптация</th></tr></thead>
+              <thead><tr><th>Конкурент</th><th>Почему их видно</th>${hasWeak ? '<th>Слабое место</th>' : ''}<th>Что сделать вам</th></tr></thead>
               <tbody>
-                ${r.competitors.map(c => `<tr><td><b>${esc(c.name)}</b><br><span class="hint">${esc(c.where || '')}</span></td><td>${esc(c.strength)}</td><td>${esc(c.weakness)}</td><td><b>${esc(c.adaptation)}</b></td></tr>`).join('')}
+                ${r.competitors.map(c => `<tr><td><b>${esc(c.name)}</b><br><span class="hint">${esc(c.where || '')}</span></td><td>${esc(c.strength)}</td>${hasWeak ? `<td>${esc(c.weakness || '—')}</td>` : ''}<td><b>${esc(c.adaptation)}</b></td></tr>`).join('')}
               </tbody>
             </table></div>
           </section>` : '';
@@ -258,7 +273,7 @@
             <div class="wrap" style="padding:0;">
               <span class="eyebrow">${esc([p.city, p.address || p.district, p.siteUrl].filter(Boolean).join(' · '))}</span>
               <h1>${esc(p.name || 'Точка')}: <span class="hl">PRO-аудит Карты + ИИ</span></h1>
-              <p class="hero-lead">Автоматический комплексный разбор от <b>${esc(dt)}</b> (собран за ${(r.elapsedMs / 1000).toFixed(1)} сек · синтез: <code>${esc(r.synthProvider)}</code>). Внутри — живые данные, конкуренты, матрица запросов к ИИ и готовый пакет внедрения за 15 минут.</p>
+              <p class="hero-lead">Автоматический комплексный разбор от <b>${esc(dt)}</b>. Внутри — живые данные, конкуренты, матрица запросов к ИИ и готовый пакет внедрения за 15 минут.</p>
             </div>
           </section>
 
@@ -300,6 +315,7 @@
             <div class="findings-list">${findingsHtml(r.mapsFindings)}</div>
           </section>
 
+          ${draftsBlock}
           ${semBlock}
           ${compBlock}
 

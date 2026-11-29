@@ -289,6 +289,8 @@
     // Сбрасываем прошлые ответы при новом прогоне
     pt.promptResults = {};
     pt.siteSummary = '';
+    pt.cardLoaded = false;
+    pt.napChecked = false;
     saveState();
 
     const api = getBackendUrl();
@@ -335,10 +337,12 @@
               if (tg && !pt.tgUrl) pt.tgUrl = tg.href;
               if (vk && !pt.vkUrl) pt.vkUrl = vk.href;
             }
+            pt.cardLoaded = true;
             if ((m.rating || 0) >= 4.7 && (m.reviewCount || 0) >= 20) pt.readiness.hasYandexStrong = true;
             if ((sem.recent30d || 0) >= 2) pt.readiness.reviewsFresh = true;
             if ((sem.replyRate || 0) >= 70) pt.readiness.ownerRepliesFacts = true;
             if ((sem.strongThemes || []).length >= 2) pt.readiness.reviewsHaveScenarios = true;
+            pt.unansweredRecent30d = Number(sem.unansweredRecent30d) || 0;
             const unansNote = sem.unansweredRecent30d >= 2 ? ` (⚠ ${sem.unansweredRecent30d} свежих без ответа)` : '';
             summaryParts.push(`Я.Карты: ${m.rating || '—'} ★ · ${m.reviewCount || 0} отз.${unansNote}`);
           }
@@ -366,6 +370,7 @@
             // Проверка NAP-конфликта телефонов
             const yPh = String(data.yandexCard?.meta?.phones?.[0] || '').replace(/\D/g, '').slice(-10);
             const sPhList = (rep.phones || []).map(x => String(x).replace(/\D/g, '').slice(-10)).filter(Boolean);
+            if (yPh.length === 10 && sPhList.length) pt.napChecked = true;
             if (yPh.length === 10 && sPhList.length && !sPhList.includes(yPh)) {
               pt.readiness.napConsistent = false;
               summaryParts.push(`⚠ Разные телефоны: Я.Карты (${data.yandexCard.meta.phones[0]}) vs сайт (${rep.phones[0]})`);
@@ -380,6 +385,15 @@
       }
       doneSteps++;
       setProgress(true, (doneSteps / totalSteps) * 100, 'Карточка и сайт проверены · переходим к нейросетям...', '');
+    }
+
+    // Честный индекс: что не проверили автоматически — «Проверьте», а не ноль
+    {
+      const unk = {};
+      if (!pt.cardLoaded) ['hasYandexStrong', 'reviewsFresh', 'ownerRepliesFacts', 'reviewsHaveScenarios'].forEach(k => { if (!pt.readiness[k]) unk[k] = true; });
+      ['has2gisFull', 'hasZoonOtzovik', 'hasNicheCatalogs', 'hasExternalMentions'].forEach(k => { if (!pt.readiness[k]) unk[k] = true; });
+      if (!pt.napChecked && !pt.readiness.napConsistent) unk.napConsistent = true;
+      pt.readinessUnknown = unk;
     }
 
     if (!pt.name) pt.name = 'Ваш бизнес';
@@ -441,10 +455,47 @@
     $('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  /* Мостик к оплате: что именно получит эта точка — из её же результатов. */
+  function renderPersonalCta(pt, audit) {
+    const ul = $('cta-personal');
+    const gen = $('cta-generic');
+    if (!ul) return;
+    const l = audit.live || {};
+    const comps = (l.topCompetitors || []).slice(0, 3).map(c => `«${esc(c.name)}»`);
+    const PLATFORM_RE = /(zoon|2gis|yandex|otzovik|irecommend|jsprav|kidsreview|afisha|vk\.|banki|sravni|prodoctorov|napopravku|restoclub|tripadvisor|spr\.ru|orgpage|yell|flamp|dzen|vc\.ru|pikabu|mos\.ru|gosuslugi|avito|profi\.ru|uslugi)/i;
+    const doms = (l.topDomains || []).filter(d => !d.present && PLATFORM_RE.test(d.domain)).slice(0, 3).map(d => esc(d.domain));
+    const items = [];
+    if (comps.length) items.push(`<b>Почему нейросети советуют ${comps.join(', ')}</b> — и что сделать, чтобы называли вас рядом с ними.`);
+    if (doms.length) items.push(`<b>Как попасть туда, откуда ИИ берёт ответы</b>: ${doms.join(', ')}.`);
+    const unans = Number(pt.unansweredRecent30d) || 0;
+    if (unans >= 2) items.push(`<b>Готовые ответы на ${unans} отзывов без ответа</b> — с услугой и районом, чтобы их подхватывали поиск и ИИ.`);
+    items.push('<b>Готовый код и тексты для сайта</b>: разметка Schema.org, блок вопросов и ответов, заголовки — вставить за 15 минут.');
+    const ready = comps.length || doms.length || unans >= 2;
+    ul.innerHTML = items.slice(0, 5).map(s => `<li>${s}</li>`).join('');
+    ul.classList.toggle('hidden', !ready);
+    if (gen) gen.classList.toggle('hidden', !!ready);
+    const h = ul.closest('section') && ul.closest('section').querySelector('h3');
+    if (h) h.textContent = ready ? `Что будет в полном отчёте по «${pt.name || 'вашему бизнесу'}»` : 'Получите персональные рекомендации и готовые материалы, чтобы попасть в топ-3';
+  }
+
   function renderFindingsList(items) {
     if (!items.length) return '<p class="hint">В этой категории пунктов нет.</p>';
     return items.map(f => {
-      const tag = f.level === 'red' ? 'Критично' : f.level === 'yellow' ? 'Улучшить' : 'Готово';
+      const tag = f.level === 'red' ? 'Критично' : f.level === 'yellow' ? 'Улучшить' : f.level === 'unknown' ? 'Проверьте' : 'Готово';
+      if (f.level === 'unknown') {
+        const needsCard = ['hasYandexStrong', 'reviewsFresh', 'ownerRepliesFacts', 'reviewsHaveScenarios'].includes(f.key);
+        return `
+        <div class="finding unknown">
+          <span class="f-tag unknown">${tag}</span>
+          <div>
+            <h4>${esc(f.title)}</h4>
+            <p class="f-why">${esc(f.fix)}</p>
+            <div class="unk-actions">${needsCard
+              ? '<button type="button" class="btn btn-outline btn-xs" data-unk-card="1">Добавить ссылку на карточку ↑</button>'
+              : `<button type="button" class="btn btn-outline btn-xs" data-unk-key="${esc(f.key)}" data-unk-answer="yes">Да</button><button type="button" class="btn btn-outline btn-xs" data-unk-key="${esc(f.key)}" data-unk-answer="no">Нет</button>`}</div>
+          </div>
+        </div>`;
+      }
       return `
         <div class="finding ${f.level}">
           <span class="f-tag ${f.level}">${tag}</span>
@@ -704,6 +755,14 @@
     `;
 
     $('res-pillars').innerHTML = audit.pillars.map(pl => {
+      if (pl.max <= 0) {
+        return `
+        <div class="pillar-row">
+          <span>${esc(pl.label)}</span>
+          <div class="bar-track"></div>
+          <span class="mono" style="text-align:right;font-weight:700;color:var(--muted);">не проверено</span>
+        </div>`;
+      }
       const pct = Math.round((pl.score / pl.max) * 100);
       const cls = pct >= 70 ? 'good' : pct >= 40 ? 'mid' : 'bad';
       return `
@@ -735,14 +794,31 @@
       ? l.topDomains.map(d => `
           <div class="rank-row">
             <div><span class="mono" style="font-weight:700;">${esc(d.domain)}</span> <span class="hint">(${d.hits})</span></div>
-            <span class="gap-pill ${d.present ? 'ok' : 'miss'}">${d.present ? '✓ Вы есть' : '✕ Пробел'}</span>
+            <span class="gap-pill ${d.present ? 'ok' : 'miss'}">${d.present ? '✓ Вы есть' : '✕ Вас не нашли'}</span>
           </div>
         `).join('')
       : `<p class="hint" style="margin-top:8px;">Источники цитирования появятся после проверки ответов ИИ.</p>`;
 
-    const topIssues = audit.findings.filter(f => f.level !== 'green').slice(0, 3);
-    $('top-findings').innerHTML = renderFindingsList(topIssues.length ? topIssues : audit.findings.slice(0, 3));
-    $('all-findings-label').textContent = `Показать все ${audit.findings.length} факторов GEO (критично: ${audit.counts.red}, улучшить: ${audit.counts.yellow})`;
+    renderPersonalCta(pt, audit);
+    const topIssues = audit.findings.filter(f => f.level === 'red' || f.level === 'yellow').slice(0, 3);
+    const unknowns = audit.findings.filter(f => f.level === 'unknown');
+    const cardUnknown = unknowns.filter(f => audit.cardKeys.includes(f.key));
+    const otherUnknown = unknowns.filter(f => !audit.cardKeys.includes(f.key));
+    const cardAsk = cardUnknown.length ? `
+        <div class="finding unknown">
+          <span class="f-tag unknown">Проверьте</span>
+          <div>
+            <h4>Карточка на Яндекс Картах и отзывы не проверены</h4>
+            <p class="f-why">Алиса берёт факты о местном бизнесе прежде всего из Яндекс Карт. Добавьте ссылку на вашу карточку — проверим рейтинг, свежесть отзывов, ответы и о чём пишут клиенты.</p>
+            <div class="unk-actions"><button type="button" class="btn btn-outline btn-xs" data-unk-card="1">Добавить ссылку на карточку ↑</button></div>
+          </div>
+        </div>` : '';
+    $('top-findings').innerHTML = renderFindingsList(topIssues.length ? topIssues : audit.findings.slice(0, 3)) + (unknowns.length ? `
+      <div class="unk-box">
+        <h4 class="unk-title">Это мы не смогли проверить сами — ответьте, и индекс станет точнее</h4>
+        ${cardAsk}${otherUnknown.length ? renderFindingsList(otherUnknown) : ''}
+      </div>` : '');
+    $('all-findings-label').textContent = `Показать все ${audit.findings.length} факторов GEO (критично: ${audit.counts.red}, улучшить: ${audit.counts.yellow}${audit.counts.unknown ? `, проверить: ${audit.counts.unknown}` : ''})`;
 
     const filtered = state.findingFilter === 'all'
       ? audit.findings
@@ -769,8 +845,36 @@
     });
 
     // Синхронизация полей уточнения внутри tune-drawer
+    // Ответы «Да / Нет» на то, что не проверили автоматически
+    document.addEventListener('click', (e) => {
+      const cardBtn = e.target.closest && e.target.closest('[data-unk-card]');
+      if (cardBtn) {
+        const det = document.querySelector('#g-yandex') && document.querySelector('#g-yandex').closest('details');
+        if (det) det.open = true;
+        const inp = $('g-yandex');
+        if (inp) { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => inp.focus(), 350); }
+        return;
+      }
+      const b = e.target.closest && e.target.closest('[data-unk-key]');
+      if (!b) return;
+      const key = b.getAttribute('data-unk-key');
+      const pt = getPoint();
+      pt.readiness[key] = b.getAttribute('data-unk-answer') === 'yes';
+      if (pt.readinessUnknown) delete pt.readinessUnknown[key];
+      const cb = document.querySelector(`[data-readiness="${key}"]`);
+      if (cb) cb.checked = pt.readiness[key];
+      saveState();
+      renderDashboardOnly();
+      trackEvent('unknown_answer', { field: key, answer: b.getAttribute('data-unk-answer') });
+      showToast('Учли — индекс пересчитан');
+    });
     $('tune-drawer').addEventListener('input', () => { syncPointFromForm(); renderDashboardOnly(); });
-    $('tune-drawer').addEventListener('change', () => { syncPointFromForm(); renderDashboardOnly(); });
+    $('tune-drawer').addEventListener('change', (e) => {
+      const key = e.target && e.target.getAttribute && e.target.getAttribute('data-readiness');
+      const pt0 = getPoint();
+      if (key && pt0.readinessUnknown) delete pt0.readinessUnknown[key];
+      syncPointFromForm(); renderDashboardOnly();
+    });
 
     $('btn-new-check').addEventListener('click', () => {
       state.point = createBlankPoint();

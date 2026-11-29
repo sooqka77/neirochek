@@ -795,3 +795,12 @@ p { margin: 0; }
   .hero-wrap { background: none; border: 0; padding: 0 0 10px; }
   .card { box-shadow: none; border: 1px solid #CBD5E1; break-inside: avoid; }
 }
+
+.finding.unknown { border-left: 4px dashed #94A3B8; background: #F8FAFC; }
+.f-tag.unknown { background: #E2E8F0; color: #475569; }
+.unk-box { margin-top: 14px; padding: 14px; border: 1px dashed #CBD5E1; border-radius: 12px; background: #FFFFFF; display: grid; gap: 10px; }
+.unk-title { font-family: var(--display); font-size: 15px; margin: 0; }
+.unk-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.unk-actions .btn { min-width: 64px; }
+.cta-personal { margin: 6px 0 4px; padding-left: 20px; display: grid; gap: 7px; font-size: 15px; line-height: 1.45; color: #CBD5E1; max-width: 70ch; }
+.cta-personal b { color: #FFFFFF; }
