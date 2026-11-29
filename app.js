@@ -877,6 +877,14 @@
       return links[tariffId] || '';
     }
 
+    // Принимает ли сервер оплату онлайн (ключи ЮKassa в geo-api). Без них — режим заявки.
+    let payOnline = false;
+    (function probePayments() {
+      const api = getBackendUrl();
+      if (!api) return;
+      fetch(`${api}/health`).then(r => r.json()).then(h => { payOnline = !!(h && h.payments && h.payments.yookassa); }).catch(() => {});
+    })();
+
     // Order / pricing modal
     const ordBack = $('order-backdrop');
     let selectedPlan = '';
@@ -886,10 +894,11 @@
         const pt = getPoint();
         $('order-plan-label').textContent = selectedPlan;
         $('ord-point').value = [pt.name, pt.district || pt.city, pt.yandexUrl || pt.siteUrl].filter(Boolean).join(' · ');
-        const link = payLinkFor(planToTariff(selectedPlan));
-        $('order-status').textContent = link ? 'После оплаты пришлём отчёт на этот контакт в течение 24 часов.' : '';
+        const tid = planToTariff(selectedPlan);
+        const payable = payOnline && (tid === 'recs_250' || tid === 'pro_950');
+        $('order-status').textContent = payable ? 'Отчёт соберётся сам и откроется после оплаты, обычно за несколько минут.' : '';
         const sub = document.querySelector('#order-form button[type="submit"]');
-        if (sub) sub.textContent = link ? `Оплатить ${planToTariff(selectedPlan) === 'recs_250' ? '250' : '950'} ₽ →` : 'Перейти к получению →';
+        if (sub) sub.textContent = payable ? `Перейти к оплате ${tid === 'recs_250' ? '250' : '950'} ₽ →` : 'Отправить заявку →';
         ordBack.classList.remove('hidden');
         trackEvent('order_open', { plan: selectedPlan });
       });
@@ -904,7 +913,7 @@
       const tariffId = planToTariff(selectedPlan);
       const api = getBackendUrl();
       const stEl = $('order-status');
-      stEl.textContent = 'Сохраняем заявку...';
+      stEl.textContent = 'Готовим оплату...';
       if (api) {
         try {
           const r = await fetch(`${api}/api/orders/create`, {
@@ -914,6 +923,7 @@
               app: 'neiroscan',
               tariffId,
               contact,
+              email: contact,
               input: {
                 name: pt.name || pointName,
                 city: pt.city || '',
@@ -944,7 +954,7 @@
       }
       const txt = `Заявка NeiroScan (${selectedPlan}): ${pointName} | Контакт: ${contact}`;
       copyText(txt, 'Заявка отправлена и скопирована!');
-      stEl.textContent = '✓ Заявка принята! Мы свяжемся по указанному контакту.';
+      stEl.textContent = '✓ Заявка принята! Напишем на указанную почту.';
       setTimeout(() => ordBack.classList.add('hidden'), 1800);
     });
 
