@@ -241,7 +241,7 @@
             <h2 style="font-size:20px;margin-bottom:6px;">Что видит человек рядом, когда ищет без вашего названия</h2>
             <p class="hint" style="margin-bottom:10px;">Срез ${esc(String(mv.checkedAt || '').slice(0, 10))} с точки на карте у вашей карточки. Выдача зависит от того, где стоит человек; повторяйте замер раз в две недели.</p>
             <div class="split-2">
-              ${mvOk.map(q => `<div><b>«${esc(q.query)}»</b> — ${q.position ? `вы на ${q.position}-м месте` : (q.brandPosition ? `ваша другая карточка на ${q.brandPosition}-м месте` : 'вас нет в первых 15')}
+              ${mvOk.map(q => `<div><b>«${esc(q.query)}»</b> — ${q.position ? `вы на ${q.position}-м месте${q.youIsAd ? ' — за счёт рекламы' : ''}` : (q.brandPosition ? `ваша другая карточка на ${q.brandPosition}-м месте` : 'вас нет в первых 15')}
                 <div class="tbl-wrap"><table class="audit-tbl" style="min-width:0;"><thead><tr><th>#</th><th>Место</th><th>★</th><th>Оценок</th></tr></thead><tbody>${q.top.slice(0, 6).map(mvRow).join('')}</tbody></table></div></div>`).join('')}
             </div>
             ${mvOwn.length >= 2 ? `<div style="margin-top:14px;"><b>Карточки бренда: ${mvOwn.length}, вместе ${mv.brandTotals.ratingCount} оценок и ${mv.brandTotals.reviewCount} отзывов</b>
