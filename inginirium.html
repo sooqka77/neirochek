@@ -12,6 +12,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"></noscript>
   <link rel="stylesheet" href="styles.css">
   <style>
+    .finding code, .f-fix code, .f-why code { overflow-wrap: anywhere; }
     .dual-scores { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
     .score-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
     .score-card.maps { border-top: 3px solid #EAB308; }
@@ -84,6 +85,58 @@
       .card, .score-card { box-shadow: none; break-inside: avoid; }
     }
   </style>
+
+  <style>
+    .zb-board { background: var(--paper, #fff); border: 1px solid var(--line, #E2E2DC); border-radius: 16px; padding: 22px; margin: 22px 0; display: grid; grid-template-columns: 250px 1fr; gap: 26px; align-items: center; }
+    .zb-main { display: grid; justify-items: center; gap: 10px; text-align: center; }
+    .zb-ring { position: relative; }
+    .zb-ring svg { display: block; transform: rotate(-90deg); }
+    .zb-ring .val { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+    .zb-ring .val b { font-family: var(--display, inherit); font-weight: 800; line-height: 1; }
+    .zb-ring .val small { font-family: var(--mono, monospace); font-size: 12px; color: var(--muted, #575B62); margin-top: 4px; }
+    .zb-main .zb-ring .val b { font-size: 54px; }
+    .zb-status { display: inline-block; font-weight: 700; font-size: 14px; border-radius: 999px; padding: 5px 12px; }
+    .zb-status.mid { color: #92400E; background: #FEF3C7; } .zb-status.bad { color: #991B1B; background: #FEE2E2; } .zb-status.ok { color: #166534; background: #DCFCE7; }
+    .zb-main p { font-size: 14px; color: var(--muted, #575B62); margin: 0; max-width: 26ch; }
+    .zb-parts { display: grid; gap: 16px; }
+    .zb-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .zb-mini { display: grid; grid-template-columns: 86px 1fr; gap: 12px; align-items: center; background: var(--soft, #EFEFEA); border-radius: 12px; padding: 12px; }
+    .zb-mini .zb-ring .val b { font-size: 26px; }
+    .zb-mini .zb-mini-title { font-family: var(--body, inherit); font-size: 15.5px; font-weight: 700; margin: 0 0 3px; }
+    .zb-mini p { font-size: 13px; color: var(--muted, #575B62); margin: 0; line-height: 1.4; }
+    .zb-meter { display: grid; grid-template-columns: minmax(140px, 210px) 1fr 52px; gap: 10px; align-items: center; font-size: 14px; margin-top: 8px; }
+    .zb-meter:first-child { margin-top: 0; }
+    .zb-meter .t { height: 9px; background: #E2E8F0; border-radius: 99px; overflow: hidden; }
+    .zb-meter .f { height: 100%; border-radius: 99px; }
+    .zb-meter .n { font-family: var(--mono, monospace); font-size: 13px; text-align: right; }
+    .zb-f-good { background: #15803D; } .zb-f-mid { background: #D97706; } .zb-f-bad { background: #B91C1C; }
+    .zb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .zb-chip { font-size: 13.5px; border-radius: 999px; padding: 5px 11px; font-weight: 600; }
+    .zb-chip.ok { background: #DCFCE7; color: #166534; } .zb-chip.mid { background: #FEF3C7; color: #92400E; } .zb-chip.bad { background: #FEE2E2; color: #991B1B; }
+    .zb-label { font-size: 13px; color: var(--muted, #575B62); margin-bottom: 6px; }
+    .zb-sec { background: var(--paper, #fff); border: 1px solid var(--line, #E2E2DC); border-radius: 14px; padding: 20px; margin: 18px 0; }
+    .zb-sec h2 { font-size: 21px; line-height: 1.25; margin: 0 0 8px; }
+    .zb-sec h3 { font-size: 16.5px; margin: 16px 0 6px; }
+    .zb-sec p, .zb-sec li { font-size: 15px; line-height: 1.55; }
+    .zb-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .zb-tw { overflow-x: auto; border: 1px solid var(--line, #E2E2DC); border-radius: 10px; margin-top: 8px; }
+    .zb-t { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .zb-t th { text-align: left; padding: 8px 10px; background: var(--soft, #EFEFEA); font-family: var(--mono, monospace); font-size: 11px; text-transform: uppercase; color: var(--muted, #575B62); border-bottom: 1px solid var(--line, #E2E2DC); }
+    .zb-t td { padding: 8px 10px; border-bottom: 1px solid var(--line, #E2E2DC); vertical-align: top; }
+    .zb-t tr:last-child td { border-bottom: 0; }
+    .zb-t tr.zb-you td { background: #FEF9C3; }
+    .zb-t .m { font-family: var(--mono, monospace); white-space: nowrap; }
+    .zb-ad { display: inline-block; font-family: var(--mono, monospace); font-size: 12px; font-weight: 700; color: #B45309; background: #FEF3C7; border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+    .zb-new { display: inline-block; font-size: 12.5px; font-weight: 700; color: #3730A3; background: #E0E7FF; border-radius: 999px; padding: 3px 10px; }
+    .zb-warn { border: 1px solid #FECACA; background: #FFF9F9; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+    .zb-do { border: 1px solid #BBF7D0; background: #F7FDF9; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+    @media (max-width: 720px) {
+      .zb-board { grid-template-columns: 1fr; padding: 16px; gap: 18px; }
+      .zb-duo, .zb-grid2 { grid-template-columns: 1fr; }
+      .zb-meter { grid-template-columns: 1fr 80px 44px; }
+      .zb-sec { padding: 16px; }
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -117,6 +170,39 @@
   </section>
 
   <main class="wrap">
+
+    <div style="margin-top:6px;"><span class="zb-new">Обновлено 30 ноября 2026</span></div>
+
+  <section class="zb-board" aria-label="Индекс Инжинириума">
+    <div class="zb-main">
+      <div class="zb-ring"><svg width="176" height="176" viewBox="0 0 176 176" aria-hidden="true"><circle cx="88.0" cy="88.0" r="81.0" fill="none" stroke="#E5E7EB" stroke-width="14"/><circle cx="88.0" cy="88.0" r="81.0" fill="none" stroke="#D97706" stroke-width="14" stroke-linecap="round" stroke-dasharray="508.9" stroke-dashoffset="239.2"/></svg><div class="val"><b>53</b><small>из 100</small></div></div>
+      <span class="zb-status mid">Есть утечка клиентов</span>
+      <p>Отзывов стало больше, но на все свежие нет ответа, а по главному запросу вас нет в выдаче.</p>
+    </div>
+    <div class="zb-parts">
+      <div class="zb-duo"><div class="zb-mini"><div class="zb-ring"><svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#E5E7EB" stroke-width="9"/><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#15803D" stroke-width="9" stroke-linecap="round" stroke-dasharray="241.9" stroke-dashoffset="58.1"/></svg><div class="val"><b>76</b></div></div><div><h2 class="zb-mini-title">Яндекс Карты</h2><p>Индекс CheckGeo карточки в Коммунарке</p></div></div><div class="zb-mini"><div class="zb-ring"><svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#E5E7EB" stroke-width="9"/><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#B91C1C" stroke-width="9" stroke-linecap="round" stroke-dasharray="241.9" stroke-dashoffset="169.3"/></svg><div class="val"><b>30</b></div></div><div><h2 class="zb-mini-title">Нейросети</h2><p>Сайт и карточка готовы на 67, но не называют ни в одном ответе</p></div></div></div>
+      <div><div class="zb-meter"><span>Упаковка карточки</span><div class="t"><div class="f zb-f-mid" style="width:60%"></div></div><span class="n">15/25</span></div><div class="zb-meter"><span>Отзывы и их свежесть</span><div class="t"><div class="f zb-f-good" style="width:87%"></div></div><span class="n">26/30</span></div><div class="zb-meter"><span>Путь до записи</span><div class="t"><div class="f zb-f-mid" style="width:60%"></div></div><span class="n">12/20</span></div><div class="zb-meter"><span>Сайт для нейросетей</span><div class="t"><div class="f zb-f-bad" style="width:42%"></div></div><span class="n">10/24</span></div></div>
+      <div><div class="zb-label">Место в выдаче Карт рядом с Коммунаркой</div><div class="zb-chips"><span class="zb-chip mid">«программирование для детей» — 1-е за рекламу</span><span class="zb-chip bad">«робототехника для детей» — нет в топ-16</span><span class="zb-chip bad">«кружки для детей» — нет в топ-20</span></div></div>
+    </div>
+  </section>
+
+    <section class="zb-sec">
+      <h2>Что изменилось за два дня и что видно сейчас</h2>
+      <div class="zb-warn"><b>16 свежих отзывов за месяц — и ни на один нет ответа.</b> Отзывов стало 39, поток живой (16 за 30 дней), но ответов нет ни на один из новых. Шаблон ответа с районом и программой — в «Готовых материалах» ниже, а автоматический PRO-отчёт готовит отдельный ответ на каждый отзыв.</div>
+      <div class="zb-grid2">
+        <div><h3>«робототехника для детей» — нет в первых 16</h3><div class="zb-tw"><table class="zb-t"><thead><tr><th>#</th><th>Место</th><th>★</th><th>Оценок</th></tr></thead><tbody><tr class=""><td class="m">1</td><td>Миф</td><td class="m">5</td><td class="m">76</td></tr><tr class=""><td class="m">2</td><td>Спутник Гения<span class=zb-ad>реклама</span></td><td class="m">4,9</td><td class="m">25</td></tr><tr class=""><td class="m">3</td><td>Лига Роботов</td><td class="m">4,4</td><td class="m">7</td></tr><tr class=""><td class="m">4</td><td>Яркие дети<span class=zb-ad>реклама</span></td><td class="m">5</td><td class="m">240</td></tr><tr class=""><td class="m">5</td><td>Тризэй<span class=zb-ad>реклама</span></td><td class="m">5</td><td class="m">34</td></tr><tr class=""><td class="m">6</td><td>Конструктерра</td><td class="m">5</td><td class="m">31</td></tr></tbody></table></div></div>
+        <div><h3>«программирование для детей» — 1-е место — за счёт рекламы</h3><div class="zb-tw"><table class="zb-t"><thead><tr><th>#</th><th>Место</th><th>★</th><th>Оценок</th></tr></thead><tbody><tr class="zb-you"><td class="m">1</td><td><b>Инжинириум МГТУ имени Н. Э. Баумана</b><span class=zb-ad>реклама</span></td><td class="m">5</td><td class="m">48</td></tr><tr class=""><td class="m">2</td><td>5Левэлс<span class=zb-ad>реклама</span></td><td class="m">5</td><td class="m">80</td></tr><tr class=""><td class="m">3</td><td>Яркие дети<span class=zb-ad>реклама</span></td><td class="m">5</td><td class="m">240</td></tr><tr class=""><td class="m">4</td><td>PixИки</td><td class="m">5</td><td class="m">50</td></tr><tr class=""><td class="m">5</td><td>Миф</td><td class="m">5</td><td class="m">76</td></tr><tr class=""><td class="m">6</td><td>Детский центр Династия<span class=zb-ad>реклама</span></td><td class="m">5</td><td class="m">201</td></tr></tbody></table></div></div>
+      </div>
+      <h3>Две карточки бренда</h3>
+      <p>«Инжинириум МГТУ им. Баумана» в Коммунарке — 5,0, 48 оценок. В Южном Бутово (Скобелевская, 23, корп. 2) — 4,4, 19 оценок, 9 отзывов. Вторая карточка заметно слабее: родитель, который ищет «Инжинириум», видит рядом 5,0 и 4,4 и не понимает, это одно место или разные.</p>
+      <h3>Что ответила нейросеть Яндекса</h3>
+      <p>Четыре вопроса родителей из Коммунарки — про кружок робототехники, лучшие технические кружки, цены и сам Инжинириум. Во всех четырёх ответ «нет данных». На прямой вопрос про Инжинириум — «нет конкретной информации», совет искать на сайте МГТУ.</p>
+      <div class="zb-do"><b>Три дела на эту неделю.</b> 1) Ответить на 16 отзывов — с программой и районом. 2) Один телефон в карточке и на сайте (сейчас +7 968 439-49-90 в карточке и +7 936 173-66-46 на сайте) и ссылка на сайт через https. 3) Подтянуть карточку в Бутово: почему 4,4, ответы на её отзывы, тот же прайс и отметки, что в Коммунарке.</div>
+    </section>
+
+    <h2 style="font-size:22px;margin:28px 0 4px;">Подробный разбор от 28 ноября</h2>
+    <p class="hint" style="margin-bottom:12px;">Ниже — первая версия отчёта. Цифры в ней на 28.11; свежие — в блоке выше.</p>
+
     <!-- ДВА ИНДЕКСА -->
     <section class="dual-scores">
       <div class="score-card maps">

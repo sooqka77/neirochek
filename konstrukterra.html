@@ -158,6 +158,58 @@
       .card, .score-card { box-shadow: none; break-inside: avoid; }
     }
   </style>
+
+  <style>
+    .zb-board { background: var(--paper, #fff); border: 1px solid var(--line, #E2E2DC); border-radius: 16px; padding: 22px; margin: 22px 0; display: grid; grid-template-columns: 250px 1fr; gap: 26px; align-items: center; }
+    .zb-main { display: grid; justify-items: center; gap: 10px; text-align: center; }
+    .zb-ring { position: relative; }
+    .zb-ring svg { display: block; transform: rotate(-90deg); }
+    .zb-ring .val { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+    .zb-ring .val b { font-family: var(--display, inherit); font-weight: 800; line-height: 1; }
+    .zb-ring .val small { font-family: var(--mono, monospace); font-size: 12px; color: var(--muted, #575B62); margin-top: 4px; }
+    .zb-main .zb-ring .val b { font-size: 54px; }
+    .zb-status { display: inline-block; font-weight: 700; font-size: 14px; border-radius: 999px; padding: 5px 12px; }
+    .zb-status.mid { color: #92400E; background: #FEF3C7; } .zb-status.bad { color: #991B1B; background: #FEE2E2; } .zb-status.ok { color: #166534; background: #DCFCE7; }
+    .zb-main p { font-size: 14px; color: var(--muted, #575B62); margin: 0; max-width: 26ch; }
+    .zb-parts { display: grid; gap: 16px; }
+    .zb-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .zb-mini { display: grid; grid-template-columns: 86px 1fr; gap: 12px; align-items: center; background: var(--soft, #EFEFEA); border-radius: 12px; padding: 12px; }
+    .zb-mini .zb-ring .val b { font-size: 26px; }
+    .zb-mini .zb-mini-title { font-family: var(--body, inherit); font-size: 15.5px; font-weight: 700; margin: 0 0 3px; }
+    .zb-mini p { font-size: 13px; color: var(--muted, #575B62); margin: 0; line-height: 1.4; }
+    .zb-meter { display: grid; grid-template-columns: minmax(140px, 210px) 1fr 52px; gap: 10px; align-items: center; font-size: 14px; margin-top: 8px; }
+    .zb-meter:first-child { margin-top: 0; }
+    .zb-meter .t { height: 9px; background: #E2E8F0; border-radius: 99px; overflow: hidden; }
+    .zb-meter .f { height: 100%; border-radius: 99px; }
+    .zb-meter .n { font-family: var(--mono, monospace); font-size: 13px; text-align: right; }
+    .zb-f-good { background: #15803D; } .zb-f-mid { background: #D97706; } .zb-f-bad { background: #B91C1C; }
+    .zb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .zb-chip { font-size: 13.5px; border-radius: 999px; padding: 5px 11px; font-weight: 600; }
+    .zb-chip.ok { background: #DCFCE7; color: #166534; } .zb-chip.mid { background: #FEF3C7; color: #92400E; } .zb-chip.bad { background: #FEE2E2; color: #991B1B; }
+    .zb-label { font-size: 13px; color: var(--muted, #575B62); margin-bottom: 6px; }
+    .zb-sec { background: var(--paper, #fff); border: 1px solid var(--line, #E2E2DC); border-radius: 14px; padding: 20px; margin: 18px 0; }
+    .zb-sec h2 { font-size: 21px; line-height: 1.25; margin: 0 0 8px; }
+    .zb-sec h3 { font-size: 16.5px; margin: 16px 0 6px; }
+    .zb-sec p, .zb-sec li { font-size: 15px; line-height: 1.55; }
+    .zb-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .zb-tw { overflow-x: auto; border: 1px solid var(--line, #E2E2DC); border-radius: 10px; margin-top: 8px; }
+    .zb-t { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .zb-t th { text-align: left; padding: 8px 10px; background: var(--soft, #EFEFEA); font-family: var(--mono, monospace); font-size: 11px; text-transform: uppercase; color: var(--muted, #575B62); border-bottom: 1px solid var(--line, #E2E2DC); }
+    .zb-t td { padding: 8px 10px; border-bottom: 1px solid var(--line, #E2E2DC); vertical-align: top; }
+    .zb-t tr:last-child td { border-bottom: 0; }
+    .zb-t tr.zb-you td { background: #FEF9C3; }
+    .zb-t .m { font-family: var(--mono, monospace); white-space: nowrap; }
+    .zb-ad { display: inline-block; font-family: var(--mono, monospace); font-size: 12px; font-weight: 700; color: #B45309; background: #FEF3C7; border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+    .zb-new { display: inline-block; font-size: 12.5px; font-weight: 700; color: #3730A3; background: #E0E7FF; border-radius: 999px; padding: 3px 10px; }
+    .zb-warn { border: 1px solid #FECACA; background: #FFF9F9; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+    .zb-do { border: 1px solid #BBF7D0; background: #F7FDF9; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+    @media (max-width: 720px) {
+      .zb-board { grid-template-columns: 1fr; padding: 16px; gap: 18px; }
+      .zb-duo, .zb-grid2 { grid-template-columns: 1fr; }
+      .zb-meter { grid-template-columns: 1fr 80px 44px; }
+      .zb-sec { padding: 16px; }
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -200,6 +252,39 @@
   </section>
 
   <main class="wrap">
+
+    <div style="margin-top:6px;"><span class="zb-new">Обновлено 30 ноября 2026</span></div>
+
+  <section class="zb-board" aria-label="Индекс Конструктерры">
+    <div class="zb-main">
+      <div class="zb-ring"><svg width="176" height="176" viewBox="0 0 176 176" aria-hidden="true"><circle cx="88.0" cy="88.0" r="81.0" fill="none" stroke="#E5E7EB" stroke-width="14"/><circle cx="88.0" cy="88.0" r="81.0" fill="none" stroke="#D97706" stroke-width="14" stroke-linecap="round" stroke-dasharray="508.9" stroke-dashoffset="203.6"/></svg><div class="val"><b>60</b><small>из 100</small></div></div>
+      <span class="zb-status mid">Есть утечка клиентов</span>
+      <p>Сильнейшая карточка в нише, но по своему названию вас не найти, а без рекламы — и по детским запросам.</p>
+    </div>
+    <div class="zb-parts">
+      <div class="zb-duo"><div class="zb-mini"><div class="zb-ring"><svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#E5E7EB" stroke-width="9"/><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#15803D" stroke-width="9" stroke-linecap="round" stroke-dasharray="241.9" stroke-dashoffset="38.7"/></svg><div class="val"><b>84</b></div></div><div><h2 class="zb-mini-title">Яндекс Карты</h2><p>Индекс CheckGeo: 5,0, 65 оценок, отзывы каждую неделю</p></div></div><div class="zb-mini"><div class="zb-ring"><svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#E5E7EB" stroke-width="9"/><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#B91C1C" stroke-width="9" stroke-linecap="round" stroke-dasharray="241.9" stroke-dashoffset="154.8"/></svg><div class="val"><b>36</b></div></div><div><h2 class="zb-mini-title">Нейросети</h2><p>Сайт и карточка готовы на 80, но не называют ни в одном ответе</p></div></div></div>
+      <div><div class="zb-meter"><span>Упаковка карточки</span><div class="t"><div class="f zb-f-good" style="width:76%"></div></div><span class="n">19/25</span></div><div class="zb-meter"><span>Отзывы и их свежесть</span><div class="t"><div class="f zb-f-good" style="width:100%"></div></div><span class="n">30/30</span></div><div class="zb-meter"><span>Путь до записи</span><div class="t"><div class="f zb-f-mid" style="width:60%"></div></div><span class="n">12/20</span></div><div class="zb-meter"><span>Сайт для нейросетей</span><div class="t"><div class="f zb-f-bad" style="width:42%"></div></div><span class="n">10/24</span></div></div>
+      <div><div class="zb-label">Место в выдаче Карт в Ростове</div><div class="zb-chips"><span class="zb-chip mid">«робототехника для детей» — 1-е за рекламу</span><span class="zb-chip mid">«программирование для детей» — 1-е за рекламу</span><span class="zb-chip mid">«кружки для детей» — 3-е за рекламу</span><span class="zb-chip bad">«3D-моделирование для детей» — нет в топ-8</span></div></div>
+    </div>
+  </section>
+
+    <section class="zb-sec">
+      <h2>Что изменилось и что видно сейчас</h2>
+      <div class="zb-warn"><b>По названию «Конструктерра» Карты показывают «Конструктор»</b> (4,6, 161 оценка). Яндекс принимает ваше название за опечатку. Найти вас удаётся только запросом «Конструктерра детский центр» — и то это реклама. Родитель, который услышал о вас от знакомых, до вас не доходит.</div>
+      <div class="zb-grid2">
+        <div><h3>«робототехника для детей» — 1-е место — за счёт рекламы</h3><div class="zb-tw"><table class="zb-t"><thead><tr><th>#</th><th>Место</th><th>★</th><th>Оценок</th></tr></thead><tbody><tr class="zb-you"><td class="m">1</td><td><b>Конструктерра</b><span class=zb-ad>реклама</span></td><td class="m">5</td><td class="m">65</td></tr><tr class=""><td class="m">2</td><td>Генри-Робототехника</td><td class="m">4,7</td><td class="m">32</td></tr><tr class=""><td class="m">3</td><td>Мастерская чудес</td><td class="m">5</td><td class="m">42</td></tr><tr class=""><td class="m">4</td><td>РобоДон<span class=zb-ad>реклама</span></td><td class="m">4,8</td><td class="m">30</td></tr><tr class=""><td class="m">5</td><td>Генри-Робототехника</td><td class="m">—</td><td class="m">13</td></tr><tr class=""><td class="m">6</td><td>Техноген</td><td class="m">5</td><td class="m">90</td></tr></tbody></table></div></div>
+        <div><h3>«3D-моделирование для детей» — нет в первых 8</h3><div class="zb-tw"><table class="zb-t"><thead><tr><th>#</th><th>Место</th><th>★</th><th>Оценок</th></tr></thead><tbody><tr class=""><td class="m">1</td><td>РобоДон<span class=zb-ad>реклама</span></td><td class="m">4,8</td><td class="m">30</td></tr><tr class=""><td class="m">2</td><td>Донская академия робототехники DonRobot</td><td class="m">4,6</td><td class="m">29</td></tr><tr class=""><td class="m">3</td><td>Умная школа</td><td class="m">5</td><td class="m">213</td></tr><tr class=""><td class="m">4</td><td>Мост</td><td class="m">5</td><td class="m">73</td></tr><tr class=""><td class="m">5</td><td>Рисуй-Твори</td><td class="m">5</td><td class="m">60</td></tr><tr class=""><td class="m">6</td><td>RoboTeam, кружок робототехники и программирования</td><td class="m">—</td><td class="m">0</td></tr></tbody></table></div></div>
+      </div>
+      <h3>Карточка</h3>
+      <p>5,0, 65 оценок, 58 отзывов, 8 новых за месяц, отвечаете почти на все — это лучшая карточка в нише вокруг. Но в карточке не отмечен возраст: без отметки «дети» Карты хуже показывают вас по запросам «…для детей» бесплатно, поэтому наверху вы только за рекламу. В прайсе две позиции названы «Акция» без расшифровки — родитель не понимает, что за ними.</p>
+      <h3>Что ответила нейросеть Яндекса</h3>
+      <p>На вопрос про кружок робототехники для ребёнка 8 лет в Ростове назвала пять мест — «Кванториум», «Досуг», «Интеллект», «РОСТ» и центр на Ленина, 113, — без Конструктерры. На вопрос про лучшие технические кружки — «нет данных». На прямой вопрос про Конструктерру — «нет конкретной информации».</p>
+      <div class="zb-do"><b>Три дела на эту неделю.</b> 1) Яндекс Бизнес → другие названия: «Конструктерра детский центр», «Konstrukterra», «Конструктера» — и письмо в поддержку с примером поиска. 2) Отметить возраст «дети» и переименовать «Акция» в понятные строки. 3) Назвать бренд одинаково на сайте centerdetey.ru и в соцсетях — сейчас адрес сайта не совпадает с названием, и нейросети не связывают их.</div>
+    </section>
+
+    <h2 style="font-size:22px;margin:28px 0 4px;">Подробный разбор от 28 ноября</h2>
+    <p class="hint" style="margin-bottom:12px;">Ниже — первая версия отчёта. Цифры в ней на 28.11; свежие — в блоке выше.</p>
+
     <!-- Двойная панель скоров -->
     <section class="dual-scores">
       <div class="score-card maps">

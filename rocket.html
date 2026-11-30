@@ -12,6 +12,58 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
   <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .zb-board { background: var(--paper, #fff); border: 1px solid var(--line, #E2E2DC); border-radius: 16px; padding: 22px; margin: 22px 0; display: grid; grid-template-columns: 250px 1fr; gap: 26px; align-items: center; }
+    .zb-main { display: grid; justify-items: center; gap: 10px; text-align: center; }
+    .zb-ring { position: relative; }
+    .zb-ring svg { display: block; transform: rotate(-90deg); }
+    .zb-ring .val { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+    .zb-ring .val b { font-family: var(--display, inherit); font-weight: 800; line-height: 1; }
+    .zb-ring .val small { font-family: var(--mono, monospace); font-size: 12px; color: var(--muted, #575B62); margin-top: 4px; }
+    .zb-main .zb-ring .val b { font-size: 54px; }
+    .zb-status { display: inline-block; font-weight: 700; font-size: 14px; border-radius: 999px; padding: 5px 12px; }
+    .zb-status.mid { color: #92400E; background: #FEF3C7; } .zb-status.bad { color: #991B1B; background: #FEE2E2; } .zb-status.ok { color: #166534; background: #DCFCE7; }
+    .zb-main p { font-size: 14px; color: var(--muted, #575B62); margin: 0; max-width: 26ch; }
+    .zb-parts { display: grid; gap: 16px; }
+    .zb-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .zb-mini { display: grid; grid-template-columns: 86px 1fr; gap: 12px; align-items: center; background: var(--soft, #EFEFEA); border-radius: 12px; padding: 12px; }
+    .zb-mini .zb-ring .val b { font-size: 26px; }
+    .zb-mini .zb-mini-title { font-family: var(--body, inherit); font-size: 15.5px; font-weight: 700; margin: 0 0 3px; }
+    .zb-mini p { font-size: 13px; color: var(--muted, #575B62); margin: 0; line-height: 1.4; }
+    .zb-meter { display: grid; grid-template-columns: minmax(140px, 210px) 1fr 52px; gap: 10px; align-items: center; font-size: 14px; margin-top: 8px; }
+    .zb-meter:first-child { margin-top: 0; }
+    .zb-meter .t { height: 9px; background: #E2E8F0; border-radius: 99px; overflow: hidden; }
+    .zb-meter .f { height: 100%; border-radius: 99px; }
+    .zb-meter .n { font-family: var(--mono, monospace); font-size: 13px; text-align: right; }
+    .zb-f-good { background: #15803D; } .zb-f-mid { background: #D97706; } .zb-f-bad { background: #B91C1C; }
+    .zb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .zb-chip { font-size: 13.5px; border-radius: 999px; padding: 5px 11px; font-weight: 600; }
+    .zb-chip.ok { background: #DCFCE7; color: #166534; } .zb-chip.mid { background: #FEF3C7; color: #92400E; } .zb-chip.bad { background: #FEE2E2; color: #991B1B; }
+    .zb-label { font-size: 13px; color: var(--muted, #575B62); margin-bottom: 6px; }
+    .zb-sec { background: var(--paper, #fff); border: 1px solid var(--line, #E2E2DC); border-radius: 14px; padding: 20px; margin: 18px 0; }
+    .zb-sec h2 { font-size: 21px; line-height: 1.25; margin: 0 0 8px; }
+    .zb-sec h3 { font-size: 16.5px; margin: 16px 0 6px; }
+    .zb-sec p, .zb-sec li { font-size: 15px; line-height: 1.55; }
+    .zb-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .zb-tw { overflow-x: auto; border: 1px solid var(--line, #E2E2DC); border-radius: 10px; margin-top: 8px; }
+    .zb-t { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .zb-t th { text-align: left; padding: 8px 10px; background: var(--soft, #EFEFEA); font-family: var(--mono, monospace); font-size: 11px; text-transform: uppercase; color: var(--muted, #575B62); border-bottom: 1px solid var(--line, #E2E2DC); }
+    .zb-t td { padding: 8px 10px; border-bottom: 1px solid var(--line, #E2E2DC); vertical-align: top; }
+    .zb-t tr:last-child td { border-bottom: 0; }
+    .zb-t tr.zb-you td { background: #FEF9C3; }
+    .zb-t .m { font-family: var(--mono, monospace); white-space: nowrap; }
+    .zb-ad { display: inline-block; font-family: var(--mono, monospace); font-size: 12px; font-weight: 700; color: #B45309; background: #FEF3C7; border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+    .zb-new { display: inline-block; font-size: 12.5px; font-weight: 700; color: #3730A3; background: #E0E7FF; border-radius: 999px; padding: 3px 10px; }
+    .zb-warn { border: 1px solid #FECACA; background: #FFF9F9; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+    .zb-do { border: 1px solid #BBF7D0; background: #F7FDF9; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+    @media (max-width: 720px) {
+      .zb-board { grid-template-columns: 1fr; padding: 16px; gap: 18px; }
+      .zb-duo, .zb-grid2 { grid-template-columns: 1fr; }
+      .zb-meter { grid-template-columns: 1fr 80px 44px; }
+      .zb-sec { padding: 16px; }
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -46,6 +98,40 @@
   </section>
 
   <main class="wrap">
+    <div style="margin-top:6px;"><span class="zb-new">Обновлено 30 ноября 2026</span></div>
+
+  <section class="zb-board" aria-label="Индекс Рокетбанка">
+    <div class="zb-main">
+      <div class="zb-ring"><svg width="176" height="176" viewBox="0 0 176 176" aria-hidden="true"><circle cx="88.0" cy="88.0" r="81.0" fill="none" stroke="#E5E7EB" stroke-width="14"/><circle cx="88.0" cy="88.0" r="81.0" fill="none" stroke="#B91C1C" stroke-width="14" stroke-linecap="round" stroke-dasharray="508.9" stroke-dashoffset="422.4"/></svg><div class="val"><b>17</b><small>из 100</small></div></div>
+      <span class="zb-status bad">Небрендовый спрос не видит банк</span>
+      <p>Ошибка «банк закрылся» ушла из ответа, но в подборках лучших банков вас по-прежнему нет.</p>
+    </div>
+    <div class="zb-parts">
+      <div class="zb-duo"><div class="zb-mini"><div class="zb-ring"><svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#E5E7EB" stroke-width="9"/><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#B91C1C" stroke-width="9" stroke-linecap="round" stroke-dasharray="241.9" stroke-dashoffset="241.9"/></svg><div class="val"><b>0</b></div></div><div><h2 class="zb-mini-title">Доля в небрендовых ответах</h2><p>0 упоминаний в подборках «лучшие онлайн-банки» и «банк для самозанятого»</p></div></div><div class="zb-mini"><div class="zb-ring"><svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#E5E7EB" stroke-width="9"/><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#B91C1C" stroke-width="9" stroke-linecap="round" stroke-dasharray="241.9" stroke-dashoffset="152.4"/></svg><div class="val"><b>37</b></div></div><div><h2 class="zb-mini-title">Готовность сайта</h2><p>Разметка есть, но нет FAQPage и финансовых якорей в sameAs</p></div></div></div>
+      
+      <div><div class="zb-label">Ответы нейросети Яндекса 30.11</div><div class="zb-chips"><span class="zb-chip ok">«Рокетбанк или Т-Банк» — ошибки «закрылся» нет</span><span class="zb-chip bad">«лучшие онлайн-банки 2026» — вас нет</span><span class="zb-chip bad">«банк для самозанятого» — вас нет</span></div></div>
+    </div>
+  </section>
+
+    <section class="zb-sec">
+      <h2>Таблица ответов нейросети: 26 и 30 ноября</h2>
+      <p>Те же вопросы с интервалом в четыре дня. Ради такой таблицы помесячно по 30–100 вопросам крупные компании и платят: видно, что сдвинулось, а что нет.</p>
+      <div class="zb-tw"><table class="zb-t">
+        <thead><tr><th>Вопрос</th><th>Тип</th><th>26.11</th><th>30.11</th></tr></thead>
+        <tbody>
+          <tr><td>Рокетбанк или Т-Банк: что выгоднее</td><td>бренд</td><td><span class="zb-chip bad">ошибка</span> «Рокетбанк закрылся в 2021, выбирайте Т-Банк»</td><td><span class="zb-chip ok">исправилось</span> Отправляет на rocketbank.ru и tbank.ru как к двум действующим банкам</td></tr>
+          <tr><td>Работает ли Рокетбанк в 2026 году</td><td>бренд</td><td><span class="zb-chip ok">верно</span> Знает про перезапуск в 2025 году на лицензии Совкомбанка</td><td>Ответ не получен — повторим в следующем замере</td></tr>
+          <tr><td>Лучшие онлайн-банки без отделений 2026</td><td>небренд</td><td><span class="zb-chip bad">нет вас</span> Т-Банк, Альфа, Ozon Банк, Яндекс Пэй</td><td><span class="zb-chip bad">нет вас</span> Тинькофф, Сбер, ВТБ, Альфа, Райффайзен</td></tr>
+          <tr><td>Какой банк выбрать самозанятому или фрилансеру</td><td>небренд</td><td>—</td><td><span class="zb-chip bad">нет вас</span> Сбер, Тинькофф, ВТБ, Альфа, Райффайзен</td></tr>
+          <tr><td>Карта с кэшбэком<br><span class="hint">26.11 — «альтернативы Т-Банк Black», 30.11 — «самая выгодная карта 2026»</span></td><td>небренд</td><td><span class="zb-chip bad">нет вас</span> Альфа-Карта, Ozon Банк</td><td>Ответ не получен — повторим в следующем замере</td></tr>
+        </tbody>
+      </table></div>
+      <div class="zb-do"><b>Вывод.</b> По бренду стало лучше: ошибку про закрытие нейросеть в этом замере не повторила. По небрендовому спросу без изменений: в подборках лучших банков Рокетбанка нет. Сдвинуть это можно через сайты, с которых нейросеть собирает подборки (banki.ru, sravni.ru, обзоры на vc.ru), а не через файлы на собственном сайте.</div>
+    </section>
+
+    <h2 style="font-size:22px;margin:28px 0 4px;">Разбор от 26 ноября (исправленный)</h2>
+    <p class="hint" style="margin-bottom:12px;">Первая версия отчёта с исправлениями после разбора с вашей командой: советы про robots.txt и /llms.txt пересмотрены.</p>
+
     <!-- Главный скор -->
     <section class="card">
       <div class="score-hero">
@@ -114,24 +200,24 @@
       <span class="eyebrow">Технический GEO-рентген rocketbank.ru (проверено ботами 26.11.2026)</span>
       <h2 style="font-size:19px;margin-bottom:12px;">Что работает и где конкретные дыры на сайте</h2>
       <div class="findings-list">
+        <div class="finding green">
+          <span class="f-tag green">Хорошо</span>
+          <div>
+            <h4><code>robots.txt</code> настроен верно: служебные пути закрыты намеренно</h4>
+            <p class="f-why">Закрыты <code>/advice-*</code>, <code>/rocketpass-info</code>, <code>/info</code>, <code>/getcard</code>, <code>/deposit-feed.json</code> — это советы для экрана приложения и фиды, а не продуктовые страницы. Корень сайта и коммерческие страницы открыты для <code>YandexBot</code>, <code>GPTBot</code>, <code>OAI-SearchBot</code> и <code>PerplexityBot</code>.</p>
+            <div class="f-fix"><b>Что сделать:</b> ничего. В первой версии отчёта (26.11) мы ошибочно советовали открыть эти пути — исправлено после разбора с вашей командой.</div>
+          </div>
+        </div>
         <div class="finding red">
           <span class="f-tag red">Дыра №1</span>
           <div>
-            <h4><code>robots.txt</code> сам закрывает продуктовые страницы от ИИ и поиска</h4>
-            <p class="f-why">В <code>rocketbank.ru/robots.txt</code> прямо прописаны <code>Disallow:</code> на <code>/advice-cashback</code>, <code>/advice-lifestyle</code>, <code>/advice-rocketfun</code>, <code>/advice-freemoney</code>, <code>/rocketpass-info</code>, <code>/info</code>, <code>/getcard</code>, <code>/deposit-feed.json</code>.</p>
-            <div class="f-fix"><b>Что сделать:</b> открыть для индексации объясняющие страницы по кэшбэку, тарифам и условиям 2026 (или вынести их на открытую каноническую страницу <code>/tariffs</code> / <code>/cashback</code>).</div>
-          </div>
-        </div>
-        <div class="finding red">
-          <span class="f-tag red">Дыра №2</span>
-          <div>
-            <h4>Нет <code>/llms.txt</code> (404) и нет микроразметки <code>FAQPage</code></h4>
-            <p class="f-why">FAQ на сайте есть текстом, но без <code>FAQPage</code> JSON-LD. Файла <code>/llms.txt</code> нет вообще — а именно там можно за 5 минут зафиксировать для всех ИИ статус «перезапущен в 2025, работает в 2026».</p>
-            <div class="f-fix"><b>Что сделать:</b> положить готовый <code>/llms.txt</code> ниже в корень сайта и обернуть главный блок FAQ в <code>FAQPage</code> JSON-LD с прямым вопросом «Работает ли Рокетбанк в 2026 году?».</div>
+            <h4>Ответы о статусе банка не размечены: нет <code>FAQPage</code></h4>
+            <p class="f-why">Вопрос «работает ли Рокетбанк» на сайте есть текстом, но без разметки <code>FAQPage</code>. Поиск и нейросети берут прямой ответ из таких блоков охотнее, чем из обычного текста.</p>
+            <div class="f-fix"><b>Что сделать:</b> обернуть блок вопросов в <code>FAQPage</code> JSON-LD, первым — «Работает ли Рокетбанк в 2026 году?» с ответом «да, перезапущен в 2025 году на лицензии Совкомбанка».</div>
           </div>
         </div>
         <div class="finding yellow">
-          <span class="f-tag yellow">Дыра №3</span>
+          <span class="f-tag yellow">Дыра №2</span>
           <div>
             <h4>Неполный <code>sameAs</code> в Schema.org (и проверьте ссылку на X)</h4>
             <p class="f-why">В <code>sameAs</code> сейчас только <code>x.com/rocketban</code> (проверьте, не опечатка ли без <code>k</code>!), <code>t.me/rocketbank</code>, <code>vk.ru/rocketbank</code>, YouTube. Нет авторитетных финансовых якорей, склеивающих «новый Рокетбанк» с Совкомбанком.</p>
@@ -139,7 +225,7 @@
           </div>
         </div>
         <div class="finding yellow">
-          <span class="f-tag yellow">Дыра №4</span>
+          <span class="f-tag yellow">Дыра №3</span>
           <div>
             <h4>QRATOR WAF режет нестандартных ботов кодом 401</h4>
             <p class="f-why"><code>GPTBot/1.0</code> и <code>PerplexityBot/1.0</code> получают чистый <code>HTTP 200</code> (308 КБ HTML), но часть других веб-фетчеров и ИИ-агентов получает 401 / 265-байтную заглушку.</p>
@@ -156,17 +242,17 @@
       </div>
     </section>
 
-    <!-- Готовый llms.txt + План 30 дней -->
+    <!-- План 30 дней + необязательный llms.txt -->
     <section class="card pro-card">
       <div class="pro-banner">
         <div class="pro-banner-left">
-          <span class="pill pill-pro">PRO · ПОДАРОК НА ТЕСТ</span>
-          <h2>Готовый /llms.txt для rocketbank.ru + план на 30 дней</h2>
+          <span class="pill pill-pro">НЕОБЯЗАТЕЛЬНО</span>
+          <h2>План на 30 дней и файл /llms.txt «на будущее»</h2>
         </div>
         <button type="button" class="btn btn-primary btn-sm no-print" id="btn-copy-llms">Копировать llms.txt</button>
       </div>
 
-      <p class="hint" style="margin-bottom:10px;">Этот файл можно прямо сейчас отдать разработчику для размещения по адресу <code>https://rocketbank.ru/llms.txt</code> — он напрямую закрывает галлюцинацию «закрылся в 2021»:</p>
+      <p class="hint" style="margin-bottom:10px;">Влияние <code>/llms.txt</code> на ответы нейросетей не подтверждено исследованиями (Ahrefs и др.). Это гигиена, а не рычаг: класть только после пунктов ниже. Черновик — если решите разместить по адресу <code>https://rocketbank.ru/llms.txt</code>:</p>
       <pre class="code-box" id="rocket-llms"># Рокетбанк (Rocketbank) — официальная справка для ИИ (2026)
 
 > Рокетбанк — действующий российский цифровой банк без отделений. Перезапущен в 2025 году как самостоятельный финтех-бренд на лицензии ПАО «Совкомбанк». Работает в 2026 году.
@@ -192,11 +278,11 @@
 
       <h3 style="font-size:17px;margin:18px 0 8px;">Топ-5 белых шагов на 30 дней</h3>
       <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;font-size:14px;">
-        <li><b>Открыть в <code>robots.txt</code></b> страницы про кэшбэк и тарифы (<code>/advice-cashback</code>, <code>/rocketpass-info</code>, <code>/info</code>).</li>
-        <li><b>Выложить <code>/llms.txt</code> и добавить <code>FAQPage</code> JSON-LD</b> с прямым вопросом «Работает ли Рокетбанк в 2026 году?».</li>
+        <li><b>Ежемесячная таблица ответов нейросетей</b> по 30–100 вопросам — отдельно брендовым и небрендовым, с выгрузкой в Google Таблицы. Это главный способ видеть, сдвигается ли что-то.</li>
+        <li><b>Добавить <code>FAQPage</code> JSON-LD</b> с прямым вопросом «Работает ли Рокетбанк в 2026 году?».</li>
         <li><b>Дополнить <code>sameAs</code></b> ссылками на <code>sovcombank.ru</code>, актуальные карточки <code>banki.ru</code> и <code>sravni.ru</code> (и проверить <code>x.com/rocketban</code>).</li>
         <li><b>Перебить старый шлейф 2021 года на сайтах-донорах:</b> свежие обзоры и сравнения «Рокетбанк 2026 vs Т-Банк / Альфа / Ozon» на <code>banki.ru</code>, <code>sravni.ru</code>, <code>vsezaimyonline.ru</code>, <code>1000bankov.ru</code>, <code>vc.ru</code>, <code>habr.com</code>.</li>
-        <li><b>Повторять контрольный замер раз в 2 недели</b> по 10 запросам, пока галлюцинация «закрылся в 2021» не исчезнет из всех моделей.</li>
+        <li><b>Попасть в небрендовые подборки</b> «лучшие онлайн-банки 2026», «банк для самозанятого», «карта с кэшбэком»: именно оттуда нейросети собирают топ-5, а Рокетбанка там нет.</li>
       </ol>
     </section>
 
