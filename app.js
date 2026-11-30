@@ -358,6 +358,7 @@
             if ((sem.replyRate || 0) >= 70) pt.readiness.ownerRepliesFacts = true;
             if ((sem.strongThemes || []).length >= 2) pt.readiness.reviewsHaveScenarios = true;
             pt.unansweredRecent30d = Number(sem.unansweredRecent30d) || 0;
+            pt.unansweredSample = (sem.unansweredReviews || []).slice(0, 4).map(r => ({ author: r.author || '', rating: r.rating, text: String(r.text || '').slice(0, 160) }));
             const unansNote = sem.unansweredRecent30d >= 2 ? ` (⚠ ${sem.unansweredRecent30d} свежих без ответа)` : '';
             summaryParts.push(`Я.Карты: ${m.rating || '—'} ★ · ${m.reviewCount || 0} отз.${unansNote}`);
           }
@@ -468,6 +469,48 @@
       showToast('Проверка завершена!');
     }
     $('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function pluralRu(n, one, few, many) {
+    const a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return many;
+    if (b > 1 && b < 5) return few;
+    if (b === 1) return one;
+    return many;
+  }
+
+  /* Превью полного отчёта: на данных самого бизнеса, первое видно, остальное под замком */
+  function renderLockedPreview(pt, audit) {
+    const sec = $('locked-section');
+    if (!sec) return;
+    const l = audit.live || {};
+    const lock = '<span class="lk-badge">в полном отчёте</span>';
+    const cards = [];
+    let hidden = 0;
+    const comps = (l.topCompetitors || []).slice(0, 4);
+    if (comps.length) {
+      hidden += comps.length;
+      cards.push(`<div class="lk-card"><div class="lk-head"><h3>Почему нейросети советуют конкурентов</h3>${lock}</div>
+        <div class="lk-item lk-open"><b>${esc(comps[0].name)}</b><span>Назван в ${comps[0].hits} ${pluralRu(comps[0].hits, 'ответе', 'ответах', 'ответах')} вместо вас. Откуда нейросеть это берёт и что сделать, чтобы называли вас рядом —</span></div>
+        <div class="lk-blur" aria-hidden="true">${comps.map(c => `<div class="lk-item"><b>${esc(c.name)}</b><span>источники, сильные стороны, что перенять</span></div>`).join('')}</div></div>`);
+    }
+    const unans = pt.unansweredSample || [];
+    if (unans.length) {
+      const r0 = unans[0];
+      const first = String(r0.author || '').trim().split(/\s+/)[0] || 'Клиент';
+      hidden += Math.max(0, (Number(pt.unansweredRecent30d) || unans.length) - 1);
+      cards.push(`<div class="lk-card"><div class="lk-head"><h3>Ответы на ${Number(pt.unansweredRecent30d) || unans.length} отзывов без ответа</h3>${lock}</div>
+        <div class="lk-item lk-open"><b>${esc(first)} · ${esc(String(r0.rating || ''))}★</b><span>«${esc(r0.text.slice(0, 110))}${r0.text.length > 110 ? '…' : ''}»</span><em>↳ ${esc(first)}, спасибо! Рады, что в «${esc(pt.name || '')}»…</em></div>
+        <div class="lk-blur" aria-hidden="true">${unans.slice(1).map(r => `<div class="lk-item"><b>${esc(String(r.author || '').split(/\s+/)[0] || 'Клиент')}</b><span>«${esc(r.text.slice(0, 80))}…»</span></div>`).join('') || '<div class="lk-item"><span>…</span></div>'}</div></div>`);
+    }
+    hidden += 3;
+    cards.push(`<div class="lk-card"><div class="lk-head"><h3>Готовый код и тексты для сайта</h3>${lock}</div>
+      <div class="lk-item lk-open"><b>Разметка организации</b><span style="font-family:var(--mono);font-size:12px;">{ "@type": "LocalBusiness", "name": "${esc(pt.name || '')}", "address": "${esc(pt.city || '')}"…</span></div>
+      <div class="lk-blur" aria-hidden="true"><div class="lk-item"><b>Блок «вопрос — ответ» для сайта</b><span>Сколько стоит, с какого возраста, где находится…</span></div><div class="lk-item"><b>Заголовок и описание страницы</b><span>…</span></div><div class="lk-item"><b>Ссылки на карточки для нейросетей</b><span>…</span></div></div></div>`);
+    sec.classList.toggle('hidden', cards.length < 2);
+    $('locked-grid').innerHTML = cards.join('');
+    $('locked-sub').textContent = `Ещё ${hidden} ${pluralRu(hidden, 'пункт', 'пункта', 'пунктов')} по вашему бизнесу под замком. Первое видно целиком, чтобы было понятно, что внутри.`;
+    trackEvent('locked_preview_shown', { cards: cards.length, hidden });
   }
 
   /* Мостик к оплате: что именно получит эта точка — из её же результатов. */
@@ -813,6 +856,7 @@
       : `<p class="hint" style="margin-top:8px;">Источники цитирования появятся после проверки ответов ИИ.</p>`;
 
     renderPersonalCta(pt, audit);
+    renderLockedPreview(pt, audit);
     const topIssues = audit.findings.filter(f => f.level === 'red' || f.level === 'yellow').slice(0, 3);
     const unknowns = audit.findings.filter(f => f.level === 'unknown');
     const cardUnknown = unknowns.filter(f => audit.cardKeys.includes(f.key));

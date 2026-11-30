@@ -819,3 +819,21 @@ p { margin: 0; }
 .unk-q span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
 .unk-row .unk-actions { margin-top: 0; flex-wrap: nowrap; }
 @media (max-width: 720px) { .unk-row { grid-template-columns: 1fr; gap: 8px; } }
+
+/* Превью полного отчёта: первое видно, остальное под замком */
+.lk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }
+.lk-card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #FFFFFF; display: grid; gap: 8px; align-content: start; }
+.lk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.lk-head h3 { font-size: 15.5px; margin: 0; line-height: 1.3; }
+.lk-badge { flex-shrink: 0; font-size: 12px; font-weight: 700; color: #3730A3; background: #E0E7FF; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.lk-badge { display: inline-flex; align-items: center; gap: 5px; }
+.lk-badge::before { content: ""; width: 11px; height: 11px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233730A3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center / contain no-repeat; }
+.lk-item { display: grid; gap: 2px; font-size: 13.5px; line-height: 1.4; }
+.lk-item b { font-size: 13px; }
+.lk-item span { color: var(--muted); }
+.lk-item em { font-style: normal; color: var(--ink); background: #F7FDF9; border: 1px solid #BBF7D0; border-radius: 8px; padding: 6px 8px; margin-top: 4px; }
+.lk-open { background: var(--soft); border-radius: 10px; padding: 10px; }
+.lk-blur { filter: blur(4.5px); user-select: none; pointer-events: none; display: grid; gap: 8px; opacity: .85; }
+.lk-bar { display: grid; grid-template-columns: 1fr 70px; gap: 8px; align-items: center; font-size: 13px; }
+.lk-bar i { display: block; height: 7px; border-radius: 99px; background: #B91C1C; }
+.lk-cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
