@@ -1097,6 +1097,11 @@
             })
           });
           const d = await r.json();
+          if (!r.ok || !d.ok) {
+            stEl.textContent = 'Не получилось сохранить заявку. Напишите нам, пожалуйста: art.starovoytov@yandex.ru — ответим в течение дня.';
+            trackEvent('order_failed', { status: r.status });
+            return;
+          }
           if (r.ok && d.ok && d.mode === 'payment' && d.paymentUrl) {
             stEl.textContent = 'Переходим к оплате...';
             window.location.href = d.paymentUrl;
