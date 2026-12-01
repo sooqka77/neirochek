@@ -42,59 +42,40 @@
     </div>
   </header>
 
-  <!-- ПЕРВЫЙ ЭКРАН: ЧИСТЫЙ ФОКУС И ОДНА ГЛАВНАЯ КНОПКА -->
-  <section class="hero-wrap">
-    <div class="wrap hero hero-focused">
-      <span class="eyebrow">Бесплатная проверка видимости в нейросетях</span>
-      <h1>Проверим ваш бизнес в ИИ и покажем, <span class="hl">как попасть в топ-3</span></h1>
-      <p class="hero-lead">Введите название и район — за 15 секунд прогоним живые запросы клиентов, проверим сайт и покажем, кого ИИ советует вместо вас.</p>
+  <!-- ПЕРВЫЙ ЭКРАН: одно поле — сайт, остальное находим сами -->
+  <section class="hx" id="hx">
+    <div class="wrap hx-inner">
+      <span class="hx-eyebrow"><span class="hx-dot" aria-hidden="true"></span>Бесплатная проверка в нейросетях</span>
+      <h1>Советует ли ИИ <span class="hx-accent">ваш бизнес</span> клиентам?</h1>
+      <p class="hx-lead">Вставьте адрес сайта. Меньше чем за минуту зададим нейросети пять вопросов, как это делают клиенты, и покажем, кого она советует вместо вас.</p>
 
-      <div class="hero-checks">
-        <span><span class="ck">✓</span> 5 живых запросов к ИИ</span>
-        <span><span class="ck">✓</span> Конкуренты и источники цитирования</span>
-        <span><span class="ck">✓</span> Техрентген сайта и главные дыры</span>
-      </div>
+      <form id="geo-form" class="hx-form no-print" novalidate>
+        <div class="hx-bar" id="check-card">
+          <svg class="hx-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <label for="g-site" class="sr-only">Сайт бизнеса</label>
+          <input type="text" id="g-site" inputmode="url" autocomplete="url" spellcheck="false" placeholder="Ваш сайт, например: uteens.ru">
+          <button type="submit" class="hx-btn" id="btn-run-full-check">Проверить в ИИ <span aria-hidden="true">→</span></button>
+        </div>
 
-      <div class="check-card no-print" id="check-card">
-        <form id="geo-form" novalidate>
-          <div class="form-grid-2">
-            <div class="field">
-              <label for="g-name">Название бизнеса</label>
-              <input type="text" id="g-name" placeholder="Например: Инжинириум" autocomplete="organization">
-            </div>
-            <div class="field">
-              <label for="g-district">Город и район</label>
-              <input type="text" id="g-district" placeholder="Например: Москва, Коммунарка">
-            </div>
-            <div class="field">
-              <label for="g-niche">Ниша</label>
-              <select id="g-niche"></select>
-            </div>
-            <div class="field">
-              <label for="g-site">Сайт <span class="hint" style="font-weight:400;">(необязательно)</span></label>
-              <input type="text" id="g-site" inputmode="url" placeholder="vash-site.ru">
-            </div>
+        <details class="hx-more" id="more-yandex">
+          <summary>Добавить ссылку на Яндекс Карты <span class="hx-more-note">— если сайта нет или у вас несколько точек</span></summary>
+          <div class="hx-bar hx-bar-sm">
+            <svg class="hx-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>
+            <label for="g-yandex" class="sr-only">Ссылка на точку в Яндекс Картах</label>
+            <input type="text" id="g-yandex" inputmode="url" spellcheck="false" placeholder="https://yandex.ru/maps/org/...">
           </div>
+          <p class="hx-tip">Откройте свою точку в Яндекс Картах → «Поделиться» → «Скопировать ссылку».</p>
+        </details>
 
-          <details style="margin-top:10px;">
-            <summary class="hint" style="cursor:pointer;font-size:13px;user-select:none;">+ Добавить ссылку на Яндекс Карты (для сверки карточки)</summary>
-            <div class="field" style="margin-top:8px;">
-              <input type="text" id="g-yandex" inputmode="url" placeholder="https://yandex.ru/maps/org/... или /profile/...">
-            </div>
-          </details>
+        <div id="form-error" class="form-error hidden"></div>
+      </form>
 
-          <div id="form-error" class="form-error hidden"></div>
-
-          <div style="margin-top:16px;">
-            <button type="submit" class="btn btn-primary btn-cta-xl" id="btn-run-full-check">Проверить бизнес в ИИ бесплатно →</button>
-          </div>
-
-          <div class="check-sub">
-            <span>Бесплатно, без регистрации · результат сразу на экране</span>
-            <a href="./konstrukterra.html" target="_blank" rel="noopener">Посмотреть пример полного PRO-отчёта ↗</a>
-          </div>
-        </form>
-      </div>
+      <ul class="hx-checks">
+        <li>5 вопросов к нейросети</li>
+        <li>Кого она советует вместо вас</li>
+        <li>Что поправить на сайте</li>
+      </ul>
+      <p class="hx-meta">Бесплатно, без регистрации · <a href="./konstrukterra.html" target="_blank" rel="noopener">пример полного отчёта ↗</a></p>
 
       <!-- Живой прогресс автоматической проверки -->
       <div class="scan-progress hidden no-print" id="scan-progress">
@@ -103,7 +84,26 @@
           <span class="mono" id="scan-pct">0%</span>
         </div>
         <div class="scan-track"><div class="scan-fill" id="scan-fill"></div></div>
-        <p class="hint" id="scan-note" style="margin-top:8px;">Проверяем сайт и задаём 5 реальных покупательских запросов нейросетям.</p>
+        <p class="hint" id="scan-note" style="margin-top:8px;">Находим вашу точку и задаём 5 вопросов нейросети.</p>
+      </div>
+    </div>
+
+    <!-- Как выглядит результат (пример, не реальная компания) -->
+    <div class="wrap hx-shot-wrap no-print" aria-hidden="true">
+      <div class="hx-shot">
+        <div class="hx-shot-bar"><span></span><span></span><span></span><em>Пример результата</em></div>
+        <div class="hx-shot-body">
+          <div class="hx-shot-score">
+            <div class="hx-ring" style="--p:44"><b>44</b><small>из 100</small></div>
+            <span class="hx-tag bad">ИИ почти не советует</span>
+          </div>
+          <div class="hx-shot-rows">
+            <div class="hx-row"><span>«Посоветуй кружок программирования рядом с метро…»</span><i class="bad">Вас нет</i></div>
+            <div class="hx-row"><span>«Лучшие по отзывам детские школы рядом…»</span><i class="mid">3-е место</i></div>
+            <div class="hx-row"><span>«Что ты знаешь про вашу школу?»</span><i class="ok">Знает</i></div>
+            <div class="hx-row hx-row-blur"><span>Советует вместо вас: ██████ · █████████ · ████</span><i class="lock">PRO</i></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -233,11 +233,14 @@
       </details>
 
       <details class="clean-drawer no-print" id="tune-drawer">
-        <summary>Уточнить данные точки (ссылки на карты, соцсети и 14 факторов GEO)</summary>
+        <summary>Уточнить данные точки: название, район, ниша, соцсети и 14 факторов</summary>
         <p class="hint" style="margin-bottom:12px;">Отметьте, что у вас уже настроено — индекс пересчитается мгновенно.</p>
         <div class="chip-toggles" id="quick-readiness-chips" style="margin-bottom:14px;"></div>
 
         <div class="form-grid">
+          <div class="field"><label for="g-name">Название бизнеса</label><input type="text" id="g-name" placeholder="Например: Инжинириум" autocomplete="organization"></div>
+          <div class="field"><label for="g-district">Район или метро</label><input type="text" id="g-district" placeholder="Например: метро Коммунарка"></div>
+          <div class="field"><label for="g-niche">Ниша</label><select id="g-niche"></select></div>
           <div class="field"><label for="g-city">Город</label><input type="text" id="g-city" placeholder="Москва"></div>
           <div class="field"><label for="g-usp">Главная услуга / фишка</label><input type="text" id="g-usp" placeholder="Робототехника 6–12 лет, пробное 0 ₽"></div>
           <div class="field"><label for="g-address">Точный адрес</label><input type="text" id="g-address" placeholder="ул. Эдварда Грига, 5"></div>
@@ -249,6 +252,8 @@
           <div class="field"><label for="g-vk">ВКонтакте</label><input type="text" id="g-vk" inputmode="url" placeholder="https://vk.com/..."></div>
           <div class="field"><label for="g-tg">Telegram-канал или бот</label><input type="text" id="g-tg" inputmode="url" placeholder="https://t.me/..."></div>
         </div>
+
+        <div style="margin-top:12px;"><button type="button" class="btn btn-primary btn-sm" id="btn-rerun-tune">Задать вопросы заново с этими данными</button></div>
 
         <p class="hint" style="font-weight:700;color:var(--ink);margin-top:14px;">Дополнительные факторы ИИ-готовности:</p>
         <div class="checks-grid" id="adv-readiness-checks"></div>
@@ -362,7 +367,7 @@
             <li>Готовый QR-помощник отзывов на вашу карточку</li>
             <li>Готовый код (Schema.org + UTM) и чистый PDF</li>
           </ul>
-          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" data-order-plan="Рекомендации по 1 каналу (250 ₽ · 1 точка)">Получить рекомендации за 250 ₽ →</button>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" data-order-plan="Рекомендации по 1 каналу (250 ₽ · 1 точка)">Оплатить 250 ₽</button>
         </div>
 
         <div class="plan-box featured">
@@ -375,9 +380,16 @@
             <li><b>Разбор 3–5 конкурентов:</b> что работает у них → ваша адаптация</li>
             <li><b>5-вкладочный пакет внедрения:</b> QR, 3 скрипта админу, прайс с UTM, Schema.org, FAQ, план на 14 дней + ссылка и PDF</li>
           </ul>
-          <button type="button" class="btn btn-dark btn-sm" style="width:100%;" data-order-plan="Полный PRO-аудит Карты + ИИ (950 ₽ · 1 точка)">Получить полный PRO за 950 ₽ →</button>
+          <button type="button" class="btn btn-dark btn-sm" style="width:100%;" data-order-plan="Полный PRO-аудит Карты + ИИ (950 ₽ · 1 точка)">Оплатить 950 ₽</button>
         </div>
       </div>
+
+      <ol class="pay-steps">
+        <li><b>Выберите отчёт</b> и нажмите «Оплатить»</li>
+        <li><b>Оплатите картой</b> на защищённой странице ЮKassa — чек придёт на почту</li>
+        <li><b>Отчёт соберётся сам</b> и откроется на сайте, обычно за несколько минут</li>
+      </ol>
+      <p class="hint pay-legal">Разовая оплата, без подписки. Исполнитель — ИП Старовойтов А. А. Условия и возврат — в <a href="oferta.html">оферте</a>.</p>
 
       <div class="packs-strip">
         <div class="pack-card">
@@ -411,26 +423,27 @@
       <div class="order-modal">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
           <div>
-            <span class="eyebrow">Оформление отчёта</span>
+            <span class="eyebrow" id="order-eyebrow">Оплата отчёта</span>
             <h3 id="order-title">Заказ отчёта</h3>
           </div>
           <button type="button" class="btn btn-outline btn-xs" id="btn-close-order">✕</button>
         </div>
         <p class="hint" id="order-plan-label" style="margin-top:4px;font-weight:600;color:var(--ink);"></p>
+        <p class="order-price" id="order-price"></p>
         <form id="order-form">
           <div class="field">
-            <label for="ord-point">Компания и город / ссылка на Яндекс Карты</label>
+            <label for="ord-point">Ваша точка — ссылка на Яндекс Карты, сайт или название с городом</label>
             <input type="text" id="ord-point" required placeholder="Например: Конструктерра, Ростов-на-Дону или ссылка">
           </div>
           <div class="field">
-            <label for="ord-contact">Почта — пришлём чек, сюда же можно написать, если что-то пойдёт не так</label>
+            <label for="ord-contact">Почта — для чека и ссылки на отчёт</label>
               <input type="email" id="ord-contact" required autocomplete="email" placeholder="name@mail.ru">
           </div>
           <div class="btn-row" style="margin-top:14px;">
-            <button type="submit" class="btn btn-dark" style="flex:1;">Перейти к получению →</button>
+            <button type="submit" class="btn btn-dark" style="flex:1;" id="order-submit">Оплатить</button>
           </div>
           <p class="hint" id="order-status" style="margin-top:8px;"></p>
-            <p class="hint" style="margin-top:6px;font-size:12.5px;">Нажимая кнопку, вы принимаете <a href="oferta.html" target="_blank">оферту</a> и <a href="privacy.html" target="_blank">политику обработки данных</a>.</p>
+            <p class="hint" style="margin-top:6px;font-size:12.5px;">Нажимая «Оплатить», вы принимаете <a href="oferta.html" target="_blank">оферту</a> и <a href="privacy.html" target="_blank">политику обработки данных</a>.</p>
         </form>
       </div>
     </div>

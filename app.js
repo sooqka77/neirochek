@@ -187,7 +187,7 @@
     $('g-name').value = pt.name || '';
     $('g-niche').value = pt.niche || 'kids';
     $('g-district').value = pt.district || pt.city || '';
-    $('g-site').value = pt.siteUrl || '';
+    $('g-site').value = String(pt.siteUrl || '').replace(/^https?:\/\//i, '').replace(/\/$/, '');
     $('g-usp').value = pt.usp || '';
 
     $('g-city').value = pt.city || '';
@@ -223,14 +223,16 @@
     pt.district = $('g-district').value.trim();
     const explicitCity = $('g-city').value.trim();
     pt.city = parseCityFromDistrict(pt.district, explicitCity);
-    pt.siteUrl = $('g-site').value.trim();
+    const siteVal = $('g-site').value.trim();
+    pt.siteUrl = siteVal && /\.[a-zа-яё]{2,}/i.test(siteVal) && !/^https?:\/\//i.test(siteVal) ? 'https://' + siteVal : siteVal;
     pt.usp = $('g-usp').value.trim();
     pt.address = $('g-address').value.trim();
     pt.competitor = $('g-comp').value.trim();
     pt.aliases = $('g-aliases').value.trim();
     pt.phone = $('g-phone').value.trim();
     pt.hours = $('g-hours').value.trim();
-    pt.yandexUrl = $('g-yandex').value.trim();
+    const yVal = $('g-yandex').value.trim();
+    pt.yandexUrl = yVal && !/^https?:\/\//i.test(yVal) ? 'https://' + yVal : yVal;
     pt.gisUrl = $('g-gis').value.trim();
     pt.vkUrl = $('g-vk').value.trim();
     pt.tgUrl = $('g-tg').value.trim();
@@ -267,37 +269,81 @@
     return kids ? `${base} для детей` : base;
   }
 
+  /* Название с сайта: «Uteens — школа программирования» → «Uteens»; иначе домен */
+  function nameFromSite(rep, siteUrl) {
+    const title = String((rep && rep.title) || '').trim();
+    const first = title.split(/\s+[|—–:·-]\s+|\s*\|\s*/)[0].trim();
+    if (first && first.length >= 2 && first.length <= 40 && !/^(главная|home|index)$/i.test(first)) return first;
+    try { return new URL(siteUrl).hostname.replace(/^www\./, '').split('.')[0].replace(/^./, c => c.toUpperCase()); } catch (_) { return 'Ваш бизнес'; }
+  }
+  const CITY_RE = /(?:^|[^а-яё])(Москва|Москве|Санкт-Петербург|Петербург|Зеленоград|Казань|Екатеринбург|Новосибирск|Краснодар|Нижний Новгород|Самара|Ростов-на-Дону|Уфа|Сочи|Воронеж|Пермь|Тюмень|Химки|Мытищи|Одинцово|Красногорск|Балашиха|Подольск|Королёв|Люберцы)(?=$|[^а-яё])/i;
+  function cityFromText(text) {
+    const m = String(text || '').match(CITY_RE);
+    if (!m) return '';
+    const c = m[1];
+    return /^москве$/i.test(c) ? 'Москва' : /^петербург$/i.test(c) ? 'Санкт-Петербург' : c;
+  }
+  /* Нет отметок «вид занятий» — спрашиваем о главной рубрике карточки («компьютерные курсы») */
+  function categoryTermFromCard(m, niche) {
+    const cats = (m && m.categories) || [];
+    const c = cats.find(x => !/^(дополнительное образование|организация|услуги|другое)$/i.test(String(x).trim()));
+    if (!c) return '';
+    const t = String(c).trim().toLowerCase();
+    return niche === 'kids' && !/дет|ребён|подрост/.test(t) ? `${t} для детей` : t;
+  }
+
   async function runAutomatedCheck() {
     if (isScanning) return;
     const errEl = $('form-error');
     errEl.classList.add('hidden');
-    const pt = syncPointFromForm();
-
-    // Нормализуем сайт и ссылку на Яндекс Карты
-    let cleanSite = (pt.siteUrl || '').trim();
-    if (cleanSite && !/^https?:\/\//i.test(cleanSite)) {
-      cleanSite = 'https://' + cleanSite;
-      pt.siteUrl = cleanSite;
-      $('g-site').value = cleanSite;
+    // Главное поле — сайт; если вставили ссылку на Карты или просто название, тоже поймём
+    const rawMain = ($('g-site').value || '').trim();
+    let rawYandex = ($('g-yandex').value || '').trim();
+    let mainSite = '', mainName = '', mainCity = '';
+    if (/yandex\.[a-z]+\/(?:maps|profile)/i.test(rawMain) && !rawYandex) rawYandex = rawMain;
+    else if (/^(?:https?:\/\/)?[^\s,]+\.[a-zа-яё]{2,}(?:[\/:?#]\S*)?$/i.test(rawMain)) mainSite = rawMain;
+    else if (rawMain) {
+      const parts = rawMain.split(',').map(x => x.trim()).filter(Boolean);
+      mainName = parts[0] || '';
+      mainCity = parts[1] || '';
     }
-    let cleanYandex = (pt.yandexUrl || '').trim();
-    if (cleanYandex && !/^https?:\/\//i.test(cleanYandex)) {
-      cleanYandex = 'https://' + cleanYandex;
-      pt.yandexUrl = cleanYandex;
-      $('g-yandex').value = cleanYandex;
-    }
+    let cleanSite = mainSite && !/^https?:\/\//i.test(mainSite) ? 'https://' + mainSite : mainSite;
+    let cleanYandex = rawYandex && !/^https?:\/\//i.test(rawYandex) ? 'https://' + rawYandex : rawYandex;
 
-    if (!pt.name && !cleanYandex) {
-      errEl.textContent = 'Введите название вашего бизнеса или вставьте ссылку на Яндекс Карты.';
+    if (!cleanSite && !cleanYandex && !mainName) {
+      errEl.textContent = 'Вставьте адрес сайта — например, uteens.ru. Нет сайта? Нажмите «Добавить ссылку на Яндекс Карты».';
       errEl.classList.remove('hidden');
-      $('g-name').focus();
+      $('g-site').focus();
       return;
     }
+
+    // Сайт поменяли, а ссылка на Карты осталась от прошлой проверки — она про другую точку
+    const prev0 = getPoint();
+    if (cleanYandex && cleanYandex === prev0.yandexUrl && ((cleanSite && prev0.siteUrl && cleanSite !== prev0.siteUrl) || (mainName && mainName !== prev0.name))) {
+      cleanYandex = '';
+      $('g-yandex').value = '';
+    }
+    // Новая точка — начинаем с чистого листа; та же самая (перепроверка из «Уточнить») — сохраняем правки человека
+    const prev = getPoint();
+    const sameTarget = prev.siteUrl === cleanSite && prev.yandexUrl === cleanYandex && (!mainName || prev.name === mainName);
+    if (!sameTarget) {
+      state.point = createBlankPoint();
+      state.point.niche = '';
+      populateFormFromPoint(state.point);
+    }
+    const pt = sameTarget ? syncPointFromForm() : getPoint();
+    pt.isDemo = false;
+    pt.siteUrl = cleanSite;
+    pt.yandexUrl = cleanYandex;
+    if (mainName) pt.name = mainName;
+    if (mainCity) pt.city = mainCity;
+    if (cleanSite) $('g-site').value = cleanSite.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+    if (cleanYandex) $('g-yandex').value = cleanYandex;
 
     isScanning = true;
     const btn = $('btn-run-full-check');
     btn.disabled = true;
-    btn.textContent = 'Проверяем бизнес в ИИ...';
+    btn.textContent = 'Проверяем…';
 
     // Сбрасываем прошлые ответы при новом прогоне
     pt.promptResults = {};
@@ -308,7 +354,7 @@
     saveState();
 
     const api = getBackendUrl();
-    const hasGeoOrSite = !!(cleanSite || cleanYandex);
+    const hasGeoOrSite = !!(cleanSite || cleanYandex || pt.name);
     const totalSteps = (hasGeoOrSite ? 1 : 0) + 5;
     let doneSteps = 0;
 
@@ -316,10 +362,10 @@
 
     // Шаг 1 (автоматически): параллельный рентген карточки Яндекса + 2ГИС + сайта через /api/geo/lookup
     if (api && hasGeoOrSite) {
-      setProgress(true, 10, cleanYandex && cleanSite ? 'Проверяем карточку Яндекса и сайт...' : (cleanYandex ? 'Читаем карточку на Яндекс Картах...' : 'Проверяем сайт (Schema.org, FAQ, robots.txt)...'), cleanYandex || cleanSite);
+      setProgress(true, 10, cleanYandex ? 'Читаем карточку на Яндекс Картах...' : 'Находим вашу точку на Яндекс Картах и проверяем сайт...', cleanYandex || cleanSite || pt.name);
       try {
         const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 16000);
+        const t = setTimeout(() => ctrl.abort(), 28000);
         const r = await fetch(`${api}/api/geo/lookup`, {
           method: 'POST',
           signal: ctrl.signal,
@@ -329,7 +375,7 @@
             query: pt.name,
             city: pt.city,
             district: pt.district,
-            niche: pt.niche,
+            niche: pt.niche || 'default',
             siteUrl: cleanSite
           })
         });
@@ -340,9 +386,13 @@
           if (data.yandexCard && data.yandexCard.ok) {
             const m = data.yandexCard.meta || {};
             const sem = data.yandexCard.semantics || {};
-            if (m.title && !pt.name) pt.name = m.title;
-            if (m.address && !pt.district) pt.district = m.address;
+            if (m.title && (!pt.name || data.cardMatch)) pt.name = m.title;
+            if (m.locality && !pt.city) pt.city = m.locality;
+            if (!pt.district) pt.district = m.metro && m.metro.name ? `метро ${m.metro.name}` : '';
             if (m.address && !pt.address) pt.address = m.address;
+            if (!pt.niche) pt.niche = NeiroEngine.detectNicheFromText([m.title, ...(m.categories || [])].join(' ')) || 'other';
+            pt.cardMatch = data.cardMatch || null;
+            pt.cardCategories = (m.categories || []).slice(0, 3);
             if (Array.isArray(m.phones) && m.phones[0] && !pt.phone) pt.phone = m.phones[0];
             if (Array.isArray(m.urls) && m.urls[0] && !pt.siteUrl) pt.siteUrl = m.urls[0];
             if (Array.isArray(m.socialLinks)) {
@@ -352,7 +402,7 @@
               if (vk && !pt.vkUrl) pt.vkUrl = vk.href;
             }
             pt.cardLoaded = true;
-            pt.activityTerm = activityTermFromCard(m);
+            pt.activityTerm = activityTermFromCard(m) || categoryTermFromCard(m, pt.niche);
             if ((m.rating || 0) >= 4.7 && (m.reviewCount || 0) >= 20) pt.readiness.hasYandexStrong = true;
             if ((sem.recent30d || 0) >= 2) pt.readiness.reviewsFresh = true;
             if ((sem.replyRate || 0) >= 70) pt.readiness.ownerRepliesFacts = true;
@@ -394,6 +444,12 @@
               pt.readiness.napConsistent = true;
             }
           }
+          if (data.siteReport && !(data.yandexCard && data.yandexCard.ok)) {
+            const rep = data.siteReport;
+            if (!pt.name) pt.name = nameFromSite(rep, cleanSite);
+            if (!pt.city) pt.city = cityFromText([rep.title, rep.description, rep.textSample].join(' ')) || '';
+            if (!pt.niche) pt.niche = NeiroEngine.detectNicheFromText([rep.title, rep.h1, rep.description].join(' ')) || 'other';
+          }
           if (summaryParts.length) pt.siteSummary = summaryParts.join(' · ');
         }
       } catch (_) {
@@ -412,7 +468,11 @@
       pt.readinessUnknown = unk;
     }
 
-    if (!pt.name) pt.name = 'Ваш бизнес';
+    if (!pt.name) pt.name = cleanSite ? nameFromSite(null, cleanSite) : 'Ваш бизнес';
+    if (!pt.city) pt.city = 'Москва';
+    if (!pt.niche) pt.niche = 'other';
+    saveState();
+    populateFormFromPoint(pt);
     const prompts = NeiroEngine.buildPromptMatrix(pt).slice(0, 5);
 
     // Шаг 2 (автоматически): 5 живых запросов в ИИ
@@ -459,7 +519,7 @@
     setTimeout(() => setProgress(false, 0), 900);
 
     btn.disabled = false;
-    btn.textContent = 'Проверить бизнес в ИИ бесплатно →';
+    btn.innerHTML = 'Проверить в ИИ <span aria-hidden="true">→</span>';
     isScanning = false;
 
     if (aiErrors >= 2) {
@@ -785,7 +845,14 @@
 
     $('res-title').textContent = safePt.name;
     const addrEl = $('res-addr');
-    if (addrEl) addrEl.textContent = String(safePt.address || safePt.district || safePt.city || '').replace(/^Москва,\s*/, '');
+    if (addrEl) {
+      const addr = String(safePt.address || safePt.district || safePt.city || '').replace(/^Москва,\s*/, '');
+      const cm = pt.cardMatch;
+      const how = !cm ? '' : cm.source === 'site_link' ? 'Точку нашли по ссылке на вашем сайте.'
+        : cm.source === 'domain' ? (cm.confidence === 'high' ? 'Точку нашли в Яндекс Картах по адресу сайта.' : `По адресу сайта в Картах ${cm.candidates.length} ${pluralRu(cm.candidates.length, 'точка', 'точки', 'точек')} — проверили первую.`)
+        : 'Точку нашли в Картах по названию — проверьте, что это вы.';
+      addrEl.innerHTML = esc(addr) + (how ? ` <span class="found-note">${esc(how)} <button type="button" class="link-btn" data-wrong-point>Не та точка?</button></span>` : '');
+    }
     $('res-score').textContent = audit.totalScore;
     const stBadge = $('res-status');
     stBadge.textContent = audit.status.label;
@@ -884,6 +951,9 @@
   }
 
   function renderAll() {
+    // После проверки пример результата под формой больше не нужен — сразу настоящий
+    const hx = document.getElementById('hx');
+    if (hx) hx.classList.toggle('hx-has-result', !!state.hasRunCheck);
     renderDashboardOnly();
     if (state.hasRunCheck) {
       const pt = getPoint();
@@ -902,7 +972,7 @@
     // Синхронизация полей уточнения внутри tune-drawer
     // Ответы «Да / Нет» на то, что не проверили автоматически
     document.addEventListener('click', (e) => {
-      const cardBtn = e.target.closest && e.target.closest('[data-unk-card]');
+      const cardBtn = e.target.closest && (e.target.closest('[data-unk-card]') || e.target.closest('[data-wrong-point]'));
       if (cardBtn) {
         const det = document.querySelector('#g-yandex') && document.querySelector('#g-yandex').closest('details');
         if (det) det.open = true;
@@ -938,11 +1008,14 @@
       saveState();
       populateFormFromPoint(state.point);
       renderAll();
-      $('g-name').focus();
-      $('check-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('g-site').value = '';
+      $('g-yandex').value = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => $('g-site').focus(), 350);
     });
 
     $('btn-rerun-ai').addEventListener('click', () => runAutomatedCheck());
+    $('btn-rerun-tune').addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); runAutomatedCheck(); });
 
     $('findings-filters').querySelectorAll('[data-filter]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1044,6 +1117,15 @@
       fetch(`${api}/health`).then(r => r.json()).then(h => { payOnline = !!(h && h.payments && h.payments.yookassa); }).catch(() => {});
     })();
 
+    // Что покупают: название, цена и что внутри — показываем в окне оплаты
+    const TARIFF_INFO = {
+      recs_250: { title: 'Рекомендации по одному каналу', price: 250, online: true, desc: 'Пошаговый план правок для Яндекс Карт или нейросетей под вашу точку + готовые материалы.' },
+      pro_950: { title: 'Полный отчёт «Карты + ИИ»', price: 950, online: true, desc: 'Яндекс Карты и нейросети: конкуренты, отзывы, черновики ответов, готовые тексты и план на 14 дней.' },
+      pack_3: { title: 'Пакет на 3 точки', price: 2490, online: false, desc: '3 полных отчёта «Карты + ИИ» и сравнение филиалов.' },
+      pack_10: { title: 'Пакет на 10 точек', price: 6900, online: false, desc: 'Рейтинг всех филиалов и единый план работ.' },
+      vip_5000: { title: 'Мониторинг для сетей', price: 0, online: false, desc: 'Ежемесячный замер видимости в Картах и нейросетях. Расскажите о сети — предложим пилот.' }
+    };
+
     // Order / pricing modal
     const ordBack = $('order-backdrop');
     let selectedPlan = '';
@@ -1051,13 +1133,16 @@
       btn.addEventListener('click', () => {
         selectedPlan = btn.getAttribute('data-order-plan') || '';
         const pt = getPoint();
-        $('order-plan-label').textContent = selectedPlan;
-        $('ord-point').value = [pt.name, pt.district || pt.city, pt.yandexUrl || pt.siteUrl].filter(Boolean).join(' · ');
         const tid = planToTariff(selectedPlan);
-        const payable = payOnline && (tid === 'recs_250' || tid === 'pro_950');
-        $('order-status').textContent = payable ? 'Отчёт соберётся сам и откроется после оплаты, обычно за несколько минут.' : '';
-        const sub = document.querySelector('#order-form button[type="submit"]');
-        if (sub) sub.textContent = payable ? `Перейти к оплате ${tid === 'recs_250' ? '250' : '950'} ₽ →` : 'Отправить заявку →';
+        const info = TARIFF_INFO[tid];
+        const online = !!info && info.online;
+        $('order-eyebrow').textContent = online ? 'Оплата отчёта' : 'Заявка';
+        $('order-title').textContent = info ? info.title : selectedPlan;
+        $('order-plan-label').textContent = info ? info.desc : '';
+        $('order-price').innerHTML = info && info.price ? `${info.price.toLocaleString('ru-RU')} ₽ <span>${online ? 'разово, без подписки · 1 точка' : ''}</span>` : '';
+        $('ord-point').value = [pt.name, pt.city, pt.yandexUrl || pt.siteUrl].filter(Boolean).join(' · ');
+        $('order-status').textContent = online ? 'Отчёт соберётся сам и откроется после оплаты, обычно за несколько минут.' : 'Ответим на почту в течение рабочего дня.';
+        $('order-submit').textContent = online ? `Оплатить ${info.price} ₽` : 'Отправить заявку';
         ordBack.classList.remove('hidden');
         trackEvent('order_open', { plan: selectedPlan });
       });
@@ -1110,6 +1195,11 @@
         } catch (_) {}
       }
       const payLink = payLinkFor(tariffId);
+      if (!payLink && TARIFF_INFO[tariffId] && TARIFF_INFO[tariffId].online) {
+        trackEvent('pay_unavailable', { plan: selectedPlan, tariffId });
+        stEl.textContent = 'Онлайн-оплата включается в ближайшие дни. Заказ сохранён — пришлём ссылку на оплату на вашу почту.';
+        return;
+      }
       if (payLink) {
         trackEvent('pay_redirect', { plan: selectedPlan, tariffId });
         stEl.textContent = 'Заявка сохранена. Открываем страницу оплаты...';
