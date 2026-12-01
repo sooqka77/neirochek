@@ -36,6 +36,7 @@
     .badge.ok { background: #DCFCE7; color: #15803D; }
     .badge.warn { background: #FEF3C7; color: #B45309; }
     .badge.bad { background: #FEE2E2; color: #B91C1C; }
+    .badge.na { background: #EFEFEA; color: #575B62; }
     .badge.info { background: #EFF6FF; color: #1D4ED8; }
     .sem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
     .sem-row { padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; margin-bottom: 8px; background: #FAFAF8; }
@@ -156,6 +157,29 @@
 
       let currentReport = null;
 
+      // Есть ли у строки ответ нейросети. В старых отчётах статуса нет: пустой фрагмент = сбой, а не «вас нет»
+      function aiCounts(r) {
+        const rows = (r.aiChecks || []).filter(c => c.contour === 'Небрендовый');
+        const got = rows.filter(hasAnswer);
+        return { planned: r.scores?.discoveryPlanned ?? rows.length, received: got.length, named: got.filter(c => c.mentioned).length };
+      }
+      function aiHeadline(r) {
+        const k = aiCounts(r);
+        if (!k.received) return 'Нейросеть не ответила — упоминаемость не посчитана';
+        return `Назвали в ${k.named} из ${k.received} ${k.received === 1 ? 'ответа' : 'ответов'} (${Math.round(k.named / k.received * 100)}%)`;
+      }
+      function aiSubline(r) {
+        const k = aiCounts(r);
+        return k.planned > k.received ? `Получено ${k.received} из ${k.planned} ответов, остальные — сбой нейросети, не учитываем. ` : '';
+      }
+      function hasAnswer(c) {
+        if (c.status) return c.status === 'ok';
+        return !!String(c.responseSnippet || '').trim();
+      }
+      function noAnswerLabel(c) {
+        return c.status === 'timeout' ? 'Нет ответа · не дождались' : 'Нет ответа · сбой';
+      }
+
       function exportCsv(r) {
         const cell = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""').replace(/\r?\n/g, ' ') + '"';
         const header = ['Дата', 'Точка', 'Контур', 'Интент', 'Запрос', 'Модель', 'Упомянут', 'Позиция', 'Галлюцинации', 'Конкуренты', 'Домены', 'Фрагмент'];
@@ -164,7 +188,7 @@
         for (const c of (r.aiChecks || [])) {
           rows.push([
             dt, r.point?.name || '', c.contour || '', c.intent || '', c.text || '', c.model || '',
-            c.mentioned ? 'Да' : 'Нет', c.position ? '#' + c.position : '—',
+            !hasAnswer(c) ? 'Нет ответа' : (c.mentioned ? 'Да' : 'Нет'), hasAnswer(c) && c.position ? '#' + c.position : '—',
             (c.hallucinations || []).join(' | ') || 'Нет',
             (c.competitors || []).join(', '),
             (c.domains || []).join(', '),
@@ -314,8 +338,8 @@
               <div class="mini-hero">
                 ${ringSvg(r.scores.ai, aiStroke)}
                 <div>
-                  <h2 style="font-size:17px;">Упоминаемость: ${r.scores.mentionRate}% (${r.scores.mentionedCount}/${r.scores.discoveryCount})</h2>
-                  <p class="hint" style="margin-top:4px;">В Топ-3: <b>${r.scores.top3Rate}%</b> · Техготовность сайта: <b>${r.scores.aiReadiness}/100</b> · Schema.org: <b>${r.site?.hasSchemaLocal ? 'есть' : 'нет'}</b></p>
+                  <h2 style="font-size:17px;">${aiHeadline(r)}</h2>
+                  <p class="hint" style="margin-top:4px;">${aiSubline(r)}В Топ-3: <b>${r.scores.top3Rate == null ? '—' : r.scores.top3Rate + '%'}</b> · Техготовность сайта: <b>${r.scores.aiReadiness}/100</b> · Schema.org: <b>${r.site?.hasSchemaLocal ? 'есть' : 'нет'}</b></p>
                 </div>
               </div>
             </div>
@@ -352,7 +376,7 @@
                   <tr>
                     <td><span class="badge info">${esc(c.contour)}</span><br><span class="hint">${esc(c.intent)}</span></td>
                     <td>${esc(c.text)}</td>
-                    <td>${c.mentioned ? `<span class="badge ${c.position <= 3 ? 'ok' : 'warn'}">✓ #${c.position}</span>` : `<span class="badge bad">✕ Нет в топе</span>`}${c.hallucinations?.length ? `<br><span class="badge bad" style="margin-top:4px;">⚠ ${esc(c.hallucinations[0])}</span>` : ''}</td>
+                    <td>${!hasAnswer(c) ? `<span class="badge na">${noAnswerLabel(c)}</span>` : c.mentioned ? `<span class="badge ${c.position <= 3 ? 'ok' : 'warn'}">✓ #${c.position}</span>` : `<span class="badge bad">✕ Не назвали</span>`}${c.hallucinations?.length ? `<br><span class="badge bad" style="margin-top:4px;">⚠ ${esc(c.hallucinations[0])}</span>` : ''}${c.model ? `<br><span class="hint" style="font-size:12px;">${esc(c.model)}</span>` : ''}</td>
                     <td>${c.competitors?.length ? `<b>Выше:</b> ${esc(c.competitors.slice(0, 4).join(', '))}` : '—'}${c.domains?.length ? `<br><span class="mono hint">${esc(c.domains.slice(0, 4).join(' · '))}</span>` : ''}</td>
                   </tr>
                 `).join('')}

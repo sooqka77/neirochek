@@ -474,6 +474,7 @@
     saveState();
     populateFormFromPoint(pt);
     const prompts = NeiroEngine.buildPromptMatrix(pt).slice(0, 5);
+    pt.aiPlannedIds = prompts.map(p => p.id);
 
     // Шаг 2 (автоматически): 5 живых запросов в ИИ
     let aiErrors = 0;
@@ -497,13 +498,21 @@
           clearTimeout(t);
           const data = await r.json();
           if (!r.ok || !data.ok) throw new Error(data.message || data.error || 'server_error');
+          const txt = String(data.responseText || '');
           pt.promptResults[prompts[i].id] = {
+            status: txt.trim() ? 'ok' : 'empty',
             model: data.model || 'ИИ-сервер',
-            responseText: data.responseText || '',
+            checkedAt: new Date().toISOString(),
+            responseText: txt,
             quickStatus: ''
           };
         } catch (err) {
           aiErrors++;
+          // Ответа нет — это сбой, а не «вас не назвали»: запоминаем, чтобы честно показать «получено N из M»
+          pt.promptResults[prompts[i].id] = {
+            status: /abort|timeout/i.test(String((err && (err.name + ' ' + err.message)) || '')) ? 'timeout' : 'error',
+            model: '', checkedAt: new Date().toISOString(), responseText: '', quickStatus: ''
+          };
           if (aiErrors >= 2) break; // Не мучаем пользователя, если сеть недоступна
         }
         doneSteps++;
@@ -633,6 +642,10 @@
       const isBrand = p.id === 'p4';
       let cardCls = '';
       let badgeHtml = `<span class="res-badge idle">Не проверено</span>`;
+      const failed = audit.live.failed && audit.live.failed[p.id];
+      if (!an && failed) {
+        badgeHtml = `<span class="res-badge idle">${failed === 'timeout' ? 'Нет ответа · не дождались' : 'Нет ответа · сбой'}</span>`;
+      }
 
       if (an) {
         if (an.hallucinationFlags.length) {
@@ -871,7 +884,7 @@
       : '—';
 
     $('res-kpis').innerHTML = `
-      <div class="kpi-box accent"><span class="k">Видимость в ИИ</span><span class="v">${l.mentionRate !== null ? l.mentionRate + '%' : '—'}</span></div>
+      <div class="kpi-box accent"><span class="k">Видимость в ИИ</span><span class="v">${l.mentionRate !== null ? l.mentionRate + '%' : '—'}</span><span class="kpi-note">${l.discoveryTested ? `назвали в ${l.mentionedCount} из ${l.discoveryTested} ${l.discoveryTested === 1 ? 'ответа' : 'ответов'}` : (l.discoveryFailed ? 'нейросеть не ответила' : 'ещё не проверяли')}${l.discoveryTested && l.discoveryPlanned > l.discoveryTested ? ` · получено ${l.discoveryTested} из ${l.discoveryPlanned}` : ''}</span></div>
       <div class="kpi-box"><span class="k">В топ-3 ИИ</span><span class="v">${l.top3Rate !== null ? l.top3Rate + '%' : '—'}</span></div>
       <div class="kpi-box"><span class="k">Готовность к ИИ</span><span class="v">${audit.readinessScore}/100</span></div>
       <div class="kpi-box"><span class="k">Прямой бренд-чек</span><span class="v" style="font-size:15px;padding-top:4px;">${brandText}</span></div>

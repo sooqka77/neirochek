@@ -363,9 +363,17 @@
     const hallucinations = [];
     const perPromptAnalysis = {};
 
+    // Вопросы без ответа (сбой, таймаут) — отдельно: в доли не входят, на экране «получено N из M»
+    const failed = {};
+    let discoveryFailed = 0;
     for (const p of prompts) {
       const entry = promptResults[p.id];
       if (!entry) continue;
+      if (entry.status && entry.status !== 'ok' && !entry.quickStatus) {
+        failed[p.id] = entry.status;
+        if (p.id !== 'p4') discoveryFailed++;
+        continue;
+      }
       const hasText = !!(entry.responseText && entry.responseText.trim());
       const hasQuick = !!entry.quickStatus;
       if (!hasText && !hasQuick) continue;
@@ -469,6 +477,10 @@
       live: {
         testedCount,
         discoveryTested,
+        discoveryFailed,
+        // Сколько вопросов без названия собирались задать (после двух сбоев подряд проверка останавливается)
+        discoveryPlanned: Math.max((point.aiPlannedIds || []).filter(id => id !== 'p4').length, discoveryTested + discoveryFailed),
+        failed,
         brandCheckStatus,
         mentionedCount,
         top3Count,
