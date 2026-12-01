@@ -243,13 +243,20 @@
 
     // Проверка тональности и галлюцинаций / слепых зон
     const hallucinationFlags = [];
-    if (/закрыт[ао]?|закрылс[яь]|закрылась|прекратил[ао]?\s+(?:работ|сво[её]\s+существован|существован)|не\s+работает/i.test(lower)) {
+    // Метки «закрыт / нет филиала / мало данных» — только по тексту о самом бизнесе:
+    // в вопросе про бренд это весь ответ, в остальных — только фразы, где бизнес назван.
+    // «Закрытая парковка», «не работает в воскресенье» и слова о конкурентах — не сигнал.
+    const isBrandQuestion = !!(point && point.__brandQuestion);
+    const aboutUs = isBrandQuestion
+      ? body.toLowerCase()
+      : body.split(/\n+|(?<=[.!?])\s+/).filter(part => matchesBrand(part.toLowerCase(), variants)).join(' ').toLowerCase();
+    if (aboutUs && /(?:закрыл(?:ся|ась|ось|и)(?![а-яё])|прекратил[аио]?\s+(?:сво[юё]\s+)?(?:работу|деятельность|существование)|больше\s+не\s+работа|(?:временно|навсегда)\s+закрыт|закрыт[аоы]?\s+(?:навсегда|насовсем|с\s+\d|в\s+20\d\d)|не\s+работает\s+с\s+\d)/i.test(aboutUs)) {
       hallucinationFlags.push('⚠ КРИТИЧЕСКАЯ ГАЛЛЮЦИНАЦИЯ: ИИ пишет, что бизнес «закрыт / прекратил существование»!');
     }
-    if (/нет\s+(?:собственн[а-яё]+\s+|стационарн[а-яё]+\s+|отдельн[а-яё]+\s+)?филиал|филиал[а-яё]*\s+[^.,]{0,40}\s+нет|отсутствует\s+филиал|не\s+представлен[ао]?\s+в\s+/i.test(lower)) {
+    if (aboutUs && /нет\s+(?:собственн[а-яё]+\s+|стационарн[а-яё]+\s+|отдельн[а-яё]+\s+)?филиал|филиал[а-яё]*\s+[^.,]{0,40}\s+нет|отсутствует\s+филиал|не\s+представлен[ао]?\s+в\s+/i.test(aboutUs)) {
       hallucinationFlags.push('⚠ ГАЛЛЮЦИНАЦИЯ: ИИ отрицает существование вашего филиала в этом районе!');
     }
-    if (/мало\s+(?:[а-яёa-z-]+\s+){0,2}(?:информац|данных|отзыв)|нет\s+(?:[а-яёa-z-]+\s+){0,2}(?:информац|данн|отзыв|сведен)|не\s+удалось\s+найти/i.test(lower)) {
+    if (aboutUs && /мало\s+(?:[а-яёa-z-]+\s+){0,2}(?:информац|данных|отзыв)|нет\s+(?:[а-яёa-z-]+\s+){0,2}(?:информац|данн|отзыв|сведен)|не\s+удалось\s+найти/i.test(aboutUs)) {
       hallucinationFlags.push('⚠ Информационный вакуум: ИИ прямо пишет, что о точке мало данных.');
     }
 
@@ -390,7 +397,7 @@
       const isDirectBrandCheck = p.id === 'p4';
       let an;
       if (hasText) {
-        an = analyzeAiResponse(entry.responseText, point);
+        an = analyzeAiResponse(entry.responseText, isDirectBrandCheck ? Object.assign({}, point, { __brandQuestion: true }) : point);
       } else {
         // Быстрый 1-тап вердикт (удобно на телефоне без копипасты)
         const qs = entry.quickStatus;
@@ -415,7 +422,7 @@
         brandCheckStatus = an.hallucinationFlags.length ? 'vacuum' : an.sentiment;
       } else {
         discoveryTested++;
-        if (an.mentioned && !an.hallucinationFlags.length) {
+        if (an.mentioned) {
           mentionedCount++;
           if (an.position && an.position <= 3) top3Count++;
         }
