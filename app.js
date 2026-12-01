@@ -493,7 +493,7 @@
             method: 'POST',
             signal: ctrl.signal,
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: prompts[i].text, businessName: pt.name })
+            body: JSON.stringify({ prompt: prompts[i].text, businessName: pt.name, searchQuery: prompts[i].searchQuery, city: pt.city })
           });
           clearTimeout(t);
           const data = await r.json();

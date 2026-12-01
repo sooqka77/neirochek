@@ -111,7 +111,14 @@
       }
       return out.replace(/ в ([А-ЯЁ][а-яё-]+(?: [А-ЯЁ][а-яё-]+)?) \((?!§)/g, (m, c) => c === city ? ` в городе ${c} (` : m);
     };
-    return prompts.map(p => ({ ...p, text: fixPlace(p.text) })).map(p => ({
+    // Короткая фраза для поиска Яндекса (нейросети уходит полный вопрос): вид занятий + место + намерение
+    const place = district === '§D§' ? city : `${district} ${city}`;
+    const termShort = String(term).replace(/[«»"]/g, '');
+    const SEARCH_TAIL = { p1: '', p2: point.usp ? String(point.usp).slice(0, 40) : '', p3: 'отзывы', p5: 'цены', p6: 'цены недорого', p7: 'первое занятие', p8: 'рядом', p9: 'отзывы', p10: 'запись онлайн' };
+    const searchFor = (p) => p.id === 'p4'
+      ? `${name} ${place} отзывы`
+      : [termShort, place, SEARCH_TAIL[p.id] || ''].join(' ').replace(/\s+/g, ' ').trim();
+    return prompts.map(p => ({ ...p, text: fixPlace(p.text), searchQuery: searchFor(p) })).map(p => ({
       ...p,
       contour: p.id === 'p4' ? 'Брендовый' : 'Небрендовый',
       links: {
@@ -139,9 +146,11 @@
     const text = String(responseText || '').trim();
     if (!text) return null;
 
+    // Хвост «Источники поиска: …» — ссылки из выдачи, а не слова нейросети: бренд ищем без него
+    const body = text.replace(/\n\s*Источники(?: поиска)?:[^\n]*\s*$/i, '');
     const lower = text.toLowerCase();
     const variants = buildBrandVariants(point);
-    const mentioned = matchesBrand(lower, variants);
+    const mentioned = matchesBrand(body.toLowerCase(), variants);
 
     // Ищем позицию в нумерованном или маркированном списке
     let position = null;
