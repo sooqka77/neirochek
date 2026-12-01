@@ -874,7 +874,7 @@ p { margin: 0; }
   background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14);
   font-size: 13.5px; font-weight: 600; color: #DCE4F2;
 }
-.hx-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--hx-accent); box-shadow: 0 0 10px var(--hx-accent); }
+.hx-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--hx-accent); }
 .hx h1 {
   margin: 18px auto 0;
   font-size: clamp(34px, 6vw, 62px);
@@ -905,13 +905,13 @@ p { margin: 0; }
     0 0 0 8px rgba(var(--hx-glow), 0.22),
     0 18px 60px -10px rgba(var(--hx-glow), 0.8);
 }
-.hx-ico { flex: none; color: #6B7280; }
+.hx-ico { flex: none; color: #575B62; }
 .hx-bar input {
   flex: 1; min-width: 0;
   border: 0; outline: 0; background: transparent;
   font-size: 18px; padding: 14px 4px; color: var(--ink);
 }
-.hx-bar input::placeholder { color: #8A909A; }
+.hx-bar input::placeholder { color: #646A73; }
 .hx-btn {
   flex: none;
   border: 0; border-radius: 12px;
@@ -972,7 +972,7 @@ p { margin: 0; }
 .hx-shot {
   background: #FFFFFF; color: var(--ink);
   border-radius: 16px 16px 0 0;
-  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.3), 0 30px 80px -20px rgba(var(--hx-glow), 0.55);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.3), 0 30px 60px -24px rgba(0, 0, 0, 0.55);
   overflow: hidden;
 }
 .hx-shot-bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; background: #F1F2EE; border-bottom: 1px solid var(--line); }
