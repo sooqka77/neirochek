@@ -1225,8 +1225,8 @@
           });
           const d = await r.json();
           if (!r.ok || !d.ok) {
-            stEl.textContent = 'Не получилось сохранить заявку. Напишите нам, пожалуйста: art.starovoytov@yandex.ru — ответим в течение дня.';
-            trackEvent('order_failed', { status: r.status });
+            stEl.textContent = (d && d.message) || 'Не получилось сохранить заявку. Напишите нам, пожалуйста: art.starovoytov@yandex.ru — ответим в течение дня.';
+            trackEvent('order_failed', { status: r.status, error: d && d.error });
             return;
           }
           if (r.ok && d.ok && d.mode === 'payment' && d.paymentUrl) {

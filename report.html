@@ -600,9 +600,12 @@
             return loadById(d.reportId);
           }
           if (d.status === 'failed') throw new Error('Ошибка генерации: ' + (d.error || 'попробуйте позже'));
+          if (d.status === 'canceled') throw new Error('Оплата была отменена. Вы можете оформить заказ заново на главной странице.');
           titleEl.textContent = d.status === 'generating' || d.status === 'paid'
-            ? 'Собираем ваш PRO-отчёт (15–25 сек)...'
-            : `Статус заказа: ${d.status}`;
+            ? 'Собираем ваш PRO-отчёт (15–35 сек)...'
+            : d.status === 'pending_payment'
+              ? 'Подтверждаем оплату в ЮKassa...'
+              : `Статус заказа: ${d.status}`;
           descEl.textContent = `Тариф: ${d.tariffTitle} (${d.priceRub} ₽). Страница обновится автоматически.`;
           await new Promise(r => setTimeout(r, 3000));
         }
