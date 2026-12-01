@@ -359,6 +359,7 @@
     pt.cardLoaded = false;
     pt.napChecked = false;
     pt.activityTerm = '';
+    pt.yandexStrength = null;
     saveState();
 
     const api = getBackendUrl();
@@ -411,7 +412,9 @@
             }
             pt.cardLoaded = true;
             pt.activityTerm = activityTermFromCard(m) || categoryTermFromCard(m, pt.niche);
-            if ((m.rating || 0) >= 4.7 && (m.reviewCount || 0) >= 20) pt.readiness.hasYandexStrong = true;
+            // Три факта отдельно — движок даст баллы за каждый и подскажет только недостающее
+            pt.yandexStrength = { rating: m.rating || 0, reviews: m.reviewCount || 0, prices: (m.priceItems && m.priceItems.count) || 0 };
+            if ((m.rating || 0) >= 4.7 && (m.reviewCount || 0) >= 20 && pt.yandexStrength.prices >= 2) pt.readiness.hasYandexStrong = true;
             if ((sem.recent30d || 0) >= 2) pt.readiness.reviewsFresh = true;
             if ((sem.replyRate || 0) >= 70) pt.readiness.ownerRepliesFacts = true;
             if ((sem.strongThemes || []).length >= 2) pt.readiness.reviewsHaveScenarios = true;

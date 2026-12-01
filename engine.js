@@ -349,6 +349,25 @@
 
     const findings = [];
     for (const chk of READINESS_CHECKS) {
+      // «Сильная карточка Яндекса» — три разных факта: рейтинг, число отзывов, прайс. Баллы — за каждый,
+      // а в совете — только то, чего не хватает (а не «доведите рейтинг до 4,7» при рейтинге 4,9)
+      if (chk.key === 'hasYandexStrong' && point.yandexStrength && !readinessMap[chk.key]) {
+        const ys = point.yandexStrength;
+        const parts = [
+          { ok: Number(ys.rating) >= 4.7, miss: `рейтинг ${String(ys.rating || '—').replace('.', ',')} (у сильных — от 4,7)`, fix: 'отвечайте на каждый отзыв и просите довольных клиентов поставить оценку' },
+          { ok: Number(ys.reviews) >= 20, miss: `${Number(ys.reviews) || 0} отзывов (у сильных — от 20)`, fix: 'собирайте 4–6 свежих отзывов в месяц через QR на стойке' },
+          { ok: Number(ys.prices) >= 2, miss: Number(ys.prices) === 1 ? 'в прайсе одна позиция' : 'в карточке нет прайса', fix: 'заполните прайс: каждая услуга с ценой' }
+        ];
+        const okN = parts.filter(x => x.ok).length;
+        pillars[chk.pillar].score += Math.round(chk.weight * okN / parts.length);
+        const missing = parts.filter(x => !x.ok);
+        if (missing.length) {
+          findings.push({ level: okN >= 2 ? 'yellow' : 'red', pillar: pillars[chk.pillar].label, key: chk.key,
+            title: `Карточку Яндекса стоит усилить: ${missing.map(x => x.miss).join(', ')}`, why: chk.why,
+            fix: missing.map(x => x.fix).join('; ').replace(/^./, c => c.toUpperCase()) + '.', weight: Math.round(chk.weight * missing.length / parts.length) });
+        }
+        continue;
+      }
       if (unknownMap[chk.key] && !readinessMap[chk.key]) {
         pillars[chk.pillar].unknown += chk.weight;
         findings.push({ level: 'unknown', pillar: pillars[chk.pillar].label, key: chk.key, title: chk.label, why: chk.why, fix: UNKNOWN_QUESTIONS[chk.key] || 'Отметьте, если это уже сделано.', weight: 0 });
