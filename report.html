@@ -252,6 +252,14 @@
                 `).join('') || '<p class="hint">Критических пробелов не найдено.</p>'}
               </div>
             </div>
+            ${(sem.painThemes || []).length ? `
+            <div style="margin-top:14px;">
+              <h3 style="font-size:15px;margin-bottom:8px;">За что ругают (отзывы на 1–3★)</h3>
+              ${sem.painThemes.map(t => `
+                <div class="sem-row gap"><div class="sem-head"><b>${esc(t.label)}</b><span class="mono" style="font-size:12px;color:#B91C1C;">в ${t.revHits} из ${t.total} жалоб</span></div>
+                <div class="sem-track"><div class="sem-fill bad" style="width:${Math.max(4, t.pct)}%"></div></div></div>
+              `).join('')}
+            </div>` : ''}
           </section>` : '';
 
         const mv = r.mapsVisibility;
@@ -279,7 +287,8 @@
         const draftsBlock = drafts.length ? `
           <section class="card" id="part-replies">
             <span class="eyebrow">Готово к вставке</span>
-            <h2 style="font-size:20px;margin-bottom:6px;">Ответы на ${drafts.length} свежих отзывов без ответа</h2>
+            <h2 style="font-size:20px;margin-bottom:6px;">Ответы на ${drafts.length} ${drafts.length % 10 === 1 && drafts.length % 100 !== 11 ? 'отзыв' : (drafts.length % 10 >= 2 && drafts.length % 10 <= 4 && (drafts.length % 100 < 10 || drafts.length % 100 >= 20)) ? 'отзыва' : 'отзывов'} без ответа</h2>
+            ${drafts.some(d => Number(d.rating) && Number(d.rating) <= 3) ? '<p class="hint" style="margin-bottom:6px;"><b>Сначала — жалобы за год:</b> их читает каждый, кто открывает отзывы.</p>' : ''}
             <p class="hint" style="margin-bottom:12px;">Прочитайте, поправьте под себя и вставьте в Яндекс Бизнесе → Отзывы. Ответ с названием и районом видят клиенты, поиск и нейросети — молчание они тоже видят.</p>
             ${drafts.map((d, i) => `
               <div class="script-card">

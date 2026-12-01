@@ -15,6 +15,14 @@
 
   const $ = (id) => document.getElementById(id);
 
+  function pluralWord(n, one, few, many) {
+    const a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return many;
+    if (b > 1 && b < 5) return few;
+    if (b === 1) return one;
+    return many;
+  }
+
   function esc(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
@@ -408,6 +416,8 @@
             if ((sem.replyRate || 0) >= 70) pt.readiness.ownerRepliesFacts = true;
             if ((sem.strongThemes || []).length >= 2) pt.readiness.reviewsHaveScenarios = true;
             pt.unansweredRecent30d = Number(sem.unansweredRecent30d) || 0;
+            pt.unansweredTotal = Number(sem.unansweredTotal) || 0;
+            pt.unansweredNegative12m = Number(sem.unansweredNegative12m) || 0;
             pt.unansweredSample = (sem.unansweredReviews || []).slice(0, 4).map(r => ({ author: r.author || '', rating: r.rating, text: String(r.text || '').slice(0, 160) }));
             const unansNote = sem.unansweredRecent30d >= 2 ? ` (⚠ ${sem.unansweredRecent30d} свежих без ответа)` : '';
             summaryParts.push(`Я.Карты: ${m.rating || '—'} ★ · ${m.reviewCount || 0} отз.${unansNote}`);
@@ -567,9 +577,10 @@
     if (unans.length) {
       const r0 = unans[0];
       const first = String(r0.author || '').trim().split(/\s+/)[0] || 'Клиент';
-      hidden += Math.max(0, (Number(pt.unansweredRecent30d) || unans.length) - 1);
-      cards.push(`<div class="lk-card"><div class="lk-head"><h3>Ответы на ${Number(pt.unansweredRecent30d) || unans.length} отзывов без ответа</h3>${lock}</div>
-        <div class="lk-item lk-open"><b>${esc(first)} · ${esc(String(r0.rating || ''))}★</b><span>«${esc(r0.text.slice(0, 110))}${r0.text.length > 110 ? '…' : ''}»</span><em>↳ ${esc(first)}, спасибо! Рады, что в «${esc(pt.name || '')}»…</em></div>
+      const unansN = Number(pt.unansweredTotal) || Number(pt.unansweredRecent30d) || unans.length;
+      hidden += Math.max(0, unansN - 1);
+      cards.push(`<div class="lk-card"><div class="lk-head"><h3>Ответы на ${unansN} ${pluralWord(unansN, 'отзыв', 'отзыва', 'отзывов')} без ответа${Number(pt.unansweredNegative12m) ? ` · из них ${pt.unansweredNegative12m} ${pluralWord(Number(pt.unansweredNegative12m), 'жалоба', 'жалобы', 'жалоб')}` : ''}</h3>${lock}</div>
+        <div class="lk-item lk-open"><b>${esc(first)} · ${esc(String(r0.rating || ''))}★</b><span>«${esc(r0.text.slice(0, 110))}${r0.text.length > 110 ? '…' : ''}»</span><em>↳ ${Number(r0.rating) && Number(r0.rating) <= 3 ? `${esc(first)}, спасибо, что написали прямо. Нам жаль, что так вышло…` : `${esc(first)}, спасибо! Рады, что в «${esc(pt.name || '')}»…`}</em></div>
         <div class="lk-blur" aria-hidden="true">${unans.slice(1).map(r => `<div class="lk-item"><b>${esc(String(r.author || '').split(/\s+/)[0] || 'Клиент')}</b><span>«${esc(r.text.slice(0, 80))}…»</span></div>`).join('') || '<div class="lk-item"><span>…</span></div>'}</div></div>`);
     }
     hidden += 3;
@@ -594,7 +605,7 @@
     const items = [];
     if (comps.length) items.push(`<b>Почему нейросети советуют ${comps.join(', ')}</b> — и что сделать, чтобы называли вас рядом с ними.`);
     if (doms.length) items.push(`<b>Как попасть туда, откуда ИИ берёт ответы</b>: ${doms.join(', ')}.`);
-    const unans = Number(pt.unansweredRecent30d) || 0;
+    const unans = Number(pt.unansweredTotal) || Number(pt.unansweredRecent30d) || 0;
     if (unans >= 2) items.push(`<b>Готовые ответы на ${unans} отзывов без ответа</b> — с услугой и районом, чтобы их подхватывали поиск и ИИ.`);
     items.push('<b>Готовый код и тексты для сайта</b>: разметка Schema.org, блок вопросов и ответов, заголовки — вставить за 15 минут.');
     const ready = comps.length || doms.length || unans >= 2;
