@@ -1,11 +1,11 @@
 /* Движок GEO-анализа, разбора ответов ИИ и генерации артефактов НейроЧек */
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = factory(require('./data.js'));
+    module.exports = factory(require('./data.js'), require('./brand-match.js'));
   } else {
-    root.NeiroEngine = factory(root.NeiroData);
+    root.NeiroEngine = factory(root.NeiroData, root.BrandMatch);
   }
-})(typeof self !== 'undefined' ? self : this, function (NeiroData) {
+})(typeof self !== 'undefined' ? self : this, function (NeiroData, BrandMatch) {
   'use strict';
 
   function clamp(v, min, max) {
@@ -125,31 +125,14 @@
   }
 
   /* 2. Анализатор реального ответа ИИ (без фейков!) */
+  /* Бренд в ответе ищем общим модулем brand-match.js (тот же, что на сервере):
+   * без родовых слов («школа», «салон», «МГТУ»), с падежами, по домену сайта и латиницей ↔ кириллицей */
   function buildBrandVariants(point) {
-    const raw = [point.name || '', ...(String(point.aliases || '').split(/[,;]+/))];
-    const clean = [];
-    for (const item of raw) {
-      const s = item.replace(/[«»"'()]/g, ' ').replace(/\s+/g, ' ').trim();
-      if (s.length >= 3) clean.push(s.toLowerCase());
-      // Извлекаем слова в кавычках (например «Квант» из «Школа робототехники «Квант»»)
-      const qm = item.match(/[«"]([^«»"]{3,40})[»"]/);
-      if (qm) clean.push(qm[1].trim().toLowerCase());
-    }
-    return Array.from(new Set(clean)).filter(v => v.length >= 3);
+    return BrandMatch.build({ name: point.name || '', aliases: point.aliases || '', site: point.siteUrl || '' });
   }
 
-  function escapeRegex(s) {
-    return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  }
-
-  function matchesBrand(textLower, variants) {
-    for (const v of variants) {
-      // Учитываем русские падежные окончания для слов >= 5 букв (отрезаем 1 последнюю гласную при проверке)
-      const stem = (v.length >= 5 && /[аяоеуыию]$/.test(v)) ? v.slice(0, -1) : v;
-      const re = new RegExp(`(?:^|[^a-zа-яё0-9])${escapeRegex(stem)}`, 'i');
-      if (re.test(textLower)) return true;
-    }
-    return false;
+  function matchesBrand(text, matcher) {
+    return BrandMatch.mentions(text, matcher);
   }
 
   function analyzeAiResponse(responseText, point) {

@@ -1,0 +1,132 @@
+/* Узнавание бренда в тексте ответа нейросети. Один и тот же файл лежит в geo-api/src и в neirochek/ —
+ * правьте здесь и копируйте туда (тест в geo-api/test/run.js сверяет копии, если обе на месте).
+ *
+ * Что считаем упоминанием:
+ *  1) полное название («Инжинириум МГТУ им. Баумана») или синоним владельца;
+ *  2) часть в кавычках («Квант» из «Школа робототехники «Квант»»);
+ *  3) отличительное слово без родовых («Пиксель» из «Школа программирования Пиксель»), с падежами;
+ *  4) имя из домена сайта (inginirium из inginirium.ru — в том числе в ссылке inginirium-butovo.ru);
+ *  5) то же слово другой азбукой: Uteens ↔ Ютинс, Inginirium ↔ Инжинириум.
+ * Родовые слова («школа», «салон», «клиника», «МГТУ», «имени») сами по себе упоминанием не считаются. */
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory();
+  else root.BrandMatch = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // Слова, которые есть в названиях у многих бизнесов ниши — по ним бренд не узнать
+  const GENERIC = new Set(('школа школы школу школе студия студии клуб клуба центр центра центре салон салона клиника клиники ' +
+    'магазин магазина одежды обуви банк банка отделение офис филиал кафе ресторан кофейня бар пиццерия пекарня ' +
+    'детский детская детское детские детей дети детям ребенка спортивный спортивная спортивного спортивные ' +
+    'мгту мгу имени им ооо ип ао пао зао нко ано и на для по в с у от до при ' +
+    'кружок кружки секция секции академия академии сеть сети дом мир город лаборатория мастерская ' +
+    'программирования робототехники творчества футбола тенниса плавания танцев английского языка языков ' +
+    'красоты фитнес фитнеса стоматология стоматологии медицинский медцентр автосервис барбершоп ателье ' +
+    'доктор плюс про лайф групп group school club center studio shop store cafe kids fitness beauty pro plus academy ' +
+    'развития образования образовательный учебный курсы курс').split(/\s+/));
+
+  // Родовое слово в начале названия («Клиника Доктор Плюс») — его отбрасываем, когда ищем название фразой
+  const CATEGORY = new Set(('школа студия клуб центр салон клиника магазин кафе ресторан кофейня бар пиццерия пекарня банк ' +
+    'кружок секция академия сеть ателье автосервис барбершоп стоматология медцентр мастерская лаборатория дом').split(' '));
+
+  const CYR = { 'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'e', 'ж': 'g', 'з': 'z', 'и': 'i', 'й': 'i',
+    'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'h',
+    'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sh', 'ъ': '', 'ы': 'i', 'ь': '', 'э': 'e', 'ю': 'u', 'я': 'a' };
+
+  function norm(s) { return String(s || '').toLowerCase().replace(/ё/g, 'е'); }
+
+  /* «Звучание» слова латиницей: гласные схлопнуты, похожие согласные сведены — чтобы Ютинс = Uteens */
+  function skeleton(word) {
+    let s = norm(word).split('').map(ch => (CYR[ch] !== undefined ? CYR[ch] : ch)).join('');
+    s = s.replace(/[^a-z]/g, '')
+      .replace(/yu|ju/g, 'u').replace(/ya|ja/g, 'a').replace(/zh|dzh|j/g, 'g').replace(/kh/g, 'h')
+      .replace(/ph/g, 'f').replace(/ck|q|c(?!h)/g, 'k').replace(/w/g, 'v').replace(/x/g, 'ks')
+      .replace(/[aeiouy]+/g, 'a').replace(/(.)\1+/g, '$1');
+    return s;
+  }
+
+  function words(text) { return norm(text).match(/[a-zа-я0-9]+(?:-[a-zа-я0-9]+)*/g) || []; }
+
+  function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  /* Слово с русскими окончаниями: «пиксель» → «пиксел(ь|я|ю|ем|е)», «инжинириум» → «инжинириум(а|е|ом)» */
+  function wordRe(w) {
+    const isCyr = /[а-я]/.test(w);
+    const stem = isCyr && w.length >= 5 && /[аяоеуыиюйь]$/.test(w) ? w.slice(0, -1) : w;
+    return new RegExp(`(?:^|[^a-zа-я0-9])${escapeRe(stem)}${isCyr ? '[а-я]{0,3}' : '[a-z]{0,2}'}(?![a-zа-я0-9])`, 'i');
+  }
+
+  function domainLabel(site) {
+    const m = norm(site).replace(/^https?:\/\//, '').replace(/^www\./, '').match(/^([a-z0-9-]+)\./);
+    if (!m) return '';
+    const label = m[1];
+    return label.length >= 4 && !GENERIC.has(label) ? label : '';
+  }
+
+  /* Готовим правила для одного бизнеса: name — название (из карточки), aliases — синонимы через запятую, site — сайт */
+  function build({ name = '', aliases = '', site = '' } = {}) {
+    const phrases = [];   // ищем целиком
+    const cores = [];     // отличительные слова — ищем с падежами и другой азбукой
+    const sources = [name, ...String(aliases || '').split(/[,;]+/)].map(x => String(x || '').trim()).filter(Boolean);
+    for (const src of sources) {
+      const clean = norm(src).replace(/[«»"'()]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (clean.length >= 3) phrases.push(clean);
+      const quoted = src.match(/[«"]([^«»"]{3,40})[»"]/);
+      if (quoted) phrases.push(norm(quoted[1]).trim());
+      const ws = clean.split(/[\s.,]+/).filter(Boolean);
+      // Отличительные слова: не родовые, не инициалы; составные через дефис — частями
+      const parts = [];
+      for (const w of ws) for (const p of w.split('-')) if (p.length >= 3 && !GENERIC.has(p) && !/^\d+$/.test(p)) parts.push(p);
+      // Название без родового слова в начале: «клиника доктор плюс» → «доктор плюс»
+      let k = 0;
+      while (k < ws.length - 1 && CATEGORY.has(ws[k])) k++;
+      const tail = ws.slice(k).join(' ');
+      // Короткое название из обычных слов («Яркие дети», «Доктор Плюс») — только фразой целиком:
+      // одно слово «яркие» встречается в любом тексте
+      const shortPlain = ws.length <= 3 && !ws.some(w => w.includes('-'))
+        && (!parts.length || GENERIC.has(ws[ws.length - 1]) || parts.length >= 2);
+      if (shortPlain) {
+        if (tail.length >= 5) phrases.push(tail);
+        continue;
+      }
+      // Иначе главное слово — самое длинное из первых двух отличительных
+      const firstTwo = parts.slice(0, 2).sort((a, b) => b.length - a.length);
+      if (firstTwo[0].length >= 4) cores.push(firstTwo[0]);
+    }
+    const label = domainLabel(site);
+    if (label) cores.push(label.replace(/-/g, ''));
+    const uniq = (a) => Array.from(new Set(a.filter(Boolean)));
+    const coreList = uniq(cores);
+    return {
+      phrases: uniq(phrases),
+      cores: coreList,
+      domain: label,
+      skeletons: uniq(coreList.filter(c => c.length >= 5).map(skeleton).filter(k => k.length >= 4))
+    };
+  }
+
+  /* Есть ли бренд в тексте. Возвращает { found, how, match } — how: phrase | word | domain | translit */
+  function find(text, m) {
+    if (!m || !text) return { found: false };
+    const low = norm(text);
+    for (const p of m.phrases) if (p.length >= 3 && low.includes(p)) return { found: true, how: 'phrase', match: p };
+    for (const c of m.cores) if (wordRe(c).test(low)) return { found: true, how: 'word', match: c };
+    if (m.domain && low.includes(m.domain)) return { found: true, how: 'domain', match: m.domain };
+    if (m.skeletons.length) {
+      for (const w of words(low)) {
+        for (const part of w.split('-')) {
+          if (part.length < 4) continue;
+          const sk = skeleton(part);
+          for (const k of m.skeletons) {
+            if (sk.startsWith(k) && sk.length <= k.length + 2) return { found: true, how: 'translit', match: part };
+          }
+        }
+      }
+    }
+    return { found: false };
+  }
+
+  function mentions(text, m) { return find(text, m).found; }
+
+  return { build, find, mentions, skeleton, GENERIC };
+});
