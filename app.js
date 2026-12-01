@@ -514,6 +514,7 @@
           const txt = String(data.responseText || '');
           pt.promptResults[prompts[i].id] = {
             status: txt.trim() ? 'ok' : 'empty',
+            citations: Array.isArray(data.citations) ? data.citations.filter(u => /^https?:\/\//i.test(String(u))).slice(0, 6) : [],
             model: data.model || 'ИИ-сервер',
             checkedAt: new Date().toISOString(),
             responseText: txt,
@@ -646,6 +647,19 @@
     }).join('');
   }
 
+  /* Паспорт ответа: какая нейросеть отвечала, когда и на какие сайты из поиска опиралась */
+  function answerPassport(saved) {
+    if (!saved || !saved.responseText || !String(saved.responseText).trim()) return '';
+    const when = saved.checkedAt ? new Date(saved.checkedAt) : null;
+    const whenTxt = when && !isNaN(when) ? when.toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
+    const links = (saved.citations || []).filter(u => /^https?:\/\//i.test(String(u))).slice(0, 4).map(u => {
+      let host = '';
+      try { host = new URL(u).hostname.replace(/^www\./, ''); } catch (_) { return ''; }
+      return `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(host)}</a>`;
+    }).filter(Boolean);
+    return `<p class="answer-passport">Отвечала: ${esc(saved.model || 'нейросеть')}${whenTxt ? ` · ${esc(whenTxt)}` : ''}${links.length ? ` · опиралась на: ${links.join(', ')}` : ''}</p>`;
+  }
+
   function renderPrompts(pt, audit) {
     const visiblePrompts = state.showAllPrompts ? audit.prompts : audit.prompts.slice(0, 5);
     const models = ['Алиса / Яндекс AI', 'GigaChat', 'ChatGPT Search', 'Perplexity', 'DeepSeek'];
@@ -707,6 +721,7 @@
             ${badgeHtml}
           </div>
           <div class="prompt-q">${esc(p.text)}</div>
+          ${answerPassport(saved)}
           <div class="ai-btn-row">
             <button type="button" class="ai-chip ru-main" data-launch-url="${esc(p.links.yandexAi)}" data-copy-q="${esc(p.text)}">Яндекс AI (Алиса) ↗</button>
             <button type="button" class="ai-chip ru-giga" data-launch-url="${esc(p.links.gigachat)}" data-copy-q="${esc(p.text)}">GigaChat ↗</button>

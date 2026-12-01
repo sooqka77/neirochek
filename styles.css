@@ -1038,3 +1038,5 @@ p { margin: 0; }
 .order-price span { font-family: var(--body); font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
 @media (max-width: 720px) { .pay-steps { grid-template-columns: 1fr; } }
 .kpi-note { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+.answer-passport { margin: 6px 0 2px; font-size: 12.5px; color: var(--muted); }
+.answer-passport a { color: inherit; text-underline-offset: 2px; }

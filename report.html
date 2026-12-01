@@ -172,13 +172,24 @@
         const k = aiCounts(r);
         // Несколько нейросетей — по каждой отдельно: «Яндекс: 0 из 4 · ChatGPT: 1 из 4»
         const rows = (r.aiChecks || []).filter(c => c.contour === 'Небрендовый');
-        const engines = [...new Set(rows.map(c => c.engine || 'yandex'))];
+        const engines = [...new Set(rows.map(c => c.engine || 'yandex'))].sort((a, b) => (a === 'yandex' ? -1 : 0) - (b === 'yandex' ? -1 : 0));
         const name = { yandex: 'Яндекс (Алиса)', chatgpt: 'ChatGPT' };
         const per = engines.length > 1 ? engines.map(e => {
           const got = rows.filter(c => (c.engine || 'yandex') === e && hasAnswer(c));
           return `${name[e] || e}: <b>${got.length ? `${got.filter(c => c.mentioned).length} из ${got.length}` : 'нет ответа'}</b>`;
         }).join(' · ') + '. ' : '';
         return per + (k.planned > k.received ? `Получено ${k.received} из ${k.planned} ответов, остальные — сбой нейросети, не учитываем. ` : '');
+      }
+      // Паспорт ответа: модель, время, сайты из поиска (только http/https, экранировано)
+      function passport(c) {
+        const bits = [];
+        if (c.model) bits.push(esc(c.model));
+        if (c.checkedAt) { const d = new Date(c.checkedAt); if (!isNaN(d)) bits.push(esc(d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }))); }
+        const links = (c.citations || []).filter(u => /^https?:\/\//i.test(String(u))).slice(0, 3).map(u => {
+          try { return `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(new URL(u).hostname.replace(/^www\./, ''))}</a>`; } catch (_) { return ''; }
+        }).filter(Boolean);
+        if (links.length) bits.push('источники: ' + links.join(', '));
+        return bits.length ? `<br><span class="hint" style="font-size:12px;">${bits.join(' · ')}</span>` : '';
       }
       function hasAnswer(c) {
         if (c.status) return c.status === 'ok';
@@ -196,7 +207,7 @@
         for (const c of (r.aiChecks || [])) {
           rows.push([
             dt, r.point?.name || '', c.contour || '', c.intent || '', c.text || '', c.model || '',
-            !hasAnswer(c) ? 'Нет ответа' : (c.mentioned ? 'Да' : 'Нет'), hasAnswer(c) && c.position ? '#' + c.position : '—',
+            !hasAnswer(c) ? 'Нет ответа' : (c.mentioned ? 'Да' : 'Нет'), c.contour === 'Брендовый' ? 'описание бренда' : (hasAnswer(c) && c.position ? '#' + c.position : '—'),
             (c.hallucinations || []).join(' | ') || 'Нет',
             (c.competitors || []).join(', '),
             (c.domains || []).join(', '),
@@ -393,7 +404,9 @@
                   <tr>
                     <td><span class="badge info">${esc(c.contour)}</span>${c.engine === 'chatgpt' ? ' <span class="badge na">ChatGPT</span>' : ''}<br><span class="hint">${esc(c.intent)}</span></td>
                     <td>${esc(c.text)}</td>
-                    <td>${!hasAnswer(c) ? `<span class="badge na">${noAnswerLabel(c)}</span>` : c.mentioned ? `<span class="badge ${c.position <= 3 ? 'ok' : 'warn'}">✓ #${c.position}</span>` : `<span class="badge bad">✕ Не назвали</span>`}${c.hallucinations?.length ? `<br><span class="badge bad" style="margin-top:4px;">⚠ ${esc(c.hallucinations[0])}</span>` : ''}${c.model ? `<br><span class="hint" style="font-size:12px;">${esc(c.model)}</span>` : ''}</td>
+                    <td>${!hasAnswer(c) ? `<span class="badge na">${noAnswerLabel(c)}</span>`
+                      : c.contour === 'Брендовый' ? (c.mentioned ? `<span class="badge ok">Знает о вас</span>` : `<span class="badge warn">Не узнала вас</span>`)
+                      : c.mentioned ? `<span class="badge ${c.position <= 3 ? 'ok' : 'warn'}">✓ ${c.position}-е место</span>` : `<span class="badge bad">✕ Не назвали</span>`}${c.hallucinations?.length ? `<br><span class="badge bad" style="margin-top:4px;">⚠ ${esc(c.hallucinations[0])}</span>` : ''}${passport(c)}</td>
                     <td>${c.competitors?.length ? `<b>Выше:</b> ${esc(c.competitors.slice(0, 4).join(', '))}` : '—'}${c.domains?.length ? `<br><span class="mono hint">${esc(c.domains.slice(0, 4).join(' · '))}</span>` : ''}</td>
                   </tr>
                 `).join('')}
