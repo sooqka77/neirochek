@@ -432,29 +432,51 @@
           }
           if (data.siteReport) {
             const rep = data.siteReport;
-            pt.readiness.hasSchemaLocal = !!rep.schema?.hasLocalBusiness;
-            pt.readiness.hasFaqOnSite = !!rep.hasFaq;
-            pt.readiness.botsAllowed = !!rep.robots?.allAllowed;
-            pt.readiness.hasLlmsTxt = !!rep.hasLlmsTxt;
-            pt.readiness.hasLocalPage = !!(rep.https && rep.hasViewport);
-            if (rep.links?.yandexUrl && !pt.yandexUrl) pt.yandexUrl = rep.links.yandexUrl;
-            if (rep.links?.gisUrl && !pt.gisUrl) { pt.gisUrl = rep.links.gisUrl; pt.readiness.has2gisFull = true; }
-            if (rep.links?.vkUrl && !pt.vkUrl) pt.vkUrl = rep.links.vkUrl;
-            if (rep.links?.tgUrl && !pt.tgUrl) pt.tgUrl = rep.links.tgUrl;
-            if (rep.links?.zoonUrl || rep.links?.otzovikUrl || rep.links?.irecommendUrl) {
-              pt.readiness.hasZoonOtzovik = true;
+            const siteReadable = rep.readable !== false;
+            pt.siteUnreadable = !siteReadable;
+            pt.siteRobotsUnknown = rep.robots?.allAllowed === null;
+            if (rep.robots?.allAllowed !== null && rep.robots?.allAllowed !== undefined) {
+              pt.readiness.botsAllowed = !!rep.robots.allAllowed;
             }
-            const h1Note = rep.h1 ? '' : ' · нет H1';
-            summaryParts.push(`Сайт: Schema ${rep.schema?.hasLocalBusiness ? 'есть' : 'нет'} · FAQ ${rep.hasFaq ? 'есть' : 'нет'}${h1Note}`);
-            // Проверка NAP-конфликта телефонов
-            const yPh = String(data.yandexCard?.meta?.phones?.[0] || '').replace(/\D/g, '').slice(-10);
-            const sPhList = (rep.phones || []).map(x => String(x).replace(/\D/g, '').slice(-10)).filter(Boolean);
-            if (yPh.length === 10 && sPhList.length) pt.napChecked = true;
-            if (yPh.length === 10 && sPhList.length && !sPhList.includes(yPh)) {
-              pt.readiness.napConsistent = false;
-              summaryParts.push(`⚠ Разные телефоны: Я.Карты (${data.yandexCard.meta.phones[0]}) vs сайт (${rep.phones[0]})`);
-            } else if (yPh.length === 10 && sPhList.includes(yPh)) {
-              pt.readiness.napConsistent = true;
+            pt.readiness.hasLlmsTxt = !!rep.hasLlmsTxt;
+            if (siteReadable) {
+              pt.readiness.hasSchemaLocal = !!rep.schema?.hasLocalBusiness;
+              pt.readiness.hasFaqOnSite = !!rep.hasFaq;
+              pt.readiness.hasLocalPage = !!(rep.https && rep.hasViewport);
+              if (rep.links?.yandexUrl && !pt.yandexUrl) pt.yandexUrl = rep.links.yandexUrl;
+              if (rep.links?.gisUrl && !pt.gisUrl) { pt.gisUrl = rep.links.gisUrl; pt.readiness.has2gisFull = true; }
+              if (rep.links?.vkUrl && !pt.vkUrl) pt.vkUrl = rep.links.vkUrl;
+              if (rep.links?.tgUrl && !pt.tgUrl) pt.tgUrl = rep.links.tgUrl;
+              if (rep.links?.zoonUrl || rep.links?.otzovikUrl || rep.links?.irecommendUrl) {
+                pt.readiness.hasZoonOtzovik = true;
+              }
+              const h1Note = rep.h1 ? '' : ' · нет H1';
+              summaryParts.push(`Сайт: Schema ${rep.schema?.hasLocalBusiness ? 'есть' : 'нет'} · FAQ ${rep.hasFaq ? 'есть' : 'нет'}${h1Note}`);
+              // Проверка NAP-конфликта телефонов
+              const yPh = String(data.yandexCard?.meta?.phones?.[0] || '').replace(/\D/g, '').slice(-10);
+              const sPhList = (rep.phones || []).map(x => String(x).replace(/\D/g, '').slice(-10)).filter(Boolean);
+              if (yPh.length === 10 && sPhList.length) pt.napChecked = true;
+              if (yPh.length === 10 && sPhList.length && !sPhList.includes(yPh)) {
+                pt.readiness.napConsistent = false;
+                summaryParts.push(`⚠ Разные телефоны: Я.Карты (${data.yandexCard.meta.phones[0]}) vs сайт (${rep.phones[0]})`);
+              } else if (yPh.length === 10 && sPhList.includes(yPh)) {
+                pt.readiness.napConsistent = true;
+              }
+            } else if (rep.wafBlocked) {
+              summaryParts.push(`⚠ Сайт закрыт ${rep.wafProvider || 'WAF'} (HTTP ${rep.status || '401/403'}) — проверили Карты и ИИ`);
+            } else if (rep.tlsError) {
+              summaryParts.push(rep.tls?.isRussianTrustedCa
+                ? '⚠ Сертификат Минцифры РФ (зарубежные ИИ падают на TLS) — проверили Карты и ИИ'
+                : '⚠ Ошибка SSL на сайте — проверили Карты и ИИ');
+            }
+            if (siteReadable && rep.tls?.isRussianTrustedCa) {
+              summaryParts.push('⚠ Сертификат Минцифры РФ (риск для зарубежных ИИ)');
+            }
+            if (siteReadable && rep.wafBlockedAuditor) {
+              summaryParts.push(`⚠ ${rep.wafProvider || 'WAF'} режет ботов 401/403`);
+            }
+            if (Number(rep.llmsTxtStatus) >= 500) {
+              summaryParts.push(`⚠ /llms.txt → HTTP ${rep.llmsTxtStatus}`);
             }
           }
           if (data.siteReport && !(data.yandexCard && data.yandexCard.ok)) {
@@ -476,6 +498,8 @@
     {
       const unk = {};
       if (!pt.cardLoaded) ['hasYandexStrong', 'reviewsFresh', 'ownerRepliesFacts', 'reviewsHaveScenarios'].forEach(k => { if (!pt.readiness[k]) unk[k] = true; });
+      if (pt.siteUnreadable) ['hasSchemaLocal', 'hasFaqOnSite', 'hasLocalPage'].forEach(k => { if (!pt.readiness[k]) unk[k] = true; });
+      if (pt.siteRobotsUnknown) unk.botsAllowed = true;
       ['has2gisFull', 'hasZoonOtzovik', 'hasNicheCatalogs', 'hasExternalMentions'].forEach(k => { if (!pt.readiness[k]) unk[k] = true; });
       if (!pt.napChecked && !pt.readiness.napConsistent) unk.napConsistent = true;
       pt.readinessUnknown = unk;
