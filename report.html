@@ -64,6 +64,9 @@
     .price-item { border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; background: #FAFAF8; }
     .price-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 13.5px; }
     .pb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+    .dual-scores.single, .pb-grid.single { grid-template-columns: 1fr; }
+    .mk-list { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+    .upgrade-note { background: #EFF6FF; border: 1px solid #BFDBFE; }
     .pb-col { border: 1px solid var(--line); border-radius: 12px; padding: 15px; background: #FAFAF8; }
     .pb-col.ai { border-top: 3px solid #1D4ED8; }
     .pb-col.maps { border-top: 3px solid #EAB308; }
@@ -100,6 +103,7 @@
         </span>
       </a>
       <div class="topbar-right no-print">
+        <button type="button" class="btn btn-outline btn-sm hidden" id="btn-share-spec">Переслать специалисту</button>
         <button type="button" class="btn btn-outline btn-sm" id="btn-export-csv">Матрица LLM (CSV) ↓</button>
         <button type="button" class="btn btn-dark btn-sm" onclick="window.print()">Сохранить PDF</button>
       </div>
@@ -191,6 +195,15 @@
         if (links.length) bits.push('источники: ' + links.join(', '));
         return bits.length ? `<br><span class="hint" style="font-size:12px;">${bits.join(' · ')}</span>` : '';
       }
+      // 5 вопросов, чтобы проверить своего маркетолога или администратора
+      function marketerBlock(ch) {
+        const maps = ['Сколько отзывов приходит в месяц и кто отвечает на них — в какой срок?', 'По каким запросам рядом нас находят в Яндекс Картах и на каком месте? Покажите.', 'Когда последний раз обновляли прайс и фото в карточке?', 'Карточка подтверждена владельцем? У кого есть доступ к Яндекс Бизнесу?', 'Сколько людей пришло с Карт за месяц: звонки, маршруты, переходы на сайт?'];
+        const ai = ['Что нейросеть Яндекса отвечает на «посоветуй [нашу услугу] рядом»? Нас называют?', 'Цены, адрес и условия есть на сайте текстом, а не картинкой?', 'Есть ли на сайте блок «вопросы и ответы» и разметка для поисковиков?', 'На каких сайтах-каталогах мы есть (Zoon, 2ГИС, отзовики) и совпадают ли там данные?', 'Сайт открыт для роботов Яндекса и нейросетей?'];
+        const list = (arr) => `<ol class="mk-list">${arr.map(q => `<li>${esc(q)}</li>`).join('')}</ol>`;
+        const body = ch === 'maps' ? list(maps) : ch === 'ai' ? list(ai) : `<h3 style="font-size:15px;margin-top:10px;">Про Карты</h3>${list(maps)}<h3 style="font-size:15px;margin-top:14px;">Про нейросети</h3>${list(ai)}`;
+        return `<section class="card" id="part-marketer"><h2 style="font-size:20px;margin-bottom:4px;">5 вопросов вашему маркетологу</h2><p class="hint">Спросите — и за 5 минут станет ясно, как он ведёт точку.</p>${body}</section>`;
+      }
+
       function hasAnswer(c) {
         if (c.status) return c.status === 'ok';
         return !!String(c.responseSnippet || '').trim();
@@ -226,9 +239,14 @@
       function renderReport(r) {
         currentReport = r;
         const p = r.point || {};
+        // Какой план куплен: 'maps' — «Карты», 'ai' — «Нейросети», 'both' — полный отчёт (старые отчёты — полные)
+        const ch = r.channel || 'both';
+        const showMaps = ch !== 'ai', showAi = ch !== 'maps', isFull = ch === 'both';
+        const planName = ch === 'maps' ? 'План правок · Карты' : ch === 'ai' ? 'План правок · Нейросети' : 'Полный отчёт · Карты + нейросети';
         const dt = String(r.createdAt || '').slice(0, 10);
         document.title = `PRO-аудит: ${p.name || 'Точка'} (${p.city || ''})`;
-        document.getElementById('hdr-sub').textContent = `${r.tier === 'recs_250' ? 'Рекомендации (250 ₽)' : 'Полный PRO-аудит (950 ₽)'} · ${dt}`;
+        document.getElementById('hdr-sub').textContent = `${planName} · ${dt}`;
+        document.title = `${planName}: ${p.name || 'Точка'}`;
 
         const mapsStroke = r.scores.maps >= 75 ? '#15803D' : r.scores.maps >= 50 ? '#D97706' : '#B91C1C';
         const aiStroke = r.scores.ai >= 70 ? '#15803D' : r.scores.ai >= 45 ? '#1D4ED8' : '#B91C1C';
@@ -345,8 +363,8 @@
           <section class="hero-wrap" style="margin:0 -18px 18px;padding:24px 18px 20px;">
             <div class="wrap" style="padding:0;">
               <span class="eyebrow">${esc([p.city, p.address || p.district, p.siteUrl].filter(Boolean).join(' · '))}</span>
-              <h1>${esc(p.name || 'Точка')}: <span class="hl">PRO-аудит Карты + ИИ</span></h1>
-              <p class="hero-lead">Автоматический комплексный разбор от <b>${esc(dt)}</b>. Внутри — живые данные, конкуренты, матрица запросов к ИИ и готовый пакет внедрения за 15 минут.</p>
+              <h1>${esc(p.name || 'Точка')}: <span class="hl">${planName}</span></h1>
+              <p class="hero-lead">Замер от <b>${esc(dt)}</b>. ${ch === 'maps' ? 'Что поправить в карточке на Яндекс Картах — по шагам, с готовыми ответами на отзывы и материалами для администратора.' : ch === 'ai' ? 'Что нейросеть Яндекса отвечает вашим клиентам и что поправить на сайте, чтобы она советовала вас.' : 'Карты и нейросети: что видят клиенты, что поправить и готовые материалы для команды.'}</p>
             </div>
           </section>
 
@@ -463,11 +481,11 @@
             </div>
 
             <div class="tool-tabs no-print">
-              <button type="button" class="tool-tab active" data-tab="t-qr">1. QR + 3 скрипта</button>
-              <button type="button" class="tool-tab" data-tab="t-price">2. Прайс + UTM</button>
-              <button type="button" class="tool-tab" data-tab="t-schema">3. Schema + Title</button>
-              <button type="button" class="tool-tab" data-tab="t-faq">4. Блок FAQ</button>
-              <button type="button" class="tool-tab" data-tab="t-llms">5. План 14 дней + llms</button>
+              <button type="button" class="tool-tab active" data-tab="t-qr">1. QR и фразы для отзывов</button>
+              <button type="button" class="tool-tab" data-tab="t-price">2. Прайс и ссылки для учёта</button>
+              <button type="button" class="tool-tab" data-tab="t-schema">3. Код для сайта</button>
+              <button type="button" class="tool-tab" data-tab="t-faq">4. Вопросы и ответы для сайта</button>
+              <button type="button" class="tool-tab" data-tab="t-llms">5. План на 2 недели</button>
             </div>
 
             <div class="tool-pane active" id="t-qr">
@@ -538,6 +556,8 @@
             </div>
           </section>
 
+          ${marketerBlock(ch)}
+          ${isFull ? '' : `<section class="card upgrade-note"><h2 style="font-size:18px;margin-bottom:6px;">Нужен полный отчёт: Карты + нейросети?</h2><p>Засчитаем 250 ₽ — доплата 700 ₽. Напишите на <b>art.starovoytov@yandex.ru</b> и приложите ссылку на этот отчёт.</p></section>`}
           <section class="card" style="background:#FAFAF8;">
             <span class="eyebrow">Методика и прозрачность</span>
             <h3 style="font-size:15.5px;margin-bottom:6px;">Источники данных и границы выводов</h3>
@@ -546,6 +566,24 @@
             </ul>
           </section>
         `;
+
+        // Оставляем только блоки купленного плана
+        const drop = (sel) => root.querySelectorAll(sel).forEach(n => n.remove());
+        if (!showMaps) drop('.score-card.maps, #part-search, #part-maps, #part-replies, .pb-col.maps, [data-tab="t-qr"], #t-qr');
+        if (!showAi) drop('.score-card.ai, #part-comp, #part-ai, .pb-col.ai, [data-tab="t-schema"], #t-schema, [data-tab="t-faq"], #t-faq');
+        if (!isFull) {
+          drop('#part-semantics, [data-tab="t-price"], #t-price, [data-tab="t-llms"], #t-llms');
+          root.querySelectorAll('.dual-scores, .pb-grid').forEach(n => n.classList.add('single'));
+          const pbH = root.querySelector('#part-playbooks h2');
+          if (pbH) pbH.textContent = ch === 'maps' ? '7 шагов для Яндекс Карт' : '7 шагов для нейросетей';
+        }
+        root.querySelectorAll('.tool-tab').forEach(b => { b.textContent = b.textContent.replace(/^\d+\.\s*/, ''); });
+        const firstTab = root.querySelector('.tool-tab');
+        if (firstTab) { root.querySelectorAll('.tool-tab').forEach(b => b.classList.toggle('active', b === firstTab)); root.querySelectorAll('.tool-pane').forEach(pn => pn.classList.toggle('active', pn.id === firstTab.getAttribute('data-tab'))); }
+        document.getElementById('btn-export-csv').classList.toggle('hidden', !showAi);
+        const shareBtn = document.getElementById('btn-share-spec');
+        shareBtn.classList.toggle('hidden', !isFull);
+        shareBtn.onclick = () => copy(`Привет! Вот отчёт по нашей точке «${p.name || ''}»: ${location.href}\nПосмотри, пожалуйста, разделы «Что поправить» и «Готовые материалы»: что возьмёшь в работу и к какому сроку?`, 'Текст для специалиста скопирован — отправьте его в мессенджер');
 
         // Bind interactive controls
         root.querySelectorAll('.tool-tab').forEach(btn => {
