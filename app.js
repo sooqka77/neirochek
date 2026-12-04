@@ -573,6 +573,7 @@
       $('prompts-drawer').open = true;
       showToast('Автопроверка ИИ временно недоступна — открыли 1-клик кнопки Алисы и GigaChat');
     } else {
+      $('prompts-drawer').open = true; // один ответ целиком — сразу на виду
       showToast('Проверка завершена!');
     }
     $('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -688,6 +689,11 @@
     const visiblePrompts = state.showAllPrompts ? audit.prompts : audit.prompts.slice(0, 5);
     const models = ['Алиса / Яндекс AI', 'GigaChat', 'ChatGPT Search', 'Perplexity', 'DeepSeek'];
 
+    // Бесплатно — один ответ целиком (лучше тот, где вас не назвали: видно, кого советуют), остальные — в 250 ₽
+    const withText = visiblePrompts.filter(p => pt.promptResults[p.id] && String(pt.promptResults[p.id].responseText || '').trim());
+    const sample = withText.find(p => p.id !== 'p4' && audit.live.perPromptAnalysis[p.id] && !audit.live.perPromptAnalysis[p.id].mentioned) || withText[0];
+    const sampleId = sample ? sample.id : '';
+
     const html = visiblePrompts.map((p, idx) => {
       const saved = pt.promptResults[p.id] || { model: models[0], responseText: '', quickStatus: '' };
       const an = audit.live.perPromptAnalysis[p.id];
@@ -735,6 +741,17 @@
       `;
 
       const hasText = !!(saved.responseText && saved.responseText.trim());
+      // Закрытые ответы не выводим вовсе — ни текстом, ни в поле ввода
+      const answerBlock = hasText && p.id !== sampleId
+        ? `<p class="locked-note">Ответ целиком — в «Плане правок · Нейросети» за 250 ₽</p>`
+        : `<details class="paste-toggle" ${hasText ? 'open' : ''}>
+            <summary>${hasText ? 'Текст ответа ИИ (нажмите, чтобы скрыть)' : '+ Вставить ответ из Алисы / ChatGPT вручную'}</summary>
+            <div style="margin-top:8px;">
+              <div class="field">
+                <textarea rows="3" data-resp-for="${esc(p.id)}" placeholder="Вставьте ответ нейросети...">${esc(saved.responseText || '')}</textarea>
+              </div>
+            </div>
+          </details>`;
       return `
         <div class="prompt-card ${cardCls}" data-pid="${esc(p.id)}">
           <div class="prompt-top">
@@ -754,14 +771,7 @@
             <button type="button" class="ai-chip" data-copy-only="${esc(p.text)}">Копировать</button>
           </div>
           ${quickButtonsHtml}
-          <details class="paste-toggle" ${hasText ? 'open' : ''}>
-            <summary>${hasText ? 'Текст ответа ИИ (нажмите, чтобы скрыть)' : '+ Вставить ответ из Алисы / ChatGPT вручную'}</summary>
-            <div style="margin-top:8px;">
-              <div class="field">
-                <textarea rows="3" data-resp-for="${esc(p.id)}" placeholder="Вставьте ответ нейросети...">${esc(saved.responseText || '')}</textarea>
-              </div>
-            </div>
-          </details>
+          ${answerBlock}
         </div>
       `;
     }).join('');

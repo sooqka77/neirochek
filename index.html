@@ -221,12 +221,12 @@
 
       <!-- 5. ДЕТАЛИ И ИНСТРУМЕНТЫ (АККУРАТНО СВЁРНУТЫ — 0 ШУМА, 100% ЦЕННОСТИ) -->
       <details class="clean-drawer no-print" id="prompts-drawer">
-        <summary>Посмотреть 5 ответов ИИ, матрицу CSV и перепроверить вручную в Алисе / GigaChat</summary>
+        <summary>Ответы нейросети на 5 вопросов</summary>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-          <p class="hint">Нажмите «Яндекс AI (Алиса)» или «GigaChat», чтобы лично перепроверить любой запрос, или скачайте матрицу в Excel / Google Sheets.</p>
+          <p class="hint">Один ответ показываем целиком. Все пять с источниками — в «Плане правок · Нейросети» за 250 ₽.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-primary btn-sm" id="btn-rerun-ai">Обновить 5 ответов ИИ ⚡</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-export-csv">Матрица LLM (CSV) ↓</button>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="btn-export-csv">Матрица LLM (CSV) ↓</button>
           </div>
         </div>
         <div id="prompts-list"></div>
@@ -259,7 +259,7 @@
         <div class="checks-grid" id="adv-readiness-checks"></div>
       </details>
 
-      <details class="clean-drawer no-print" id="tools-drawer">
+      <details class="clean-drawer no-print hidden" id="tools-drawer">
         <summary>Инструменты внедрения: Карта площадок РФ, Schema.org, FAQ, llms.txt и история</summary>
         <div class="pro-tabs" id="pro-tabs">
           <button type="button" class="pro-tab active" data-pro-tab="sources">1. Площадки РФ</button>
