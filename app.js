@@ -319,7 +319,7 @@
     let cleanYandex = rawYandex && !/^https?:\/\//i.test(rawYandex) ? 'https://' + rawYandex : rawYandex;
 
     if (!cleanSite && !cleanYandex && !mainName) {
-      errEl.textContent = 'Вставьте адрес сайта — например, uteens.ru. Нет сайта? Нажмите «Добавить ссылку на Яндекс Карты».';
+      errEl.textContent = 'Вставьте адрес сайта — например, vash-site.ru. Нет сайта? Нажмите «Добавить ссылку на Яндекс Карты».';
       errEl.classList.remove('hidden');
       $('g-site').focus();
       return;
