@@ -370,13 +370,21 @@
             </table></div>
           </section>` : '';
 
+        // В отчёте за 250 ₽ скрыты вкладки с готовыми материалами — заменяем ссылки на «вкладку N / PRO-пакет» на честную подсказку про 950 ₽
+        const clean250 = (s) => isFull ? String(s || '') : String(s || '')
+          .replace(/\s*\((готовый код|готовый шаблон|готовые ссылки|шаблон) в[о]? вкладке \d+\)/gi, ' ($1 — в полном отчёте за 950 ₽)')
+          .replace(/ из вкладки \d+/gi, ' (готовый код — в полном отчёте за 950 ₽)')
+          .replace(/\(скрипт №\d+ в PRO-пакете\)/gi, '(готовые ответы — в полном отчёте за 950 ₽)')
+          .replace(/QR-помощник из PRO-пакета на стойку/gi, 'QR-карточку на стойку (готовый QR PNG и 3 скрипта — в полном отчёте за 950 ₽)')
+          .replace(/Готовые ответы — в блоке «Ответы на отзывы»\./gi, 'Готовые ответы на все отзывы — в полном отчёте за 950 ₽.');
+
         const findingsHtml = (list) => (list || []).map(f => `
           <div class="finding ${esc(f.level || 'yellow')}">
             <span class="f-tag ${esc(f.level || 'yellow')}">${esc(f.tag || 'Точка роста')}</span>
             <div>
               <h4>${esc(f.title)}</h4>
-              <p class="f-why">${esc(f.why)}</p>
-              ${f.fix ? `<div class="f-fix"><b>Что сделать:</b> ${esc(f.fix)}</div>` : ''}
+              <p class="f-why">${esc(clean250(f.why))}</p>
+              ${f.fix ? `<div class="f-fix"><b>Что сделать:</b> ${esc(clean250(f.fix))}</div>` : ''}
             </div>
           </div>`).join('');
 
@@ -404,7 +412,7 @@
                 <label class="first-item${firstDone[i] ? ' done' : ''}">
                   <input type="checkbox" data-first="${i}"${firstDone[i] ? ' checked' : ''}>
                   <span class="fi-n">${i + 1}</span>
-                  <span><span class="fi-do">${esc(f.title)}</span><span class="fi-why"><b>Что сделать:</b> ${esc(f.fix)}</span></span>
+                  <span><span class="fi-do">${esc(f.title)}</span><span class="fi-why"><b>Что сделать:</b> ${esc(clean250(f.fix))}</span></span>
                 </label>`).join('')}
             </div>
           </section>` : '';
@@ -446,7 +454,7 @@
             ${(r.execSummary || []).map((e, i) => `
               <div class="exec-item">
                 <span class="e-k ${esc(e.kind || 'ok')}">${i + 1} · ${esc(e.title)}</span>
-                <p>${esc(e.text)}</p>
+                <p>${esc(clean250(e.text))}</p>
               </div>
             `).join('')}
           </section>
@@ -508,7 +516,7 @@
                   ${(r.playbooks.ai || []).map(it => `
                     <div class="pb-item ${it.done ? 'done' : ''}">
                       <div class="pb-head"><b>${esc(it.step)}. ${esc(it.title)}</b><span class="badge ${it.done ? 'ok' : 'warn'}">${it.done ? '✓ Готово' : '→ В работу'}</span></div>
-                      <p>${esc(it.text)}</p>
+                      <p>${esc(clean250(it.text))}</p>
                     </div>
                   `).join('')}
                 </div>
@@ -518,7 +526,7 @@
                   ${(r.playbooks.maps || []).map(it => `
                     <div class="pb-item ${it.done ? 'done' : ''}">
                       <div class="pb-head"><b>${esc(it.step)}. ${esc(it.title)}</b><span class="badge ${it.done ? 'ok' : 'warn'}">${it.done ? '✓ Готово' : '→ В работу'}</span></div>
-                      <p>${esc(it.text)}</p>
+                      <p>${esc(clean250(it.text))}</p>
                     </div>
                   `).join('')}
                 </div>
