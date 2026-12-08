@@ -1205,6 +1205,7 @@
     // Order / pricing modal
     const ordBack = $('order-backdrop');
     let selectedPlan = '';
+    let ordInitialPoint = '';
     document.querySelectorAll('[data-order-plan]').forEach(btn => {
       btn.addEventListener('click', () => {
         selectedPlan = btn.getAttribute('data-order-plan') || '';
@@ -1216,9 +1217,12 @@
         $('order-title').textContent = info ? info.title : selectedPlan;
         $('order-plan-label').textContent = info ? info.desc : '';
         $('order-price').innerHTML = info && info.price ? `${info.price.toLocaleString('ru-RU')} ₽ <span>${online ? 'разово, без подписки · 1 точка' : ''}</span>` : '';
-        $('ord-point').value = [pt.name, pt.city, pt.yandexUrl || pt.siteUrl].filter(Boolean).join(' · ');
-        $('order-status').textContent = online ? 'Отчёт соберётся сам и откроется после оплаты, обычно за несколько минут.' : 'Ответим на почту в течение рабочего дня.';
-        $('order-submit').textContent = online ? `Оплатить ${info.price} ₽` : 'Отправить заявку';
+        ordInitialPoint = [pt.name, pt.city, pt.yandexUrl || pt.siteUrl].filter(Boolean).join(' · ');
+        $('ord-point').value = ordInitialPoint;
+        $('order-status').textContent = online ? 'Отчёт соберётся сам и откроется после оплаты, обычно за 1–2 минуты.' : 'Ответим на почту в течение рабочего дня.';
+        const subBtn = $('order-submit');
+        subBtn.disabled = false;
+        subBtn.textContent = online ? `Оплатить ${info.price} ₽` : 'Отправить заявку';
         ordBack.classList.remove('hidden');
         trackEvent('order_open', { plan: selectedPlan });
       });
@@ -1231,9 +1235,54 @@
       const contact = ($('ord-contact').value || '').trim();
       const pt = getPoint();
       const tariffId = planToTariff(selectedPlan);
+      const info = TARIFF_INFO[tariffId];
+      const online = !!(info && info.online);
       const api = getBackendUrl();
       const stEl = $('order-status');
-      stEl.textContent = 'Готовим оплату...';
+      const subBtn = $('order-submit');
+      if (subBtn.disabled) return;
+      if (!pointName) {
+        stEl.textContent = 'Укажите сайт, ссылку на Яндекс Карты или название точки с городом.';
+        $('ord-point').focus();
+        return;
+      }
+      const userEdited = Boolean(pointName && pointName !== ordInitialPoint);
+      const yMatch = pointName.match(/https?:\/\/[^\s]*yandex\.[a-z]+\/[^\s,]+/i);
+      const urlMatch = pointName.match(/https?:\/\/(?![^\s]*yandex\.)[^\s,]+/i);
+      const bareDom = !yMatch && !urlMatch ? pointName.match(/\b([a-z0-9][a-z0-9-]*\.(?:ru|рф|com|org|net|io|pro|su|moscow|spb\.ru))(?:\/[^\s,]*)?/i) : null;
+      const parsedYandex = yMatch ? yMatch[0] : '';
+      const parsedSite = urlMatch ? urlMatch[0] : (bareDom ? 'https://' + bareDom[0] : '');
+      const payloadInput = userEdited
+        ? {
+            name: (parsedYandex || parsedSite) ? '' : pointName,
+            city: '',
+            district: '',
+            niche: 'other',
+            usp: '',
+            yandexUrl: parsedYandex,
+            gisUrl: '',
+            siteUrl: parsedSite,
+            phone: ''
+          }
+        : {
+            name: pt.name || ((parsedYandex || parsedSite) ? '' : pointName),
+            city: pt.city || '',
+            district: pt.district || '',
+            niche: pt.niche || 'other',
+            usp: pt.usp || '',
+            yandexUrl: pt.yandexUrl || parsedYandex,
+            gisUrl: pt.gisUrl || '',
+            siteUrl: pt.siteUrl || parsedSite,
+            phone: pt.phone || ''
+          };
+
+      const restoreBtn = () => {
+        subBtn.disabled = false;
+        subBtn.textContent = online ? `Оплатить ${info.price} ₽` : 'Отправить заявку';
+      };
+      subBtn.disabled = true;
+      subBtn.textContent = online ? 'Переходим к оплате...' : 'Отправляем...';
+      stEl.textContent = online ? 'Создаём платёж в ЮKassa...' : 'Сохраняем заявку...';
       if (api) {
         try {
           const r = await fetch(`${api}/api/orders/create`, {
@@ -1244,44 +1293,44 @@
               tariffId,
               contact,
               email: contact,
-              input: {
-                name: pt.name || pointName,
-                city: pt.city || '',
-                district: pt.district || '',
-                niche: pt.niche || 'other',
-                usp: pt.usp || '',
-                yandexUrl: pt.yandexUrl || (/yandex\./i.test(pointName) ? pointName : ''),
-                gisUrl: pt.gisUrl || '',
-                siteUrl: pt.siteUrl || '',
-                phone: pt.phone || ''
-              }
+              input: payloadInput
             })
           });
           const d = await r.json();
           if (!r.ok || !d.ok) {
-            stEl.textContent = (d && d.message) || 'Не получилось сохранить заявку. Напишите нам, пожалуйста: art.starovoytov@yandex.ru — ответим в течение дня.';
+            restoreBtn();
+            stEl.textContent = (d && d.message) || 'Не получилось создать заказ. Проверьте почту или напишите нам: art.starovoytov@yandex.ru.';
             trackEvent('order_failed', { status: r.status, error: d && d.error });
             return;
           }
           if (r.ok && d.ok && d.mode === 'payment' && d.paymentUrl) {
-            stEl.textContent = 'Переходим к оплате...';
+            stEl.textContent = 'Переходим на страницу оплаты ЮKassa...';
             window.location.href = d.paymentUrl;
             return;
           }
-        } catch (_) {}
+          if (r.ok && d.ok && d.mode === 'preorder') {
+            restoreBtn();
+            stEl.textContent = online
+              ? 'Заказ сохранён, но платёжный шлюз временно не ответил — попробуйте ещё раз через минуту или напишите на art.starovoytov@yandex.ru.'
+              : '✓ Заявка принята! Напишем на указанную почту в течение рабочего дня.';
+            if (!online) setTimeout(() => ordBack.classList.add('hidden'), 2000);
+            return;
+          }
+        } catch (_) {
+          restoreBtn();
+          stEl.textContent = 'Не удалось связаться с сервером — проверьте интернет и нажмите ещё раз.';
+          trackEvent('order_network_error', { tariffId });
+          return;
+        }
       }
       const payLink = payLinkFor(tariffId);
-      if (!payLink && TARIFF_INFO[tariffId] && TARIFF_INFO[tariffId].online) {
-        trackEvent('pay_unavailable', { plan: selectedPlan, tariffId });
-        stEl.textContent = 'Онлайн-оплата включается в ближайшие дни. Заказ сохранён — пришлём ссылку на оплату на вашу почту.';
-        return;
-      }
       if (payLink) {
         trackEvent('pay_redirect', { plan: selectedPlan, tariffId });
-        stEl.textContent = 'Заявка сохранена. Открываем страницу оплаты...';
+        stEl.textContent = 'Открываем страницу оплаты...';
         setTimeout(() => { window.location.href = payLink; }, 400);
         return;
       }
+      restoreBtn();
       const txt = `Заявка NeiroScan (${selectedPlan}): ${pointName} | Контакт: ${contact}`;
       copyText(txt, 'Заявка отправлена и скопирована!');
       stEl.textContent = '✓ Заявка принята! Напишем на указанную почту.';

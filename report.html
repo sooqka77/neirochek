@@ -85,18 +85,27 @@
     .first-item .fi-why { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
     .first-item.done { background: #F0FDF4; border-color: #BBF7D0; }
     .first-item.done .fi-do { text-decoration: line-through; color: var(--muted); }
+    html, body { overflow-x: clip; }
+    .dual-scores > *, .exec-box > *, .sem-grid > *, .qr-inline > *, .price-grid > *, .pb-grid > * { min-width: 0; }
+    .code-box { max-width: 100%; }
     @media (max-width: 820px) { .dual-scores, .exec-box, .sem-grid, .qr-inline, .price-grid, .pb-grid { grid-template-columns: 1fr; } }
     @media print {
-      .no-print, .tool-tabs { display: none !important; }
-      .tool-pane { display: block !important; margin-bottom: 16px; page-break-inside: avoid; }
-      .print-pane-title { display: block !important; font-size: 15px; margin: 14px 0 6px; border-bottom: 1px solid #CBD5E1; padding-bottom: 4px; }
-      body { background: #FFFFFF; }
-      .card, .score-card { box-shadow: none; break-inside: avoid; }
+      @page { margin: 12mm; }
+      body { background: #FFFFFF; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .topbar, .no-print, .tool-tabs { display: none !important; }
+      .tool-pane { display: block !important; margin-bottom: 18px; }
+      .print-pane-title { display: block !important; font-size: 15px; margin: 14px 0 8px; border-bottom: 1px solid #CBD5E1; padding-bottom: 4px; break-after: avoid; }
+      h2, h3 { break-after: avoid; }
+      .card { box-shadow: none; break-inside: auto; }
+      .score-card, .exec-box, .finding, .script-card, .pb-item, .first-item, .sem-row, .qr-inline, .price-item, tr { box-shadow: none; break-inside: avoid; page-break-inside: avoid; }
+      .tbl-wrap { overflow: visible !important; }
+      .audit-tbl { min-width: 0 !important; font-size: 11.5px; }
+      .code-box { max-height: none !important; overflow: visible !important; white-space: pre-wrap !important; word-break: break-word !important; font-size: 10.5px; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar no-print">
     <div class="wrap topbar-inner">
       <a class="brand" href="./">
         <span class="brand-mark" aria-hidden="true">
@@ -112,6 +121,7 @@
         </span>
       </a>
       <div class="topbar-right no-print">
+        <button type="button" class="btn btn-outline btn-sm" id="btn-copy-link">Скопировать ссылку</button>
         <button type="button" class="btn btn-outline btn-sm hidden" id="btn-share-spec">Переслать специалисту</button>
         <button type="button" class="btn btn-outline btn-sm" id="btn-export-csv">Матрица LLM (CSV) ↓</button>
         <button type="button" class="btn btn-dark btn-sm" onclick="window.print()">Сохранить PDF</button>
@@ -124,6 +134,10 @@
       <span class="eyebrow">PRO-АУДИТ</span>
       <h2 id="state-title" style="font-size:21px;margin-bottom:8px;">Загружаем ваш отчёт...</h2>
       <p class="hint" id="state-desc">Подключаемся к серверу CheckGeo / NeiroScan.</p>
+      <div class="btn-row hidden" id="state-actions" style="justify-content:center;margin-top:16px;">
+        <button type="button" class="btn btn-dark btn-sm" id="btn-state-retry">Проверить ещё раз</button>
+        <a class="btn btn-outline btn-sm" href="./">На главную</a>
+      </div>
     </div>
   </main>
 
@@ -465,7 +479,7 @@
                     <td>${!hasAnswer(c) ? `<span class="badge na">${noAnswerLabel(c)}</span>`
                       : c.contour === 'Брендовый' ? (c.mentioned ? `<span class="badge ok">Знает о вас</span>` : `<span class="badge warn">Не узнала вас</span>`)
                       : c.mentioned ? `<span class="badge ${c.position <= 3 ? 'ok' : 'warn'}">✓ ${c.position}-е место</span>` : `<span class="badge bad">✕ Не назвали</span>`}${c.hallucinations?.length ? `<br><span class="badge bad" style="margin-top:4px;">⚠ ${esc(c.hallucinations[0])}</span>` : ''}${passport(c)}</td>
-                    <td>${c.competitors?.length ? `<b>Выше:</b> ${esc(c.competitors.slice(0, 4).join(', '))}` : '—'}${c.domains?.length ? `<br><span class="mono hint">${esc(c.domains.slice(0, 4).join(' · '))}</span>` : ''}</td>
+                    <td>${c.competitors?.length ? `<b>${c.mentioned && c.position === 1 ? 'Рядом:' : 'Выше:'}</b> ${esc(c.competitors.slice(0, 4).join(', '))}` : '—'}${c.domains?.length ? `<br><span class="mono hint">${esc(c.domains.slice(0, 4).join(' · '))}</span>` : ''}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -534,9 +548,10 @@
                 <div>
                   <h3 style="font-size:16px;margin-bottom:6px;">Живой QR-помощник отзывов</h3>
                   <p class="hint" style="margin-bottom:10px;">Сканируется любой камерой: клиент выбирает теги и попадает прямо на форму отзыва, а при замечании срабатывает перехват в ваш контакт.</p>
-                  <div class="btn-row">
+                  <div class="btn-row no-print">
                     <a class="btn btn-dark btn-sm" href="${esc(r.toolkit.reviewHelperUrl)}" target="_blank" rel="noopener">Открыть как клиент ↗</a>
                     <button type="button" class="btn btn-outline btn-sm" data-copy-text="${esc(r.toolkit.reviewHelperUrl)}" data-copy-msg="Ссылка помощника скопирована!">Копировать ссылку</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="btn-dl-qr-png">Скачать QR (PNG) ↓</button>
                   </div>
                 </div>
                 <div class="qr-box">
@@ -657,7 +672,42 @@
             toast('Файл llms.txt скачан!');
           });
         }
+        const qrPngBtn = document.getElementById('btn-dl-qr-png');
+        if (qrPngBtn && window.KartaQR && r.toolkit?.reviewHelperUrl) {
+          qrPngBtn.addEventListener('click', () => {
+            try {
+              const qrCanvas = document.createElement('canvas');
+              window.KartaQR.drawToCanvas(qrCanvas, r.toolkit.reviewHelperUrl, { scale: 10, quietZone: 3, dark: '#111315', light: '#FFFFFF' });
+              const card = document.createElement('canvas');
+              const pad = 44;
+              const W = Math.max(540, qrCanvas.width + pad * 2);
+              const H = qrCanvas.height + 170;
+              card.width = W; card.height = H;
+              const ctx = card.getContext('2d');
+              ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+              ctx.strokeStyle = '#111315'; ctx.lineWidth = 4; ctx.strokeRect(10, 10, W - 20, H - 20);
+              ctx.fillStyle = '#111315'; ctx.textAlign = 'center';
+              ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, sans-serif';
+              ctx.fillText(String(p.name || 'ОТЗЫВ').slice(0, 30), W / 2, 56);
+              ctx.drawImage(qrCanvas, (W - qrCanvas.width) / 2, 76);
+              ctx.fillStyle = '#575B62';
+              ctx.font = '600 18px -apple-system, BlinkMacSystemFont, sans-serif';
+              ctx.fillText('Наведите камеру — оставить отзыв за 20 сек', W / 2, qrCanvas.height + 126);
+              const a = document.createElement('a');
+              a.href = card.toDataURL('image/png');
+              a.download = `qr-${r.id || 'review'}.png`;
+              a.click();
+              toast('QR-карточка скачана в PNG!');
+            } catch (_) {
+              toast('Не удалось сформировать PNG — используйте «Сохранить PDF»');
+            }
+          });
+        }
       }
+
+      document.getElementById('btn-copy-link').addEventListener('click', () => {
+        copy(location.href, 'Ссылка на отчёт скопирована — её можно сохранить или переслать!');
+      });
 
       document.getElementById('btn-export-csv').addEventListener('click', () => {
         if (currentReport) exportCsv(currentReport);
@@ -674,25 +724,37 @@
       async function pollOrder(oid) {
         const titleEl = document.getElementById('state-title');
         const descEl = document.getElementById('state-desc');
-        for (let attempt = 0; attempt < 30; attempt++) {
-          const res = await fetch(`${apiBase}/api/orders/${encodeURIComponent(oid)}`);
-          const d = await res.json();
-          if (!res.ok || !d.ok) throw new Error('Заказ не найден');
+        let netErrors = 0;
+        for (let attempt = 0; attempt < 50; attempt++) {
+          let res, d;
+          try {
+            res = await fetch(`${apiBase}/api/orders/${encodeURIComponent(oid)}`);
+            d = await res.json();
+            netErrors = 0;
+          } catch (_) {
+            netErrors++;
+            if (netErrors >= 5) throw new Error('Временный сбой сети — нажмите «Проверить ещё раз», заказ не потерян.');
+            titleEl.textContent = 'Восстанавливаем связь с сервером...';
+            await new Promise(r => setTimeout(r, 3000));
+            continue;
+          }
+          if (!res.ok || !d.ok) throw new Error('Заказ не найден. Если вы уже оплатили — напишите на art.starovoytov@yandex.ru.');
           if (d.status === 'ready' && d.reportId) {
             history.replaceState(null, '', `?id=${encodeURIComponent(d.reportId)}`);
             return loadById(d.reportId);
           }
-          if (d.status === 'failed') throw new Error('Ошибка генерации: ' + (d.error || 'попробуйте позже'));
+          if (d.status === 'failed') throw new Error('Ошибка генерации: ' + (d.error || 'попробуйте нажать «Проверить ещё раз» или напишите на art.starovoytov@yandex.ru'));
           if (d.status === 'canceled') throw new Error('Оплата была отменена. Вы можете оформить заказ заново на главной странице.');
+          if (d.status === 'preorder') throw new Error('Заявка сохранена, но оплата ещё не прошла. Оформите оплату заново или напишите на art.starovoytov@yandex.ru.');
           titleEl.textContent = d.status === 'generating' || d.status === 'paid'
-            ? 'Собираем ваш PRO-отчёт (15–35 сек)...'
+            ? 'Собираем ваш отчёт (обычно 20–50 сек)...'
             : d.status === 'pending_payment'
               ? 'Подтверждаем оплату в ЮKassa...'
               : `Статус заказа: ${d.status}`;
-          descEl.textContent = `Тариф: ${d.tariffTitle} (${d.priceRub} ₽). Страница обновится автоматически.`;
+          descEl.textContent = `Тариф: ${d.tariffTitle} (${d.priceRub} ₽). Ссылка также придёт на вашу почту — можно не бояться закрыть вкладку.`;
           await new Promise(r => setTimeout(r, 3000));
         }
-        throw new Error('Генерация заняла больше времени — обновите страницу через минуту.');
+        throw new Error('Сборка отчёта заняла чуть больше времени — нажмите «Проверить ещё раз» или проверьте почту через минуту.');
       }
 
       async function loadSample(slug) {
@@ -704,7 +766,9 @@
         renderReport(data.report || data);
       }
 
-      (async function init() {
+      async function runInit() {
+        const actEl = document.getElementById('state-actions');
+        if (actEl) actEl.classList.add('hidden');
         try {
           if (reportId) await loadById(reportId);
           else if (orderId) await pollOrder(orderId);
@@ -713,8 +777,12 @@
         } catch (err) {
           document.getElementById('state-title').textContent = 'Не удалось открыть отчёт';
           document.getElementById('state-desc').textContent = err.message || 'Проверьте ссылку.';
+          if (actEl) actEl.classList.remove('hidden');
         }
-      })();
+      }
+      const retryBtn = document.getElementById('btn-state-retry');
+      if (retryBtn) retryBtn.addEventListener('click', () => runInit());
+      runInit();
     })();
   </script>
 </body>

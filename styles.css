@@ -790,10 +790,12 @@ p { margin: 0; }
 }
 
 @media print {
-  .topbar, .hero-actions, .demo-banner, .points-bar, .no-print, .feedback-card, .toast, .api-box { display: none !important; }
-  body { background: #FFFFFF; }
+  .topbar, .hero-actions, .demo-banner, .points-bar, .no-print, .feedback-card, .toast, .api-box, .lk-card, .cta-dark { display: none !important; }
+  body { background: #FFFFFF; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .hero-wrap { background: none; border: 0; padding: 0 0 10px; }
-  .card { box-shadow: none; border: 1px solid #CBD5E1; break-inside: avoid; }
+  .card { box-shadow: none; border: 1px solid #CBD5E1; break-inside: auto; }
+  .finding, .kpi, .prompt-card, .score-box, .pillar-row { break-inside: avoid; page-break-inside: avoid; }
+  .code-box { max-height: none !important; overflow: visible !important; white-space: pre-wrap !important; word-break: break-word !important; }
 }
 
 .finding.unknown { border-left: 4px dashed #94A3B8; background: #F8FAFC; }
@@ -1028,6 +1030,10 @@ p { margin: 0; }
 .hx-has-result .hx-shot-wrap { display: none; }
 .hx-has-result { padding-bottom: 40px; }
 .hx-accent { white-space: nowrap; }
+@media (max-width: 720px) {
+  html, body { overflow-x: clip; }
+  .hx-accent { white-space: normal; }
+}
 
 /* Оплата: шаги под тарифами и цена в окне оплаты */
 .pay-steps { list-style: none; counter-reset: pay; padding: 0; margin: 16px 0 6px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
