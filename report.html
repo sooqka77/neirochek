@@ -95,7 +95,7 @@
       .topbar, .no-print, .tool-tabs { display: none !important; }
       .tool-pane { display: block !important; margin-bottom: 18px; }
       .print-pane-title { display: block !important; font-size: 15px; margin: 14px 0 8px; border-bottom: 1px solid #CBD5E1; padding-bottom: 4px; break-after: avoid; }
-      h2, h3 { break-after: avoid; }
+      h2, h3, .eyebrow { break-after: avoid; }
       .card { box-shadow: none; break-inside: auto; }
       .score-card, .exec-box, .finding, .script-card, .pb-item, .first-item, .sem-row, .qr-inline, .price-item, tr { box-shadow: none; break-inside: avoid; page-break-inside: avoid; }
       .tbl-wrap { overflow: visible !important; }
@@ -265,9 +265,8 @@
         // Какой план куплен: 'maps' — «Карты», 'ai' — «Нейросети», 'both' — полный отчёт (старые отчёты — полные)
         const ch = r.channel || 'both';
         const showMaps = ch !== 'ai', showAi = ch !== 'maps', isFull = ch === 'both';
-        const planName = ch === 'maps' ? 'План правок · Карты' : ch === 'ai' ? 'План правок · Нейросети' : 'Полный отчёт · Карты + нейросети';
+        const planName = ch === 'maps' ? 'Разбор 1 канала · Карты' : ch === 'ai' ? 'Разбор 1 канала · Нейросети' : 'Всё под ключ · Карты + нейросети';
         const dt = String(r.createdAt || '').slice(0, 10);
-        document.title = `PRO-аудит: ${p.name || 'Точка'} (${p.city || ''})`;
         document.getElementById('hdr-sub').textContent = `${planName} · ${dt}`;
         document.title = `${planName}: ${p.name || 'Точка'}`;
 
@@ -416,7 +415,7 @@
             <div class="wrap" style="padding:0;">
               <span class="eyebrow">${esc([p.city, p.address || p.district, p.siteUrl].filter(Boolean).join(' · '))}</span>
               <h1>${esc(p.name || 'Точка')}: <span class="hl">${planName}</span></h1>
-              <p class="hero-lead">Замер от <b>${esc(dt)}</b>. ${ch === 'maps' ? 'Что поправить в карточке на Яндекс Картах — по шагам, с готовыми ответами на отзывы и материалами для администратора.' : ch === 'ai' ? 'Что нейросеть Яндекса отвечает вашим клиентам и что поправить на сайте, чтобы она советовала вас.' : 'Карты и нейросети: что видят клиенты, что поправить и готовые материалы для команды.'}</p>
+              <p class="hero-lead">Замер от <b>${esc(dt)}</b>. ${ch === 'maps' ? 'Полный разбор вашей карточки на Яндекс Картах: места в поиске, конкретные ошибки, план 7 шагов и вопросы для проверки маркетолога.' : ch === 'ai' ? 'Все 5 ответов нейросети Яндекса с источниками, конкретные ошибки сайта и план 7 шагов, чтобы вас начали рекомендовать.' : 'Всё под ключ: Яндекс Карты + Яндекс ИИ + ChatGPT, разбор отзывов и конкурентов и готовые материалы для внедрения.'}</p>
             </div>
           </section>
 
@@ -612,7 +611,15 @@
           </section>
 
           ${marketerBlock(ch)}
-          ${isFull ? '' : `<section class="card upgrade-note"><h2 style="font-size:18px;margin-bottom:6px;">Нужен полный отчёт: Карты + нейросети?</h2><p>Засчитаем 250 ₽ — доплата 700 ₽. Напишите на <b>art.starovoytov@yandex.ru</b> и приложите ссылку на этот отчёт.</p></section>`}
+          ${isFull ? '' : `<section class="card upgrade-note no-print">
+            <span class="eyebrow">Всё под ключ · 950 ₽</span>
+            <h2 style="font-size:19px;margin-bottom:6px;">Нужны готовые материалы для внедрения и второй канал?</h2>
+            <p style="font-size:14.5px;line-height:1.5;margin-bottom:12px;">В <b>Полном отчёте за 950 ₽</b> — оба разбора (Карты + нейросеть Яндекса), проверка в <b>ChatGPT</b>, разбор до 50 отзывов и конкурентов, а главное — <b>готовые материалы «скопируй и вставь»</b>: ответы на все отзывы (до 15 шт.), QR-карточка PNG на стойку + 3 скрипта для админа, готовый прайс + UTM, «Вопросы и ответы» и код для сайта, план на 14 дней и кнопка «Переслать специалисту».</p>
+            <div class="btn-row" style="margin-top:0;">
+              <a class="btn btn-dark btn-sm" href="./#pricing-section">Заказать полный отчёт — 950 ₽ →</a>
+              <a class="btn btn-outline btn-sm" href="./report.html?sample=inginirium-full" target="_blank" rel="noopener">Посмотреть пример 950 ₽ ↗</a>
+            </div>
+          </section>`}
           <section class="card" style="background:#FAFAF8;">
             <span class="eyebrow">Методика и прозрачность</span>
             <h3 style="font-size:15.5px;margin-bottom:6px;">Источники данных и границы выводов</h3>
@@ -632,7 +639,9 @@
         if (!showMaps) drop('.score-card.maps, #part-search, #part-maps, #part-replies, .pb-col.maps, [data-tab="t-qr"], #t-qr');
         if (!showAi) drop('.score-card.ai, #part-comp, #part-ai, .pb-col.ai, [data-tab="t-schema"], #t-schema, [data-tab="t-faq"], #t-faq');
         if (!isFull) {
-          drop('#part-semantics, [data-tab="t-price"], #t-price, [data-tab="t-llms"], #t-llms');
+          // В 250 ₽ — чистый разбор 1 канала + план 7 шагов + 5 вопросов маркетологу;
+          // готовые материалы «под ключ» (ответы на отзывы, QR, прайс, код/FAQ, семантика, конкуренты) — только в 950 ₽
+          drop('#part-semantics, #part-comp, #part-replies, #part-ready');
           root.querySelectorAll('.dual-scores, .pb-grid').forEach(n => n.classList.add('single'));
           const pbH = root.querySelector('#part-playbooks h2');
           if (pbH) pbH.textContent = ch === 'maps' ? '7 шагов для Яндекс Карт' : '7 шагов для нейросетей';

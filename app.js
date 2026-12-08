@@ -642,7 +642,7 @@
     ul.classList.toggle('hidden', !ready);
     if (gen) gen.classList.toggle('hidden', !!ready);
     const h = ul.closest('section') && ul.closest('section').querySelector('h3');
-    if (h) h.textContent = ready ? `Что будет в полном отчёте по «${pt.name || 'вашему бизнесу'}»` : 'Получите персональные рекомендации и готовые материалы, чтобы попасть в топ-3';
+    if (h) h.textContent = ready ? `Что будет в полном отчёте по «${pt.name || 'вашему бизнесу'}»` : 'Что дальше: разобрать 1 канал или забрать всё под ключ';
   }
 
   function renderFindingsList(items) {
@@ -743,7 +743,7 @@
       const hasText = !!(saved.responseText && saved.responseText.trim());
       // Закрытые ответы не выводим вовсе — ни текстом, ни в поле ввода
       const answerBlock = hasText && p.id !== sampleId
-        ? `<p class="locked-note">Ответ целиком — в «Плане правок · Нейросети» за 250 ₽</p>`
+        ? `<p class="locked-note">Ответ целиком — в «Разборе 1 канала · Нейросети» за 250 ₽</p>`
         : `<details class="paste-toggle" ${hasText ? 'open' : ''}>
             <summary>${hasText ? 'Текст ответа ИИ (нажмите, чтобы скрыть)' : '+ Вставить ответ из Алисы / ChatGPT вручную'}</summary>
             <div style="margin-top:8px;">
@@ -1195,8 +1195,8 @@
 
     // Что покупают: название, цена и что внутри — показываем в окне оплаты
     const TARIFF_INFO = {
-      recs_250: { title: 'План правок · Нейросети', price: 250, online: true, desc: 'Все 5 ответов с источниками, 3 правки и готовые тексты для сайта.' },
-      pro_950: { title: 'Полный отчёт · Карты + нейросети', price: 950, online: true, desc: 'Оба плана, ChatGPT, ответы на все отзывы, план на 2 недели и повторный замер.' },
+      recs_250: { title: 'Разбор 1 канала · Нейросети', price: 250, online: true, desc: 'Все 5 ответов нейросети Яндекса с источниками, конкретные ошибки сайта, план 7 шагов и 5 вопросов маркетологу.' },
+      pro_950: { title: 'Всё под ключ · Карты + нейросети', price: 950, online: true, desc: 'Оба разбора (Карты + Яндекс + ChatGPT), разбор до 50 отзывов и конкурентов + все готовые материалы (ответы до 15 отзывов, QR PNG, прайс, FAQ, код сайта, план на 14 дней).' },
       pack_3: { title: 'Пакет на 3 точки', price: 2490, online: false, desc: '3 полных отчёта «Карты + ИИ» и сравнение филиалов.' },
       pack_10: { title: 'Пакет на 10 точек', price: 6900, online: false, desc: 'Рейтинг всех филиалов и единый план работ.' },
       vip_5000: { title: 'Мониторинг для сетей', price: 0, online: false, desc: 'Ежемесячный замер видимости в Картах и нейросетях. Расскажите о сети — предложим пилот.' }

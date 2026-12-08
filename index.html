@@ -202,12 +202,12 @@
       </section>
 
       <section class="result-cta-card no-print">
-        <h3>Что дальше: поправить самому или отдать команде</h3>
-        <p id="cta-generic">За 250 ₽ — все 5 ответов, правки и готовые тексты для сайта. За 950 ₽ — ещё Яндекс Карты, ChatGPT и план для команды.</p>
+        <h3>Что дальше: разобрать 1 канал или забрать всё под ключ</h3>
+        <p id="cta-generic">За 250 ₽ — разбор нейросетей: все 5 ответов с источниками, конкретные ошибки сайта и план 7 шагов. За 950 ₽ — оба канала (Карты + Яндекс + ChatGPT) и все готовые материалы «скопируй и вставь» для команды.</p>
         <ul class="cta-personal hidden" id="cta-personal"></ul>
         <div class="result-cta-actions">
           <button type="button" class="btn btn-primary" data-order-plan="Полный PRO-аудит Карты + ИИ (950 ₽ · 1 точка)">Полный отчёт — 950 ₽</button>
-          <button type="button" class="btn btn-light" data-order-plan="Рекомендации по 1 каналу (250 ₽ · 1 точка)">План правок · Нейросети — 250 ₽</button>
+          <button type="button" class="btn btn-light" data-order-plan="Рекомендации по 1 каналу (250 ₽ · 1 точка)">Разбор нейросетей — 250 ₽</button>
           <a class="btn btn-ghost-dark btn-sm" href="./report.html?sample=inginirium-full" target="_blank" rel="noopener">Пример отчёта ↗</a>
         </div>
       </section>
@@ -223,7 +223,7 @@
       <details class="clean-drawer no-print" id="prompts-drawer">
         <summary>Ответы нейросети на 5 вопросов</summary>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-          <p class="hint">Один ответ показываем целиком. Все пять с источниками — в «Плане правок · Нейросети» за 250 ₽.</p>
+          <p class="hint">Один ответ показываем целиком. Все пять с источниками — в «Разборе 1 канала · Нейросети» за 250 ₽.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-primary btn-sm" id="btn-rerun-ai">Обновить 5 ответов ИИ ⚡</button>
             <button type="button" class="btn btn-outline btn-sm hidden" id="btn-export-csv">Матрица LLM (CSV) ↓</button>
@@ -337,54 +337,53 @@
       <div class="card-head" style="margin-bottom:8px;">
         <div>
           <span class="eyebrow">Тарифы · Разовая оплата, без подписки</span>
-          <h2 style="font-size:22px;">Проверка — бесплатно. Правки — 250 ₽. Всё сразу — 950 ₽</h2>
+          <h2 style="font-size:22px;">Проверить — 0 ₽ · Разбор 1 канала — 250 ₽ · Всё под ключ — 950 ₽</h2>
         </div>
-        <a class="btn btn-outline btn-sm" href="./report.html?sample=inginirium-full" target="_blank" rel="noopener">Пример отчёта ↗</a>
+        <a class="btn btn-outline btn-sm" href="./report.html?sample=inginirium-full" target="_blank" rel="noopener">Пример 950 ₽ ↗</a>
       </div>
-      <p class="hint">Одна точка. Отчёт приходит ссылкой на почту, обычно за несколько минут.</p>
+      <p class="hint">Уникально под вашу точку. Отчёт откроется на сайте и придёт ссылкой на почту за 1–2 минуты.</p>
 
       <div class="pricing-grid">
         <div class="plan-box">
           <div class="plan-top"><span class="plan-tag">Проверка за минуту</span></div>
           <div class="plan-price">0 ₽</div>
-          <p class="plan-desc">Видно ли вас клиентам?</p>
+          <p class="plan-desc">Проверить, есть ли проблема.</p>
           <ul class="plan-list">
-            <li>Советует ли вас нейросеть Яндекса — 5 вопросов</li>
-            <li>Кого она называет вместо вас</li>
-            <li>1 ответ целиком, с источниками</li>
+            <li>Называет ли вас нейросеть Яндекса — 5 вопросов</li>
+            <li>Кого советуют вместо вас</li>
+            <li>1 полный пример ответа с источниками</li>
+            <li>Список главных проблем (без плана)</li>
           </ul>
           <a class="btn btn-outline btn-sm" href="#hx" style="width:100%;">Проверить ↑</a>
         </div>
 
         <div class="plan-box">
-          <div class="plan-top"><span class="plan-tag">План правок · Нейросети</span></div>
+          <div class="plan-top"><span class="plan-tag">Разбор 1 канала · Нейросети</span></div>
           <div class="plan-price">250 ₽</div>
-          <p class="plan-desc">Чтобы нейросеть начала советовать вас.</p>
+          <p class="plan-desc">Понять, что не так и что исправить самому.</p>
           <ul class="plan-list">
-            <li>Все 5 ответов с источниками</li>
-            <li>Почему советуют не вас</li>
-            <li>3 правки для сайта</li>
-            <li>Готовые «вопросы и ответы» и код для сайта</li>
-            <li>Где нейросеть берёт ответы — и есть ли вы там</li>
-            <li>7 шагов и 5 вопросов маркетологу</li>
+            <li>Все 5 полных ответов нейросети Яндекса + сайты-источники</li>
+            <li>Конкретные ошибки вашего сайта и карточек — почему советуют не вас</li>
+            <li>Пошаговый план (7 шагов), как попасть в рекомендации</li>
+            <li>5 вопросов для проверки вашего маркетолога</li>
           </ul>
           <button type="button" class="btn btn-outline btn-sm" style="width:100%;" data-order-plan="Рекомендации по 1 каналу (250 ₽ · 1 точка)">Оплатить 250 ₽</button>
-          <p class="hint" style="margin-top:6px;font-size:13px;">При переходе на 950 ₽ — засчитаем. <a href="./report.html?sample=inginirium-ai" target="_blank" rel="noopener">Пример ↗</a></p>
+          <p class="hint" style="margin-top:6px;font-size:13px;"><a href="./report.html?sample=inginirium-ai" target="_blank" rel="noopener">Посмотреть пример 250 ₽ ↗</a></p>
         </div>
 
         <div class="plan-box featured">
-          <div class="plan-top"><span class="plan-tag">Полный отчёт</span><span class="pill pill-pro">ХИТ</span></div>
+          <div class="plan-top"><span class="plan-tag">Всё под ключ · Карты + ИИ</span><span class="pill pill-pro">ХИТ</span></div>
           <div class="plan-price">950 ₽</div>
-          <p class="plan-desc">Всё сразу, задачи — команде.</p>
+          <p class="plan-desc">Оба разбора + готовые материалы «скопируй и вставь».</p>
           <ul class="plan-list">
-            <li>Карты и нейросети — оба плана</li>
-            <li>Второе мнение — ChatGPT</li>
-            <li>Ответы на все отзывы, до 15</li>
-            <li>За что хвалят и за что ругают</li>
-            <li>План на 2 недели для команды</li>
-            <li>Повторный замер через 2–4 недели</li>
+            <li><b>Всё из обоих разборов за 250 ₽</b> — Яндекс Карты + нейросеть Яндекса</li>
+            <li><b>Проверка в ChatGPT</b> — как вас видит другая, более платёжеспособная аудитория</li>
+            <li><b>Разбор до 50 отзывов и конкурентов</b> — за что вас хвалят, за что ругают и на чём обойти соседей</li>
+            <li><b>Готовые материалы (только в 950 ₽):</b> ответы на все отзывы (до 15 шт.), QR-карточка PNG на стойку + 3 скрипта, прайс + UTM, FAQ и код для сайта</li>
+            <li><b>План на 14 дней + кнопка «Переслать специалисту»</b>, PDF и CSV</li>
           </ul>
           <button type="button" class="btn btn-dark btn-sm" style="width:100%;" data-order-plan="Полный PRO-аудит Карты + ИИ (950 ₽ · 1 точка)">Оплатить 950 ₽</button>
+          <p class="hint" style="margin-top:6px;font-size:13px;"><a href="./report.html?sample=inginirium-full" target="_blank" rel="noopener">Посмотреть пример 950 ₽ ↗</a></p>
         </div>
       </div>
 
