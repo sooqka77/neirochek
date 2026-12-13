@@ -409,7 +409,8 @@
             pt.cardTitle = m.title || '';
             if (m.locality && !pt.city) pt.city = m.locality;
             if (!pt.district) pt.district = m.metro && m.metro.name ? `метро ${m.metro.name}` : '';
-            if (m.address && !pt.address) pt.address = m.address;
+            // Карточку нашёл сервер — адрес берём с неё, а не старый из формы
+            if (m.address && (!pt.address || data.cardMatch)) pt.address = m.address;
             if (!pt.niche) pt.niche = NeiroEngine.detectNicheFromText([m.title, ...(m.categories || [])].join(' ')) || 'other';
             pt.cardMatch = data.cardMatch || null;
             pt.cardCategories = (m.categories || []).slice(0, 3);
