@@ -25,6 +25,9 @@
     'доктор плюс про лайф групп group school club center studio shop store cafe kids fitness beauty pro plus academy ' +
     'развития образования образовательный учебный курсы курс').split(/\s+/));
 
+  // Прилагательные вида занятий («Футбольная школа», «Танцевальная студия») — не название
+  const GENERIC_STEM = /^(футбол|хоккей|баскетбол|волейбол|теннис|шахмат|танцев|музыкал|художеств|творческ|языков|компьютерн|медицинск|стоматологич|косметолог|юридическ|бухгалтерск|ремонтн|автомобил|образовател|учебн|спортивн|развивающ|частн|семейн|городск|детск)/;
+
   // Родовое слово в начале названия («Клиника Доктор Плюс») — его отбрасываем, когда ищем название фразой
   const CATEGORY = new Set(('школа студия клуб центр салон клиника магазин кафе ресторан кофейня бар пиццерия пекарня банк ' +
     'кружок секция академия сеть ателье автосервис барбершоп стоматология медцентр мастерская лаборатория дом').split(' '));
@@ -56,16 +59,21 @@
     return new RegExp(`(?:^|[^a-zа-я0-9])${escapeRe(stem)}${isCyr ? '[а-я]{0,3}' : '[a-z]{0,2}'}(?![a-zа-я0-9])`, 'i');
   }
 
+  /* Имя из домена. У франшиз адрес «город.бренд.ru» (zelenograd.school-fczenit.ru): берём бренд, а не город —
+   * иначе каждое «Зеленоград» в ответе засчитывалось бы как упоминание. У конструкторов (uteens.clients.site) — наоборот */
+  const HOSTED = /(?:^|\.)(?:tilda\.ws|clients\.site|business\.site|turbo\.site|wixsite\.com|ucoz\.(?:ru|net)|narod\.ru|nethouse\.ru|taplink\.(?:cc|ws)|flexbe\.(?:ru|com)|(?:com|msk|spb|net|org)\.ru)$/;
   function domainLabel(site) {
-    const m = norm(site).replace(/^https?:\/\//, '').replace(/^www\./, '').match(/^([a-z0-9-]+)\./);
-    if (!m) return '';
-    const label = m[1];
-    return label.length >= 4 && !GENERIC.has(label) ? label : '';
+    const host = norm(site).replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[/?#:]/)[0];
+    const parts = host.split('.').filter(Boolean);
+    if (parts.length < 2) return '';
+    const label = HOSTED.test(host) ? (parts.length >= 3 ? parts[parts.length - 3] : '') : parts[parts.length - 2];
+    return label && label.length >= 4 && !GENERIC.has(label) ? label : '';
   }
 
   /* Готовим правила для одного бизнеса: name — название (из карточки), aliases — синонимы через запятую, site — сайт */
   function build({ name = '', aliases = '', site = '' } = {}) {
     const phrases = [];   // ищем целиком
+    const related = [];   // части составного названия: упоминание не засчитываем ни вам, ни конкурентам
     const cores = [];     // отличительные слова — ищем с падежами и другой азбукой
     const sources = [name, ...String(aliases || '').split(/[,;]+/)].map(x => String(x || '').trim()).filter(Boolean);
     for (const src of sources) {
@@ -76,7 +84,7 @@
       const ws = clean.split(/[\s.,]+/).filter(Boolean);
       // Отличительные слова: не родовые, не инициалы; составные через дефис — частями
       const parts = [];
-      for (const w of ws) for (const p of w.split('-')) if (p.length >= 3 && !GENERIC.has(p) && !/^\d+$/.test(p)) parts.push(p);
+      for (const w of ws) for (const p of w.split('-')) if (p.length >= 3 && !GENERIC.has(p) && !GENERIC_STEM.test(p) && !/^\d+$/.test(p)) parts.push(p);
       // Название без родового слова в начале: «клиника доктор плюс» → «доктор плюс»
       let k = 0;
       while (k < ws.length - 1 && CATEGORY.has(ws[k])) k++;
@@ -92,6 +100,8 @@
       // Иначе главное слово — самое длинное из первых двух отличительных
       const firstTwo = parts.slice(0, 2).sort((a, b) => b.length - a.length);
       if (firstTwo.length && firstTwo[0].length >= 4) cores.push(firstTwo[0]);
+      // Составное через дефис («Зенит-Чемпионика»): часть «Зенит» — не вы (может быть футбольный клуб), но и не конкурент
+      for (const w of ws) if (w.includes('-')) for (const p of w.split('-')) if (p.length >= 4 && !GENERIC.has(p) && !GENERIC_STEM.test(p)) related.push(p);
     }
     const label = domainLabel(site);
     if (label) cores.push(label.replace(/-/g, ''));
@@ -101,7 +111,8 @@
       phrases: uniq(phrases),
       cores: coreList,
       domain: label,
-      skeletons: uniq(coreList.filter(c => c.length >= 5).map(skeleton).filter(k => k.length >= 4))
+      skeletons: uniq(coreList.filter(c => c.length >= 5).map(skeleton).filter(k => k.length >= 4)),
+      related: uniq(related)
     };
   }
 
@@ -128,5 +139,11 @@
 
   function mentions(text, m) { return find(text, m).found; }
 
-  return { build, find, mentions, skeleton, GENERIC };
+  /* Строка про часть составного названия («ФК «ЗЕНИТ»» для «Зенит-Чемпионика»): не вы и не конкурент */
+  function related(text, m) {
+    const t = norm(text);
+    return ((m && m.related) || []).some(w => wordRe(w).test(t));
+  }
+
+  return { build, find, mentions, related, skeleton, GENERIC };
 });

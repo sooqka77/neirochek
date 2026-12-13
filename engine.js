@@ -203,6 +203,8 @@
     const competitors = [];
     for (const item of listItems) {
       if (matchesBrand(item.line.toLowerCase(), variants)) continue;
+      // «ФК «ЗЕНИТ»» для «Зенит-Чемпионика» — не вы и не конкурент; «Учебные центры на Zoon.ru» — площадка
+      if (BrandMatch.related(item.line, variants) || /\sна\s+[\wа-яё-]+\.(?:ru|ру|com|рф)/i.test(item.line.split(/[—–:(]/)[0])) continue;
       // Пропускаем вложенные буллиты-поля (*Адрес:*, *Источник:*, *Почему стоит выбрать:* и т.д.)
       const strippedLead = item.line.replace(/^[\s*_`]+/, '');
       if (/^(источник|сайт[\s-]*источник|адрес|рейтинг|отзыв|цена|цены|плюс|минус|итого|почему|аргумент|особенност|совет|важно|формат|возраст|услуг|направлен|график|контакт|телефон|примечан|рекомендац|вывод|главное)\b/i.test(strippedLead)) {
