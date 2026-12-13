@@ -146,6 +146,8 @@
   <script src="config.js"></script>
   <script src="qr.js"></script>
   <script>
+  // 1 отзыв, 2 отзыва, 5 отзывов
+  function pl(n, one, few, many) { n = Math.abs(Number(n) || 0); const a = n % 100, b = n % 10; return (a > 10 && a < 20) ? many : b === 1 ? one : (b >= 2 && b <= 4) ? few : many; }
     (function () {
       'use strict';
       const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -212,7 +214,9 @@
         const bits = [];
         if (c.model) bits.push(esc(c.model));
         if (c.checkedAt) { const d = new Date(c.checkedAt); if (!isNaN(d)) bits.push(esc(d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }))); }
-        const links = (c.citations || []).filter(u => /^https?:\/\//i.test(String(u))).slice(0, 3).map(u => {
+        // По одной ссылке с сайта: «zelenograd.ru, zelenograd.ru» читается как ошибка
+        const seenHost = new Set();
+        const links = (c.citations || []).filter(u => /^https?:\/\//i.test(String(u))).filter(u => { try { const h = new URL(u).hostname.replace(/^www\./, ''); if (seenHost.has(h)) return false; seenHost.add(h); return true; } catch (_) { return false; } }).slice(0, 3).map(u => {
           try { return `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(new URL(u).hostname.replace(/^www\./, ''))}</a>`; } catch (_) { return ''; }
         }).filter(Boolean);
         if (links.length) bits.push('источники: ' + links.join(', '));
@@ -335,7 +339,7 @@
               ${mvOk.map(q => `<div><b>«${esc(q.query)}»</b> — ${q.position ? `вы на ${q.position}-м месте${q.youIsAd ? ' — за счёт рекламы' : ''}` : (q.brandPosition ? `ваша другая карточка на ${q.brandPosition}-м месте` : 'вас нет в первых 15')}
                 <div class="tbl-wrap"><table class="audit-tbl" style="min-width:0;"><thead><tr><th>#</th><th>Место</th><th>★</th><th>Оценок</th></tr></thead><tbody>${q.top.slice(0, 6).map(mvRow).join('')}</tbody></table></div></div>`).join('')}
             </div>
-            ${mvOwn.length >= 2 ? `<div style="margin-top:14px;"><b>Карточки бренда: ${mvOwn.length}, вместе ${mv.brandTotals.ratingCount} оценок и ${mv.brandTotals.reviewCount} отзывов</b>
+            ${mvOwn.length >= 2 ? `<div style="margin-top:14px;"><b>Карточки бренда: ${mvOwn.length}, вместе ${mv.brandTotals.ratingCount} ${pl(mv.brandTotals.ratingCount, 'оценка', 'оценки', 'оценок')} и ${mv.brandTotals.reviewCount} ${pl(mv.brandTotals.reviewCount, 'отзыв', 'отзыва', 'отзывов')}</b>
               <div class="tbl-wrap"><table class="audit-tbl" style="min-width:0;"><thead><tr><th>Название</th><th>Адрес</th><th>★</th><th>Оценок</th><th>Отзывов</th></tr></thead><tbody>
               ${mvOwn.map(c => `<tr style="${c.isYou ? 'background:#FEF9C3;' : ''}"><td><b>${esc(c.title)}</b>${c.isYou ? ' ← эта' : ''}</td><td>${esc(String(c.address || '').replace(/^Москва,\s*/, ''))}</td><td class="mono">${c.rating ? Number(c.rating).toFixed(1) : '—'}</td><td class="mono">${c.ratingCount || 0}</td><td class="mono">${c.reviewCount || 0}</td></tr>`).join('')}
               </tbody></table></div></div>` : ''}
@@ -365,7 +369,7 @@
             <div class="tbl-wrap"><table class="audit-tbl">
               <thead><tr><th>Конкурент</th><th>Почему их видно</th>${hasWeak ? '<th>Слабое место</th>' : ''}<th>Что сделать вам</th></tr></thead>
               <tbody>
-                ${r.competitors.map(c => `<tr><td><b>${esc(c.name)}</b><br><span class="hint">${esc(c.where || '')}</span></td><td>${esc(c.strength)}</td>${hasWeak ? `<td>${esc(c.weakness || '—')}</td>` : ''}<td><b>${esc(c.adaptation)}</b></td></tr>`).join('')}
+                ${r.competitors.map(c => `<tr><td><b>${esc(c.name)}</b>${c.where ? `<br><span class="hint">${esc(c.where)}</span>` : ''}</td><td>${esc(c.strength)}</td>${hasWeak ? `<td>${esc(c.weakness || '—')}</td>` : ''}<td><b>${esc(c.adaptation)}</b></td></tr>`).join('')}
               </tbody>
             </table></div>
           </section>` : '';
@@ -472,7 +476,7 @@
                 ${ringSvg(r.scores.maps, mapsStroke)}
                 <div>
                   <h2 style="font-size:17px;">Индекс карточек и отзывов</h2>
-                  <p class="hint" style="margin-top:4px;">${yc?.ok ? `Рейтинг ${yc.meta.rating || '—'} · ${yc.meta.reviewCount || 0} отзывов · ${yc.meta.photoCount || '—'} фото · ответы ${yc.semantics.replyRate}%` : 'Анализ по введённым данным, сайту и справочникам.'}</p>
+                  <p class="hint" style="margin-top:4px;">${yc?.ok ? `Рейтинг ${yc.meta.rating || '—'} · ${yc.meta.reviewCount || 0} ${pl(yc.meta.reviewCount || 0, 'отзыв', 'отзыва', 'отзывов')} · ${yc.meta.photoCount || '—'} фото · ответы ${yc.semantics.replyRate}%` : 'Анализ по введённым данным, сайту и справочникам.'}</p>
                 </div>
               </div>
             </div>

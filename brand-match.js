@@ -71,7 +71,7 @@
   }
 
   /* Готовим правила для одного бизнеса: name — название (из карточки), aliases — синонимы через запятую, site — сайт */
-  function build({ name = '', aliases = '', site = '' } = {}) {
+  function build({ name = '', aliases = '', site = '', related: relatedNames = '' } = {}) {
     const phrases = [];   // ищем целиком
     const related = [];   // части составного названия: упоминание не засчитываем ни вам, ни конкурентам
     const cores = [];     // отличительные слова — ищем с падежами и другой азбукой
@@ -102,6 +102,11 @@
       if (firstTwo.length && firstTwo[0].length >= 4) cores.push(firstTwo[0]);
       // Составное через дефис («Зенит-Чемпионика»): часть «Зенит» — не вы (может быть футбольный клуб), но и не конкурент
       for (const w of ws) if (w.includes('-')) for (const p of w.split('-')) if (p.length >= 4 && !GENERIC.has(p) && !GENERIC_STEM.test(p)) related.push(p);
+    }
+    // Другие названия той же точки (другие карточки бренда, «ФК «ЗЕНИТ»» из заголовка сайта): не засчитываем ни вам, ни конкурентам
+    for (const src of String(relatedNames || '').split(/[,;]+/)) {
+      const clean = norm(src).replace(/[«»"'()]/g, ' ').replace(/\s+/g, ' ').trim();
+      for (const w of clean.split(/[\s-]+/)) if (w.length >= 4 && !GENERIC.has(w) && !GENERIC_STEM.test(w) && !/^\d+$/.test(w)) related.push(w);
     }
     const label = domainLabel(site);
     if (label) cores.push(label.replace(/-/g, ''));
@@ -139,11 +144,31 @@
 
   function mentions(text, m) { return find(text, m).found; }
 
+  /* Название конкурента из пункта списка — или '', если это не место.
+   * Прогон Зенит-Чемпионика 13.12: «Квалификация тренеров», «Возрастные группы» (критерии выбора),
+   * «Спортивные школы в Зеленограде» (вид места), «Футбольная школа Динамо в г» (обрезанный хвост с городом) */
+  const CRITERIA_RE = /^(квалификац|инфраструктур|возрастн|программ[аы]\s+(?:обучени|заняти|тренировок)|стоимост|цен[аы](?:\s|$)|расписани|отзыв|расположени|локаци|безопасност|лицензи|опыт(?:\s|$)|методик|услови|оборудовани|атмосфер|пробн|график|удобств|размер\s+групп|индивидуальн|результат|достижени|репутаци|доступност|транспорт|тренерск|педагогическ|наличие|медицинск|страховк|экипировк|дополнительн|бесплатн|скидк|акци|качеств|сервис|отношени)/i;
+  const KIND_RE = /^(?:[а-яё-]+\s+){0,2}(?:школ[аы]|секци[ияй]|клуб[ыа]?|центр[ыа]?|студи[ияй]|кружки|кружок|курсы|академи[ия]|организаци[ия]|учреждени[ея]|площадк[иа]|залы?)(?:\s+(?:для|по)\s+.*)?$/i;
+  function cleanCompetitorName(cand, line) {
+    let c = String(cand || '').replace(/\s+/g, ' ').trim();
+    const quoted = /[«"]/.test(String(line || '') + c);
+    // Хвост с городом: «… в г. Зеленоград», «… в г» (обрезано на точке), «… в городе Москва», «… в Зеленограде»
+    c = c.replace(/\s+(?:в|во)\s+г\.?$/i, '')
+      .replace(/\s+(?:в|во)\s+(?:г\.?\s*|городе\s+)[A-ZА-ЯЁ][^,]*$/, '');
+    const noTail = c.replace(/\s+(?:в|во)\s+[А-ЯЁ][а-яё-]+[еи]$/, '');
+    if (noTail !== c && noTail.split(' ').length >= 2) c = noTail;
+    c = c.trim();
+    if (!c) return '';
+    if (!quoted && CRITERIA_RE.test(c)) return '';
+    if (!quoted && KIND_RE.test(c)) return '';
+    return c;
+  }
+
   /* Строка про часть составного названия («ФК «ЗЕНИТ»» для «Зенит-Чемпионика»): не вы и не конкурент */
   function related(text, m) {
     const t = norm(text);
     return ((m && m.related) || []).some(w => wordRe(w).test(t));
   }
 
-  return { build, find, mentions, related, skeleton, GENERIC };
+  return { build, find, mentions, related, cleanCompetitorName, skeleton, GENERIC };
 });
