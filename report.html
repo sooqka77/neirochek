@@ -378,6 +378,43 @@
           .replace(/QR-помощник из PRO-пакета на стойку/gi, 'QR-карточку на стойку (готовая картинка с QR-кодом и 3 фразы для администратора — в полном отчёте за 950 ₽)')
           .replace(/Готовые ответы — в блоке «Ответы на отзывы»\./gi, 'Готовые ответы на все отзывы — в полном отчёте за 950 ₽.');
 
+        // Площадки из ответов нейросетей: ✓ только по фактам (ваш сайт, карточка, страница про вас, находит по названию)
+        const PRESENT = { site: 'Ваш сайт', card: 'Ваша карточка', url: 'Есть страница про вас', brand_answer: 'Находит вас по названию' };
+        const sourcesHtml = (src) => {
+          if (!src || !(src.domains || []).length) return '';
+          const doms = src.domains.slice(0, 10).map(d => `<span class="badge ${d.present ? 'ok' : 'na'}" style="margin:0 6px 6px 0;">${esc(d.domain)} · ${d.present ? '✓ ' + (PRESENT[d.how] || 'связала с вами') : 'нет ссылки на вас'}</span>`).join('');
+          const comps = (src.competitorPlatforms || []).filter(c => (c.domains || []).length).slice(0, 5)
+            .map(c => `<li><b>${esc(c.name)}</b> — источники ответов: ${esc(c.domains.slice(0, 4).join(', '))}</li>`).join('');
+          const join = (src.placeToJoin || []).map(x => esc(x.domain)).join(', ');
+          return `
+            <h3 style="font-size:16px;margin:14px 0 6px;">Откуда нейросеть берёт ответы</h3>
+            <p class="hint" style="margin-bottom:8px;">Площадки, на которые нейросеть ссылалась в этих ответах. ✓ — только там, где мы точно видим вас: ваш сайт, ваша карточка, страница с вашим названием или площадка, где нейросеть нашла вас по названию. «Нет ссылки на вас» — в этих ответах площадка вас не упомянула; это не значит, что вас там нет.</p>
+            <div style="display:flex;flex-wrap:wrap;">${doms}</div>
+            ${comps ? `<h3 style="font-size:15px;margin:12px 0 6px;">Где нейросеть находила конкурентов</h3><ul style="margin:0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:4px;">${comps}</ul>` : ''}
+            ${join ? `<div class="f-fix" style="margin-top:10px;"><b>Разместитесь там же:</b> ${join}. Нейросеть ссылалась на эти площадки, когда советовала конкурентов, а вас с ними не связала. Заведите там профиль или попадите в их подборки — с теми же названием, адресом и телефоном, что на сайте.</div>` : ''}`;
+        };
+        // «Что обязательно должно быть на сайте»: статусы по проверке сайта и карточки, текстом — что и как исправить
+        const CL = { bad: ['red', 'Исправить'], check: ['yellow', 'Проверить'], ok: ['green', 'В порядке'] };
+        const checklistHtml = (list, pt) => {
+          if (!list || !list.length) return '';
+          const bad = list.filter(x => x.status === 'bad').length;
+          return `
+          <section class="card" id="part-site-checklist">
+            <span class="eyebrow">Сайт · что видят поисковые боты нейросетей</span>
+            <h2 style="font-size:20px;margin-bottom:4px;">Что обязательно должно быть на сайте</h2>
+            <p class="hint" style="margin-bottom:12px;">${bad ? `Исправить: ${bad} из ${list.length}.` : 'Главное на месте.'} Нейросети советуют тех, чей сайт им легко прочитать: открыт для ботов, отдаёт текст без скриптов, называет продукт в заголовке и даёт ответ короткими кусками. «Проверить» — то, что снаружи не видно.</p>
+            <div class="findings-list">${list.map(x => `
+              <div class="finding ${CL[x.status][0]}">
+                <span class="f-tag ${CL[x.status][0]}">${CL[x.status][1]}</span>
+                <div>
+                  <h4>${esc(x.title)}</h4>
+                  <p class="f-why">${esc(x.text)}</p>
+                  ${x.how ? `<div class="f-fix"><b>Что сделать:</b> ${esc(x.how)}</div>` : ''}
+                </div>
+              </div>`).join('')}</div>
+          </section>`;
+        };
+
         const findingsHtml = (list) => (list || []).map(f => `
           <div class="finding ${esc(f.level || 'yellow')}">
             <span class="f-tag ${esc(f.level || 'yellow')}">${esc(f.tag || 'Точка роста')}</span>
@@ -477,6 +514,7 @@
           <section class="card" id="part-ai">
             <span class="eyebrow">Часть 2 · Матрица живых запросов в ИИ + Рентген сайта</span>
             <h2 style="font-size:20px;margin-bottom:8px;">Как ваш бизнес видят нейросети (Бренд + Небренд)</h2>
+            ${r.profile && r.profile.source === 'llm' ? `<p class="hint" style="margin-bottom:12px;"><b>Как мы поняли ваш бизнес по сайту и карточке:</b> ${esc(r.profile.what || '')}${r.profile.audienceText ? ` · клиенты: ${esc(r.profile.audienceText)}` : ''} · ${r.profile.geoScope === 'russia' ? 'работаете по всей России' : esc([r.profile.city, r.profile.geoScope === 'district' ? r.profile.district : ''].filter(Boolean).join(', '))}${(r.profile.products || []).length ? ` · главное: ${esc(r.profile.products.slice(0, 3).join(', '))}` : ''}. Вопросы ниже составлены так, как их задают ваши клиенты.</p>` : ''}
             <div class="tbl-wrap" style="margin-bottom:16px;"><table class="audit-tbl">
               <thead><tr><th>Контур / Интент</th><th>Запрос</th><th>Результат</th><th>Конкуренты и источники</th></tr></thead>
               <tbody>
@@ -493,6 +531,8 @@
               </tbody>
             </table></div>
 
+            ${sourcesHtml(r.sources)}
+
             <h3 style="font-size:16px;margin:14px 0 8px;">Дыры видимости в ИИ и техрентген сайта</h3>
             <div class="findings-list">${findingsHtml(r.aiFindings)}</div>
 
@@ -504,6 +544,8 @@
                 </ul>
               </div>` : ''}
           </section>
+
+          ${checklistHtml(r.siteChecklist, p)}
 
           ${(r.playbooks && (r.playbooks.ai?.length || r.playbooks.maps?.length)) ? `
             <section class="card" id="part-playbooks">
@@ -620,6 +662,13 @@
           </section>
 
           ${marketerBlock(ch)}
+          <section class="card no-print" id="ai-site-offer" style="border:2px solid #111315;">
+            <span class="eyebrow">Новое · ИИ-сайт</span>
+            <h2 style="font-size:19px;margin-bottom:6px;">Не хотите переделывать сайт сами? Сделаем ИИ-сайт</h2>
+            <p class="hint">Всё из этого отчёта — сразу на новом сайте: текст виден поисковым ботам без скриптов, разметка Schema.org, цены таблицей, ответы на вопросы, которые ваши клиенты задают нейросетям. Разместим у себя, добавим в Яндекс и Bing и каждый месяц обновляем по свежим вопросам.</p>
+            <p style="margin:10px 0;font-weight:700;">5 500 ₽ — создание · 2 500 ₽ в месяц — размещение и обновления</p>
+            <a class="btn btn-dark btn-sm" href="./?plan=ai-site#ai-site">Заказать ИИ-сайт →</a>
+          </section>
           ${isFull ? '' : `<section class="card upgrade-note no-print">
             <span class="eyebrow">Всё под ключ · 950 ₽</span>
             <h2 style="font-size:19px;margin-bottom:6px;">Нужны готовые материалы для внедрения и второй канал?</h2>
@@ -760,6 +809,12 @@
           if (d.status === 'ready' && d.reportId) {
             history.replaceState(null, '', `?id=${encodeURIComponent(d.reportId)}`);
             return loadById(d.reportId);
+          }
+          // ИИ-сайт делаем вручную: отчёта не будет, показываем, что оплата прошла и что дальше
+          if (d.status === 'paid_manual') {
+            titleEl.textContent = 'Оплата прошла — делаем ваш ИИ-сайт';
+            descEl.textContent = 'В течение рабочего дня напишем вам на почту: уточним, что важно показать на сайте, и пришлём ссылку на черновик. Вопросы — art.starovoytov@yandex.ru.';
+            return 'manual';
           }
           if (d.status === 'failed') throw new Error('Ошибка генерации: ' + (d.error || 'попробуйте нажать «Проверить ещё раз» или напишите на art.starovoytov@yandex.ru'));
           if (d.status === 'canceled') throw new Error('Оплата была отменена. Вы можете оформить заказ заново на главной странице.');

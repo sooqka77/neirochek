@@ -13,6 +13,19 @@
   }
 
   /* 1. Матрица 12 реальных покупательских запросов к ИИ (5 бесплатно, 7 PRO-тест) */
+  /* Вопросы из профиля бизнеса (сервер прочитал сайт и карточку и понял продукт, клиента и географию).
+   * id — как у старых вопросов, чтобы остальной разбор не менялся: p4 — вопрос про сам бизнес */
+  const PROFILE_IDS = { q2_niche_district: 'p1', q4_city: 'p2', q3_mass_district: 'p3', q1_brand: 'p4', q5_money: 'p5' };
+  function profilePrompts(point) {
+    const list = (point.profile && Array.isArray(point.profile.prompts)) ? point.profile.prompts : [];
+    const out = list.map(p => ({
+      id: PROFILE_IDS[p.id], tier: 'free', intent: p.intent,
+      title: p.id === 'q1_brand' ? 'Прямая проверка: что ИИ знает о вас' : p.intent,
+      text: String(p.text || ''), searchQuery: String(p.search || '')
+    })).filter(p => p.id && p.text);
+    return out.length === 5 ? out.sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1))) : null;
+  }
+
   function buildPromptMatrix(point) {
     const niche = NeiroData.NICHES[point.niche] || NeiroData.NICHES.other;
     const city = (point.city || 'Москва').trim();
@@ -118,7 +131,9 @@
     const searchFor = (p) => p.id === 'p4'
       ? `${name} ${place} отзывы`
       : [termShort, place, SEARCH_TAIL[p.id] || ''].join(' ').replace(/\s+/g, ' ').trim();
-    return prompts.map(p => ({ ...p, text: fixPlace(p.text), searchQuery: searchFor(p) })).map(p => ({
+    const legacy = prompts.map(p => ({ ...p, text: fixPlace(p.text), searchQuery: searchFor(p) }));
+    const fromProfile = profilePrompts(point);
+    return (fromProfile ? [...fromProfile, ...legacy.filter(p => Number(p.id.slice(1)) > 5)] : legacy).map(p => ({
       ...p,
       contour: p.id === 'p4' ? 'Брендовый' : 'Небрендовый',
       links: {
@@ -204,6 +219,10 @@
       cand = cand.split(/\s+\/\s+/)[0].trim();
       // Мусор из ответов ИИ: «Не указано название», голые ссылки, обрывки
       if (/^(не\s+указан|без\s+названия|название|нет\s+данных|неизвестн|источник|также|другие|кроме\s+того|информация|адреса\s+и|контакты|домен|до\s+конкретн)/i.test(cand) || /не\s+удалось|не\s+указан|,\s*но\b/i.test(cand)) continue;
+      // Фраза из рассуждения, а не название: «При выборе банка…», «Банки, представленные на сайте…», «Вот несколько…»
+      if (/^(при\s|для\s|вот\s|конкретн|банки,?\s|бренд,?\s|рекомендац|обрат|важн|учитыва|как\s+(?:выбрать|найти|понять)|что\s+(?:выбрать|важно|учесть)|если\s|в\s+зависимости|подробн|актуальн|список\s|обзор\s|записать|адреса\s|в\s+основе)/i.test(cand)
+        || /(?:^|\s)(могут|можно|представленн|упомянут|рекомендуется|следует|необходимо|предлагает|позволяет|является)(?:\s|$)/i.test(cand)
+        || (cand.split(/\s+/).length >= 6 && !/[«"]/.test(item.line))) continue;
       // «Репетиторы по биологии», «Курсы робототехники» — вид услуги, а не название места
       if (!/^[\s*_`]*[«"]/.test(item.line) && /^(репетитор|преподавател|учител|специалист|курсы|школы|кружки|секции|центры|студии|клубы|занятия|уроки|компьютерные\s+курсы|детские\s+(?:центры|клубы|сады|кружки))/i.test(cand)) continue;
       if (/^(https?:\/\/|www\.)|^[\w.-]+\.(ru|com|рф|net|org|su)\/?$/i.test(cand)) continue;
@@ -494,14 +513,26 @@
       .slice(0, 8)
       .map(([name, hits]) => ({ name, hits }));
 
-    const topDomains = Object.entries(domainCounts)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 8)
-      .map(([domain, hits]) => ({
-        domain,
-        hits,
-        present: checkDomainPresence(domain, point)
-      }));
+    // Площадки из ответов: «есть» — только по фактам (ваш сайт, ваша карточка, страница про вас, нашла по названию).
+    // Общий модуль source-presence.js — тот же, что на сервере в полном отчёте
+    const srcChecks = prompts.filter(p => perPromptAnalysis[p.id]).map(p => ({
+      contour: p.id === 'p4' ? 'Брендовый' : 'Небрендовый',
+      status: 'ok',
+      citations: (promptResults[p.id] && promptResults[p.id].citations) || [],
+      analysis: perPromptAnalysis[p.id]
+    }));
+    const sources = (typeof NeiroSources !== 'undefined')
+      ? NeiroSources.analyzeSources(srcChecks, {
+          name: point.name || '', aliases: [point.cardTitle, point.aliases].filter(Boolean).join(', '), siteUrl: point.siteUrl || '',
+          yandexUrl: point.yandexUrl || (point.cardLoaded ? 'found' : ''), gisUrl: point.gisUrl || ''
+        })
+      : null;
+    const topDomains = sources
+      ? sources.domains.slice(0, 8).map(d => ({ domain: d.domain, hits: d.hits, present: d.present, how: d.how }))
+      : Object.entries(domainCounts).sort((a, b) => b[1] - a[1]).slice(0, 8)
+          .map(([domain, hits]) => ({ domain, hits, present: checkDomainPresence(domain, point) }));
+    const competitorPlatforms = sources ? sources.competitorPlatforms : [];
+    const placeToJoin = sources ? sources.placeToJoin : [];
 
     const lvlOrder = { red: 0, yellow: 1, unknown: 2, green: 3 };
     findings.sort((a, b) => lvlOrder[a.level] - lvlOrder[b.level] || b.weight - a.weight);
@@ -537,6 +568,8 @@
         perPromptAnalysis,
         topCompetitors,
         topDomains,
+        competitorPlatforms,
+        placeToJoin,
         hallucinations
       }
     };

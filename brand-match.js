@@ -91,7 +91,7 @@
       }
       // Иначе главное слово — самое длинное из первых двух отличительных
       const firstTwo = parts.slice(0, 2).sort((a, b) => b.length - a.length);
-      if (firstTwo[0].length >= 4) cores.push(firstTwo[0]);
+      if (firstTwo.length && firstTwo[0].length >= 4) cores.push(firstTwo[0]);
     }
     const label = domainLabel(site);
     if (label) cores.push(label.replace(/-/g, ''));

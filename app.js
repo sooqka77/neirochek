@@ -360,6 +360,8 @@
     pt.napChecked = false;
     pt.activityTerm = '';
     pt.yandexStrength = null;
+    pt.profile = null;
+    pt.siteChecklist = null;
     saveState();
 
     const api = getBackendUrl();
@@ -374,7 +376,7 @@
       setProgress(true, 10, cleanYandex ? 'Читаем карточку на Яндекс Картах...' : 'Находим вашу точку на Яндекс Картах и проверяем сайт...', cleanYandex || cleanSite || pt.name);
       try {
         const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 28000);
+        const t = setTimeout(() => ctrl.abort(), 40000);
         const r = await fetch(`${api}/api/geo/lookup`, {
           method: 'POST',
           signal: ctrl.signal,
@@ -385,17 +387,26 @@
             city: pt.city,
             district: pt.district,
             niche: pt.niche || 'default',
-            siteUrl: cleanSite
+            siteUrl: cleanSite,
+            // Нейросеть читает сайт и карточку: чем занимаетесь, кому продаёте, где — и составляет вопросы клиентов
+            profile: true
           })
         });
         clearTimeout(t);
         const data = await r.json();
         const summaryParts = [];
         if (r.ok && data.ok) {
+          if (Array.isArray(data.siteChecklist)) pt.siteChecklist = data.siteChecklist;
+          if (data.profile && Array.isArray(data.profile.prompts) && data.profile.prompts.length === 5) {
+            pt.profile = data.profile;
+            const SPHERE_NICHE = { kids: 'kids', bank: 'bank', med: 'med', beauty: 'beauty', sport: 'sport', food: 'food', retail: 'retail', auto: 'auto', services: 'services' };
+            if (SPHERE_NICHE[data.profile.sphere]) pt.niche = SPHERE_NICHE[data.profile.sphere];
+          }
           if (data.yandexCard && data.yandexCard.ok) {
             const m = data.yandexCard.meta || {};
             const sem = data.yandexCard.semantics || {};
             if (m.title && (!pt.name || data.cardMatch)) pt.name = m.title;
+            pt.cardTitle = m.title || '';
             if (m.locality && !pt.city) pt.city = m.locality;
             if (!pt.district) pt.district = m.metro && m.metro.name ? `метро ${m.metro.name}` : '';
             if (m.address && !pt.address) pt.address = m.address;
@@ -530,7 +541,7 @@
             method: 'POST',
             signal: ctrl.signal,
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: prompts[i].text, businessName: pt.name, searchQuery: prompts[i].searchQuery, city: pt.city })
+            body: JSON.stringify({ prompt: prompts[i].text, businessName: pt.name, searchQuery: prompts[i].searchQuery, city: pt.city, scope: pt.profile ? pt.profile.geoScope : '' })
           });
           clearTimeout(t);
           const data = await r.json();
@@ -622,6 +633,9 @@
     trackEvent('locked_preview_shown', { cards: cards.length, hidden });
   }
 
+  // Почему площадка отмечена ✓: только то, что видно из ответов и что мы нашли сами
+  const PRESENT_LABEL = { site: 'Ваш сайт', card: 'Ваша карточка', url: 'Есть страница про вас', brand_answer: 'Находит вас по названию' };
+
   /* Мостик к оплате: что именно получит эта точка — из её же результатов. */
   function renderPersonalCta(pt, audit) {
     const ul = $('cta-personal');
@@ -630,7 +644,7 @@
     const l = audit.live || {};
     const comps = (l.topCompetitors || []).slice(0, 3).map(c => `«${esc(c.name)}»`);
     const PLATFORM_RE = /(zoon|2gis|yandex|otzovik|irecommend|jsprav|kidsreview|afisha|vk\.|banki|sravni|prodoctorov|napopravku|restoclub|tripadvisor|spr\.ru|orgpage|yell|flamp|dzen|vc\.ru|pikabu|mos\.ru|gosuslugi|avito|profi\.ru|uslugi)/i;
-    const doms = (l.topDomains || []).filter(d => !d.present && PLATFORM_RE.test(d.domain)).slice(0, 3).map(d => esc(d.domain));
+    const doms = ((l.placeToJoin || []).length ? l.placeToJoin : (l.topDomains || []).filter(d => !d.present && PLATFORM_RE.test(d.domain))).slice(0, 3).map(d => esc(d.domain));
     const items = [];
     if (comps.length) items.push(`<b>Почему нейросети советуют ${comps.join(', ')}</b> — и что сделать, чтобы называли вас рядом с ними.`);
     if (doms.length) items.push(`<b>Как попасть туда, откуда ИИ берёт ответы</b>: ${doms.join(', ')}.`);
@@ -985,18 +999,48 @@
       ? `<div class="alert-box"><b>Обнаружены риски в ответах ИИ:</b><ul style="margin:6px 0 0;padding-left:18px;">${l.hallucinations.map(h => `<li><b>${esc(h.promptTitle)}:</b> ${esc(h.flag)}</li>`).join('')}</ul></div>`
       : '';
 
+    // Как сервис понял бизнес — чтобы было видно, почему вопросы именно такие
+    const pl = $('profile-line');
+    if (pl) {
+      const pf = pt.profile;
+      const where = !pf ? '' : pf.geoScope === 'russia' ? 'вся Россия' : pf.geoScope === 'district' && pf.district ? `${pf.city || ''}, ${pf.district}` : (pf.city || '');
+      pl.innerHTML = pf && pf.source === 'llm'
+        ? `<b>Как мы поняли ваш бизнес:</b> ${esc(pf.what || '')}${pf.audienceText ? ` · клиенты: ${esc(pf.audienceText)}` : ''}${where ? ` · ${esc(where)}` : ''}. Вопросы составлены так, как их задают ваши клиенты.`
+        : '';
+      pl.classList.toggle('hidden', !(pf && pf.source === 'llm'));
+    }
+    const platOf = {};
+    (l.competitorPlatforms || []).forEach(c => { platOf[String(c.name).toLowerCase()] = c.domains || []; });
     $('comp-rank-list').innerHTML = l.topCompetitors.length
-      ? l.topCompetitors.map((c, i) => `<div class="rank-row"><span><b>#${i + 1}</b> ${esc(c.name)}</span><span class="mono" style="font-weight:700;">${c.hits} упом.</span></div>`).join('')
+      ? l.topCompetitors.map((c, i) => {
+          const pl = (platOf[String(c.name).toLowerCase()] || []).slice(0, 3);
+          return `<div class="rank-row"><span><b>#${i + 1}</b> ${esc(c.name)}${pl.length ? `<br><span class="hint">источники ответа: ${pl.map(esc).join(', ')}</span>` : ''}</span><span class="mono" style="font-weight:700;">${c.hits} упом.</span></div>`;
+        }).join('')
       : `<p class="hint" style="margin-top:8px;">Конкуренты в ответах ИИ пока не определены — откройте блок «5 ответов ИИ» ниже, чтобы посмотреть полные тексты.</p>`;
 
     $('domain-rank-list').innerHTML = l.topDomains.length
       ? l.topDomains.map(d => `
           <div class="rank-row">
             <div><span class="mono" style="font-weight:700;">${esc(d.domain)}</span> <span class="hint">(${d.hits})</span></div>
-            <span class="gap-pill ${d.present ? 'ok' : 'miss'}">${d.present ? '✓ Вы есть' : '✕ Вас не нашли'}</span>
+            <span class="gap-pill ${d.present ? 'ok' : 'none'}">${d.present ? '✓ ' + (PRESENT_LABEL[d.how] || 'Связала с вами') : 'Нет ссылки на вас'}</span>
           </div>
-        `).join('')
+        `).join('') + ((l.placeToJoin || []).length
+          ? `<div class="alert-box" style="margin-top:10px;"><b>Разместитесь там же, где конкуренты:</b> ${l.placeToJoin.map(p => esc(p.domain)).join(', ')}. Нейросеть ссылалась на эти площадки, когда советовала конкурентов, а вас с ними не связала.</div>`
+          : '')
       : `<p class="hint" style="margin-top:8px;">Источники цитирования появятся после проверки ответов ИИ.</p>`;
+
+    // Чек-лист сайта: статус каждого пункта и что не так; «как исправить» — в отчёте
+    const scCard = $('site-checklist-card');
+    if (scCard) {
+      const list = Array.isArray(pt.siteChecklist) ? pt.siteChecklist : [];
+      const CLS = { bad: ['miss', 'Исправить'], check: ['none', 'Проверить'], ok: ['ok', '✓ В порядке'] };
+      $('site-checklist-list').innerHTML = list.map(x => `
+          <div class="rank-row" style="align-items:flex-start;">
+            <div><b>${esc(x.title)}</b>${x.status !== 'ok' ? `<br><span class="hint">${esc(x.text)}</span>` : ''}</div>
+            <span class="gap-pill ${CLS[x.status] ? CLS[x.status][0] : 'none'}" style="white-space:nowrap;">${CLS[x.status] ? CLS[x.status][1] : ''}</span>
+          </div>`).join('');
+      scCard.classList.toggle('hidden', !list.length);
+    }
 
     renderPersonalCta(pt, audit);
     renderLockedPreview(pt, audit);
@@ -1174,7 +1218,8 @@
 
     function planToTariff(plan) {
       const planLow = String(plan || '').toLowerCase();
-      return planLow.includes('250') ? 'recs_250'
+      return planLow.includes('ии-сайт') ? 'ai_site'
+        : planLow.includes('250') ? 'recs_250'
         : planLow.includes('3 карточ') ? 'pack_3'
         : planLow.includes('10 карточ') ? 'pack_10'
         : planLow.includes('vip') || planLow.includes('5 000') ? 'vip_5000'
@@ -1199,7 +1244,8 @@
       pro_950: { title: 'Всё под ключ · Карты + нейросети', price: 950, online: true, desc: 'Оба разбора (Карты + Яндекс + ChatGPT), разбор до 50 отзывов и конкурентов + все готовые материалы: ответы на 15 отзывов, картинка с QR-кодом, прайс, «вопросы и ответы» и код для сайта, план на 14 дней.' },
       pack_3: { title: 'Пакет на 3 точки', price: 2490, online: false, desc: '3 полных отчёта «Карты + ИИ» и сравнение филиалов.' },
       pack_10: { title: 'Пакет на 10 точек', price: 6900, online: false, desc: 'Рейтинг всех филиалов и единый план работ.' },
-      vip_5000: { title: 'Мониторинг для сетей', price: 0, online: false, desc: 'Ежемесячный замер видимости в Картах и нейросетях. Расскажите о сети — предложим пилот.' }
+      vip_5000: { title: 'Мониторинг для сетей', price: 0, online: false, desc: 'Ежемесячный замер видимости в Картах и нейросетях. Расскажите о сети — предложим пилот.' },
+      ai_site: { title: 'ИИ-сайт: создание и размещение', price: 5500, online: true, monthly: 2500, desc: 'Сайт, который нейросети легко читают: текст без скриптов, разметка, цены таблицей, ответы на вопросы клиентов. Размещаем у себя, добавляем в Яндекс и Bing, обновляем каждый месяц.' }
     };
 
     // Order / pricing modal
@@ -1216,19 +1262,26 @@
         $('order-eyebrow').textContent = online ? 'Оплата отчёта' : 'Заявка';
         $('order-title').textContent = info ? info.title : selectedPlan;
         $('order-plan-label').textContent = info ? info.desc : '';
-        $('order-price').innerHTML = info && info.price ? `${info.price.toLocaleString('ru-RU')} ₽ <span>${online ? 'разово, без подписки · 1 точка' : ''}</span>` : '';
+        $('order-price').innerHTML = info && info.price ? `${info.price.toLocaleString('ru-RU')} ₽ <span>${info.monthly ? `создание · дальше ${info.monthly.toLocaleString('ru-RU')} ₽ в месяц` : online ? 'разово, без подписки · 1 точка' : ''}</span>` : '';
         ordInitialPoint = [pt.name, pt.city, pt.yandexUrl || pt.siteUrl].filter(Boolean).join(' · ');
         $('ord-point').value = ordInitialPoint;
-        $('order-status').textContent = online ? 'Отчёт соберётся сам и откроется после оплаты, обычно за 1–2 минуты.' : 'Ответим на почту в течение рабочего дня.';
+        const ordLbl = document.querySelector('label[for="ord-contact"]');
+        if (ordLbl) ordLbl.textContent = tid === 'ai_site' ? 'Почта — для чека и связи по сайту' : 'Почта — для чека и ссылки на отчёт';
+        $('order-status').textContent = tid === 'ai_site' ? 'После оплаты напишем вам на почту в течение рабочего дня и начнём делать сайт.' : online ? 'Отчёт соберётся сам и откроется после оплаты, обычно за 1–2 минуты.' : 'Ответим на почту в течение рабочего дня.';
         const subBtn = $('order-submit');
         subBtn.disabled = false;
-        subBtn.textContent = online ? `Оплатить ${info.price} ₽` : 'Отправить заявку';
+        subBtn.textContent = online ? `Оплатить ${info.price.toLocaleString('ru-RU')} ₽` : 'Отправить заявку';
         ordBack.classList.remove('hidden');
         trackEvent('order_open', { plan: selectedPlan });
       });
     });
     $('btn-close-order').addEventListener('click', () => ordBack.classList.add('hidden'));
     ordBack.addEventListener('click', (e) => { if (e.target === ordBack) ordBack.classList.add('hidden'); });
+    // Ссылка из отчёта «Заказать ИИ-сайт» (?plan=ai-site) сразу открывает окно оплаты
+    if (new URLSearchParams(location.search).get('plan') === 'ai-site') {
+      const aiBtn = document.querySelector('[data-order-plan^="ИИ-сайт"]');
+      if (aiBtn) setTimeout(() => aiBtn.click(), 400);
+    }
     $('order-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const pointName = ($('ord-point').value || '').trim();
@@ -1278,7 +1331,7 @@
 
       const restoreBtn = () => {
         subBtn.disabled = false;
-        subBtn.textContent = online ? `Оплатить ${info.price} ₽` : 'Отправить заявку';
+        subBtn.textContent = online ? `Оплатить ${info.price.toLocaleString('ru-RU')} ₽` : 'Отправить заявку';
       };
       subBtn.disabled = true;
       subBtn.textContent = online ? 'Переходим к оплате...' : 'Отправляем...';

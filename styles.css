@@ -606,6 +606,7 @@ p { margin: 0; }
 .gap-pill { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
 .gap-pill.ok { background: #D1FAE5; color: var(--ok); }
 .gap-pill.miss { background: #FEE2E2; color: var(--bad); }
+.gap-pill.none { background: #F1F5F9; color: #64748B; font-weight: 600; }
 
 .alert-box { background: #FEF2F2; border: 1px solid #FECACA; border-left: 4px solid var(--bad); border-radius: 10px; padding: 12px 14px; margin-top: 14px; font-size: 13.5px; }
 
