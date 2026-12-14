@@ -787,8 +787,9 @@
 
       async function loadById(id) {
         const res = await fetch(`${apiBase}/api/reports/${encodeURIComponent(id)}`);
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || 'Отчёт не найден');
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 404 || data.error === 'report_not_found') throw new Error('Отчёт по этой ссылке не найден. Если вы его оплатили — напишите на art.starovoytov@yandex.ru, пришлём заново.');
+        if (!res.ok || !data.ok) throw new Error('Сервер не ответил. Попробуйте через минуту.');
         renderReport(data.report);
       }
 
@@ -853,7 +854,8 @@
           else throw new Error('Не передан идентификатор отчёта (?id=...)');
         } catch (err) {
           document.getElementById('state-title').textContent = 'Не удалось открыть отчёт';
-          document.getElementById('state-desc').textContent = err.message || 'Проверьте ссылку.';
+          const em = String((err && err.message) || '');
+          document.getElementById('state-desc').textContent = /failed to fetch|load failed|networkerror/i.test(em) ? 'Нет связи с сервером. Проверьте интернет и нажмите «Проверить ещё раз».' : (em || 'Проверьте ссылку.');
           if (actEl) actEl.classList.remove('hidden');
         }
       }
