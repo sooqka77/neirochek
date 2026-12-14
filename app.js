@@ -1353,7 +1353,7 @@
           const d = await r.json();
           if (!r.ok || !d.ok) {
             restoreBtn();
-            stEl.textContent = (d && d.message) || 'Не получилось создать заказ. Проверьте почту или напишите нам: art.starovoytov@yandex.ru.';
+            stEl.textContent = (d && d.message) || 'Не получилось создать заказ. Проверьте почту или напишите нам: hello@checkgeo.ru.';
             trackEvent('order_failed', { status: r.status, error: d && d.error });
             return;
           }
@@ -1365,7 +1365,7 @@
           if (r.ok && d.ok && d.mode === 'preorder') {
             restoreBtn();
             stEl.textContent = online
-              ? 'Заказ сохранён, но платёжный шлюз временно не ответил — попробуйте ещё раз через минуту или напишите на art.starovoytov@yandex.ru.'
+              ? 'Заказ сохранён, но платёжный шлюз временно не ответил — попробуйте ещё раз через минуту или напишите на hello@checkgeo.ru.'
               : '✓ Заявка принята! Напишем на указанную почту в течение рабочего дня.';
             if (!online) setTimeout(() => ordBack.classList.add('hidden'), 2000);
             return;

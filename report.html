@@ -788,7 +788,7 @@
       async function loadById(id) {
         const res = await fetch(`${apiBase}/api/reports/${encodeURIComponent(id)}`);
         const data = await res.json().catch(() => ({}));
-        if (res.status === 404 || data.error === 'report_not_found') throw new Error('Отчёт по этой ссылке не найден. Если вы его оплатили — напишите на art.starovoytov@yandex.ru, пришлём заново.');
+        if (res.status === 404 || data.error === 'report_not_found') throw new Error('Отчёт по этой ссылке не найден. Если вы его оплатили — напишите на hello@checkgeo.ru, пришлём заново.');
         if (!res.ok || !data.ok) throw new Error('Сервер не ответил. Попробуйте через минуту.');
         renderReport(data.report);
       }
@@ -810,7 +810,7 @@
             await new Promise(r => setTimeout(r, 3000));
             continue;
           }
-          if (!res.ok || !d.ok) throw new Error('Заказ не найден. Если вы уже оплатили — напишите на art.starovoytov@yandex.ru.');
+          if (!res.ok || !d.ok) throw new Error('Заказ не найден. Если вы уже оплатили — напишите на hello@checkgeo.ru.');
           if (d.status === 'ready' && d.reportId) {
             history.replaceState(null, '', `?id=${encodeURIComponent(d.reportId)}`);
             return loadById(d.reportId);
@@ -818,12 +818,12 @@
           // ИИ-сайт делаем вручную: отчёта не будет, показываем, что оплата прошла и что дальше
           if (d.status === 'paid_manual') {
             titleEl.textContent = 'Оплата прошла — делаем ваш ИИ-сайт';
-            descEl.textContent = 'В течение рабочего дня напишем вам на почту: уточним, что важно показать на сайте, и пришлём ссылку на черновик. Вопросы — art.starovoytov@yandex.ru.';
+            descEl.textContent = 'В течение рабочего дня напишем вам на почту: уточним, что важно показать на сайте, и пришлём ссылку на черновик. Вопросы — hello@checkgeo.ru.';
             return 'manual';
           }
-          if (d.status === 'failed') throw new Error('Ошибка генерации: ' + (d.error || 'попробуйте нажать «Проверить ещё раз» или напишите на art.starovoytov@yandex.ru'));
+          if (d.status === 'failed') throw new Error('Ошибка генерации: ' + (d.error || 'попробуйте нажать «Проверить ещё раз» или напишите на hello@checkgeo.ru'));
           if (d.status === 'canceled') throw new Error('Оплата была отменена. Вы можете оформить заказ заново на главной странице.');
-          if (d.status === 'preorder') throw new Error('Заявка сохранена, но оплата ещё не прошла. Оформите оплату заново или напишите на art.starovoytov@yandex.ru.');
+          if (d.status === 'preorder') throw new Error('Заявка сохранена, но оплата ещё не прошла. Оформите оплату заново или напишите на hello@checkgeo.ru.');
           titleEl.textContent = d.status === 'generating' || d.status === 'paid'
             ? 'Собираем ваш отчёт (обычно 20–50 сек)...'
             : d.status === 'pending_payment'
