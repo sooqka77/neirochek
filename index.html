@@ -88,23 +88,55 @@
       </div>
     </div>
 
-    <!-- Как выглядит результат (пример, не реальная компания) -->
-    <div class="wrap hx-shot-wrap no-print" aria-hidden="true">
-      <div class="hx-shot">
-        <div class="hx-shot-bar"><span></span><span></span><span></span><em>Пример результата</em></div>
-        <div class="hx-shot-body">
-          <div class="hx-shot-score">
-            <div class="hx-ring" style="--p:44"><b>44</b><small>из 100</small></div>
-            <span class="hx-tag bad">ИИ почти не советует</span>
-          </div>
-          <div class="hx-shot-rows">
-            <div class="hx-row"><span>«Посоветуй кружок программирования рядом с метро…»</span><i class="bad">Вас нет</i></div>
-            <div class="hx-row"><span>«Лучшие по отзывам детские школы рядом…»</span><i class="mid">3-е место</i></div>
-            <div class="hx-row"><span>«Что ты знаешь про вашу школу?»</span><i class="ok">Знает</i></div>
-            <div class="hx-row hx-row-blur"><span>Советует вместо вас: ██████ · █████████ · ████</span><i class="lock">PRO</i></div>
-          </div>
-        </div>
-      </div>
+    <!-- Ролик: что делает сервис. Клиника и «44 из 100» — пример. Исходники: geo-api/growth/video-neiroscan -->
+    <div class="wrap hx-shot-wrap no-print">
+      <figure class="hx-film" id="hx-film">
+        <video id="hx-film-video" muted loop playsinline preload="none" width="1280" height="720"
+          aria-label="Ролик без звука, 15 секунд. Клиент просит нейросеть посоветовать стоматологию, вашей клиники в ответе нет. NeiroScan проверяет бизнес в нейросетях, задаёт ИИ вопросы ваших клиентов и подсказывает, что поправить на сайте и в Картах."></video>
+        <button type="button" class="hx-film-btn" id="hx-film-btn" aria-label="Включить ролик">
+          <svg class="i-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.4-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
+          <svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></svg>
+        </button>
+      </figure>
+      <script>
+        // Ролик грузится, только когда попал на экран; на телефоне — вертикальный. Без JS остаётся пустая рамка, форма от него не зависит.
+        (function () {
+          var box = document.getElementById('hx-film'), v = document.getElementById('hx-film-video'), btn = document.getElementById('hx-film-btn');
+          var narrow = matchMedia('(max-width: 720px)'), saver = navigator.connection && navigator.connection.saveData;
+          var stopped = matchMedia('(prefers-reduced-motion: reduce)').matches || !!saver, visible = false, cur = '';
+          function pick() {
+            var name = 'media/neiroscan-' + (narrow.matches ? 'tall' : 'wide');
+            if (name === cur) return;
+            cur = name; v.poster = name + '.jpg';
+            if (v.getAttribute('src')) { v.src = name + '.mp4'; if (visible && !stopped) play(); }
+          }
+          function play() {
+            if (!v.getAttribute('src')) v.src = cur + '.mp4';
+            var p = v.play(); if (p) p.catch(function () {});
+          }
+          function toggle() { stopped = !v.paused; if (stopped) v.pause(); else play(); }
+          function mark() {
+            var on = !v.paused; box.classList.toggle('is-playing', on);
+            btn.setAttribute('aria-label', on ? 'Поставить ролик на паузу' : 'Включить ролик');
+          }
+          pick(); narrow.addEventListener('change', pick);
+          v.addEventListener('play', mark); v.addEventListener('pause', mark); btn.addEventListener('click', toggle);
+          // в финале ролика нарисована кнопка «Проверить бесплатно» — ведём к настоящему полю
+          v.addEventListener('click', function () {
+            if (v.currentTime < 13.3) return toggle();
+            document.getElementById('check-card').scrollIntoView({ behavior: stopped ? 'auto' : 'smooth', block: 'center' });
+            document.getElementById('g-site').focus({ preventScroll: true });
+          });
+          // ждём остальные скрипты: если на странице уже есть результат проверки, ролик скрыт и не грузится
+          document.addEventListener('DOMContentLoaded', function () {
+            new IntersectionObserver(function (e) {
+              var part = e[e.length - 1].intersectionRatio; // стартуем, когда видно больше половины; пауза — когда почти ушёл
+              if (part >= 0.6) { visible = true; if (!stopped) play(); }
+              else if (part < 0.2) { visible = false; v.pause(); }
+            }, { threshold: [0, 0.2, 0.6] }).observe(box);
+          });
+        })();
+      </script>
     </div>
   </section>
 
