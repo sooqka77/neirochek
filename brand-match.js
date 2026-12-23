@@ -149,18 +149,45 @@
    * «Спортивные школы в Зеленограде» (вид места), «Футбольная школа Динамо в г» (обрезанный хвост с городом) */
   const CRITERIA_RE = /^(квалификац|инфраструктур|возрастн|программ[аы]\s+(?:обучени|заняти|тренировок)|стоимост|цен[аы](?:\s|$)|расписани|отзыв|расположени|локаци|безопасност|лицензи|опыт(?:\s|$)|методик|услови|оборудовани|атмосфер|пробн|график|удобств|размер\s+групп|индивидуальн|результат|достижени|репутаци|доступност|транспорт|тренерск|педагогическ|наличие|медицинск|страховк|экипировк|дополнительн|бесплатн|скидк|акци|качеств|сервис|отношени)/i;
   const KIND_RE = /^(?:[а-яё-]+\s+){0,2}(?:школ[аы]|секци[ияй]|клуб[ыа]?|центр[ыа]?|студи[ияй]|кружки|кружок|курсы|академи[ия]|организаци[ия]|учреждени[ея]|площадк[иа]|залы?)(?:\s+(?:для|по)\s+.*)?$/i;
+  // Площадка, а не конкурент: «Яндекс Карты», «Zoon», «2GIS» пунктом списка
+  const PLATFORM_RE = /^(?:яндекс(?:[\s.-]*(?:карт\S*|услуг\S*|поиск\S*|маркет))?|2\s*(?:гис|gis)|google(?:\s*(?:maps|карт\S*))?|zoon|зун|отзовик|otzovik|irecommend|yell|flamp|фламп|профи|profi|авито|avito|yapokupayu|topcheck|orgpage|спр|spr|kidsreview|кудаго|kudago|афиша|вконтакте|vk|telegram|википедия|продокторов|prodoctorov|напоправку|хабр|habr|дзен|sravni|сравни|banki|банки)(?:[\s.]*(?:ру|ru|com|рф))?$/i;
+  // «Центр развития ребёнка», «Детский центр на улице Ткачёва» — вид места без названия
+  const PLAIN_KIND_RE = /^(?:[а-яё-]+\s+){0,2}(?:центр|школа|студия|клуб|кружок|секция|клиника|салон)\s+(?:(?:раннего\s+)?развития(?:\s+(?:ребёнка|ребенка|детей))?|детского\s+творчества|на\s+(?:улице|ул\.?|проспекте|пр\.?)\s.*)$/i;
+
+  /* Слова нейросети без списка источников: «Источники:» и всё под ним, «Источники поиска: …», «Домены источников: …».
+   * Ссылка на ваш сайт в источниках — это «взяла данные», а не «посоветовала»: видимость считаем без неё */
+  function answerBody(text) {
+    const HEAD = /^[\s*_#>-]*(?:источники|сайты[\s-]*источники|домены\s+источников|использованные\s+источники|ссылки\s+на\s+источники|список\s+источников)[^:\n]{0,40}:?[\s*_]*$/i;
+    const LINE = /^[\s*_#>-]*(?:источники(?:\s+поиска)?|домены(?:\s+источников)?|сайты[\s-]*источники)[^:\n]{0,20}:[\s*_]*\S/i;
+    const out = [];
+    let skip = false, last = 0;
+    for (const line of String(text || '').split(/\r?\n/)) {
+      const m = line.match(/^\s*\**(\d{1,2})[.)]\s+(.*)/);
+      // Источники бывают и внутри пункта: следующий пункт списка возвращает нас к ответу
+      if (m && skip && Number(m[1]) === last + 1 && last > 0 && !/^[<\[(*_\s]*(?:https?:|www\.)/i.test(m[2])) skip = false;
+      if (HEAD.test(line)) { skip = true; continue; }
+      if (LINE.test(line)) continue;
+      if (skip) continue;
+      if (m) last = Number(m[1]);
+      out.push(line);
+    }
+    return out.join('\n').trim();
+  }
+
   function cleanCompetitorName(cand, line) {
-    let c = String(cand || '').replace(/\s+/g, ' ').trim();
+    let c = String(cand || '').replace(/\s+/g, ' ').replace(/[;:,.\s]+$/, '').replace(/[.,;]?\s+(?:адрес|сайт|телефон|метро|м\.)(?:\s.*|:.*)?$/i, '').trim();
     const quoted = /[«"]/.test(String(line || '') + c);
     // Хвост с городом: «… в г. Зеленоград», «… в г» (обрезано на точке), «… в городе Москва», «… в Зеленограде»
     c = c.replace(/\s+(?:в|во)\s+г\.?$/i, '')
       .replace(/\s+(?:в|во)\s+(?:г\.?\s*|городе\s+)[A-ZА-ЯЁ][^,]*$/, '');
     const noTail = c.replace(/\s+(?:в|во)\s+[А-ЯЁ][а-яё-]+[еи]$/, '');
     if (noTail !== c && noTail.split(' ').length >= 2) c = noTail;
-    c = c.trim();
-    if (!c) return '';
+    // «Клуб «Генри». Курс «Младший инженер 2.0» — имя заканчивается на закрытой кавычке
+    c = c.replace(/^([^«»]*«[^«»]+»)\.\s.*$/, '$1').replace(/\s+(?:у|на|в|во|для|по|от|и|при)$/i, '').trim();
+    if (!/\s/.test(c) && GENERIC.has(norm(c))) return '';
+    if (!c || PLATFORM_RE.test(c.replace(/[«»"]/g, '').trim())) return '';
     if (!quoted && CRITERIA_RE.test(c)) return '';
-    if (!quoted && KIND_RE.test(c)) return '';
+    if (!quoted && (KIND_RE.test(c) || PLAIN_KIND_RE.test(c))) return '';
     return c;
   }
 
@@ -170,5 +197,11 @@
     return ((m && m.related) || []).some(w => wordRe(w).test(t));
   }
 
-  return { build, find, mentions, related, cleanCompetitorName, skeleton, GENERIC };
+  /* Ваш сайт среди источников ответа */
+  function citesSite(text, m) { return !!(m && m.domain && norm(text).includes(m.domain)); }
+
+  /* Нейросеть назвала вас именем с вашего же сайта («Футбольная школа ФК «ЗЕНИТ»» у «Чемпионики») и взяла данные с этого сайта — это вы */
+  function namedBySite(line, fullText, m) { return related(line, m) && citesSite(fullText, m); }
+
+  return { build, find, mentions, related, citesSite, namedBySite, cleanCompetitorName, answerBody, skeleton, GENERIC };
 });

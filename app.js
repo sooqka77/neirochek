@@ -360,6 +360,7 @@
     pt.napChecked = false;
     pt.activityTerm = '';
     pt.yandexStrength = null;
+    pt.relatedNames = '';
     pt.profile = null;
     pt.siteChecklist = null;
     saveState();
@@ -413,6 +414,8 @@
             if (m.address && (!pt.address || data.cardMatch)) pt.address = m.address;
             if (!pt.niche) pt.niche = NeiroEngine.detectNicheFromText([m.title, ...(m.categories || [])].join(' ')) || 'other';
             pt.cardMatch = data.cardMatch || null;
+            // Карточку нашли сами — запоминаем, чтобы она попала и в платный отчёт. Нашли только по названию — не берём: сервер проверит ещё раз
+            if (!pt.yandexUrl && m.orgId && data.cardMatch && data.cardMatch.confidence !== 'low') pt.yandexUrl = `https://yandex.ru/maps/org/${m.orgId}/`;
             pt.cardCategories = (m.categories || []).slice(0, 3);
             if (Array.isArray(m.phones) && m.phones[0] && !pt.phone) pt.phone = m.phones[0];
             if (Array.isArray(m.urls) && m.urls[0] && !pt.siteUrl) pt.siteUrl = m.urls[0];
@@ -434,7 +437,7 @@
             pt.unansweredTotal = Number(sem.unansweredTotal) || 0;
             pt.unansweredNegative12m = Number(sem.unansweredNegative12m) || 0;
             pt.unansweredSample = (sem.unansweredReviews || []).slice(0, 4).map(r => ({ author: r.author || '', rating: r.rating, text: String(r.text || '').slice(0, 160) }));
-            const unansNote = sem.unansweredRecent30d >= 2 ? ` (⚠ ${sem.unansweredRecent30d} свежих без ответа)` : '';
+            const unansNote = sem.unansweredRecent30d >= 2 ? ` (${sem.unansweredRecent30d} свежих без ответа)` : '';
             summaryParts.push(`Я.Карты: ${m.rating || '—'} ★ · ${m.reviewCount || 0} отз.${unansNote}`);
           }
           if (data.twogis) {
@@ -442,6 +445,11 @@
             if (data.twogis.gisUrl && !pt.gisUrl) pt.gisUrl = data.twogis.gisUrl;
             summaryParts.push(`2ГИС: ${data.twogis.rating || '—'} ★`);
           }
+          // Другие названия той же компании: карточки с тем же сайтом и имя в «» из заголовка сайта — это не конкуренты
+          pt.relatedNames = [
+            ...((data.cardMatch && data.cardMatch.source === 'domain' && data.cardMatch.candidates) || []).map(c => c.title),
+            ...((String((data.siteReport && data.siteReport.title) || '').match(/«([^«»]{3,40})»/) || []).slice(1))
+          ].filter(Boolean).join(', ');
           if (data.siteReport) {
             const rep = data.siteReport;
             const siteReadable = rep.readable !== false;
@@ -462,8 +470,8 @@
               if (rep.links?.zoonUrl || rep.links?.otzovikUrl || rep.links?.irecommendUrl) {
                 pt.readiness.hasZoonOtzovik = true;
               }
-              const h1Note = rep.h1 ? '' : ' · нет H1';
-              summaryParts.push(`Сайт: Schema ${rep.schema?.hasLocalBusiness ? 'есть' : 'нет'} · FAQ ${rep.hasFaq ? 'есть' : 'нет'}${h1Note}`);
+              const h1Note = rep.h1 ? '' : ' · нет главного заголовка';
+              summaryParts.push(`Сайт: разметка ${rep.schema?.hasLocalBusiness ? 'есть' : 'не найдена'} · вопросы и ответы ${rep.hasFaq ? 'есть' : 'не найдены'}${h1Note}`);
               // Проверка NAP-конфликта телефонов
               const yPh = String(data.yandexCard?.meta?.phones?.[0] || '').replace(/\D/g, '').slice(-10);
               const sPhList = (rep.phones || []).map(x => String(x).replace(/\D/g, '').slice(-10)).filter(Boolean);
@@ -527,35 +535,38 @@
 
     // Шаг 2 (автоматически): 5 живых запросов в ИИ
     let aiErrors = 0;
+    const askAi = async (p) => {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 20000);
+      const r = await fetch(`${api}/api/ai/check`, {
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: p.text, businessName: pt.name, searchQuery: p.searchQuery, city: pt.city, scope: pt.profile ? pt.profile.geoScope : '' })
+      });
+      clearTimeout(t);
+      const data = await r.json();
+      if (!r.ok || !data.ok) throw new Error(data.message || data.error || 'server_error');
+      const txt = String(data.responseText || '');
+      return {
+        status: txt.trim() ? 'ok' : 'empty',
+        citations: Array.isArray(data.citations) ? data.citations.filter(u => /^https?:\/\//i.test(String(u))).slice(0, 6) : [],
+        model: data.model || 'ИИ-сервер',
+        checkedAt: new Date().toISOString(),
+        responseText: txt,
+        quickStatus: ''
+      };
+    };
     if (api) {
       for (let i = 0; i < prompts.length; i++) {
         setProgress(
           true,
           Math.max(15, (doneSteps / totalSteps) * 100),
-          `Опрашиваем ИИ: запрос ${i + 1} из ${prompts.length}...`,
+          `Спрашиваем нейросеть: вопрос ${i + 1} из ${prompts.length}...`,
           `«${prompts[i].text.slice(0, 95)}...»`
         );
         try {
-          const ctrl = new AbortController();
-          const t = setTimeout(() => ctrl.abort(), 20000);
-          const r = await fetch(`${api}/api/ai/check`, {
-            method: 'POST',
-            signal: ctrl.signal,
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: prompts[i].text, businessName: pt.name, searchQuery: prompts[i].searchQuery, city: pt.city, scope: pt.profile ? pt.profile.geoScope : '' })
-          });
-          clearTimeout(t);
-          const data = await r.json();
-          if (!r.ok || !data.ok) throw new Error(data.message || data.error || 'server_error');
-          const txt = String(data.responseText || '');
-          pt.promptResults[prompts[i].id] = {
-            status: txt.trim() ? 'ok' : 'empty',
-            citations: Array.isArray(data.citations) ? data.citations.filter(u => /^https?:\/\//i.test(String(u))).slice(0, 6) : [],
-            model: data.model || 'ИИ-сервер',
-            checkedAt: new Date().toISOString(),
-            responseText: txt,
-            quickStatus: ''
-          };
+          pt.promptResults[prompts[i].id] = await askAi(prompts[i]);
         } catch (err) {
           aiErrors++;
           // Ответа нет — это сбой, а не «вас не назвали»: запоминаем, чтобы честно показать «получено N из M»
@@ -566,6 +577,12 @@
           if (aiErrors >= 2) break; // Не мучаем пользователя, если сеть недоступна
         }
         doneSteps++;
+      }
+      // Не ответила на один вопрос — спрашиваем ещё раз, чтобы не показывать «получено 3 из 4»
+      const missed = aiErrors === 1 ? prompts.find(p => pt.promptResults[p.id] && pt.promptResults[p.id].status !== 'ok') : null;
+      if (missed) {
+        setProgress(true, 96, 'Нейросеть не ответила на один вопрос, спрашиваем ещё раз...', `«${missed.text.slice(0, 95)}...»`);
+        try { pt.promptResults[missed.id] = await askAi(missed); aiErrors = 0; } catch (_) {}
       }
     }
 
@@ -599,6 +616,9 @@
     return many;
   }
 
+  // Вас называют в половине ответов и чаще — конкуренты стоят рядом с вами, а не «вместо вас»
+  const mostlyNamed = (l) => l.discoveryTested > 0 && l.mentionedCount * 2 >= l.discoveryTested;
+
   /* Превью полного отчёта: на данных самого бизнеса, первое видно, остальное под замком */
   function renderLockedPreview(pt, audit) {
     const sec = $('locked-section');
@@ -611,7 +631,7 @@
     if (comps.length) {
       hidden += comps.length;
       cards.push(`<div class="lk-card"><div class="lk-head"><h3>Почему нейросети советуют конкурентов</h3>${lock}</div>
-        <div class="lk-item lk-open"><b>${esc(comps[0].name)}</b><span>Назван в ${comps[0].hits} ${pluralRu(comps[0].hits, 'ответе', 'ответах', 'ответах')} вместо вас. Откуда нейросеть это берёт и что сделать, чтобы называли вас рядом —</span></div>
+        <div class="lk-item lk-open"><b>${esc(comps[0].name)}</b><span>Назван в ${comps[0].hits} ${pluralRu(comps[0].hits, 'ответе', 'ответах', 'ответах')}${mostlyNamed(l) ? '' : ' вместо вас'}. Откуда нейросеть это берёт и что можно сделать вам —</span></div>
         <div class="lk-blur" aria-hidden="true">${comps.map(c => `<div class="lk-item"><b>${esc(c.name)}</b><span>источники, сильные стороны, что перенять</span></div>`).join('')}</div></div>`);
     }
     const unans = pt.unansweredSample || [];
@@ -650,7 +670,7 @@
     if (comps.length) items.push(`<b>Почему нейросети советуют ${comps.join(', ')}</b> — и что сделать, чтобы называли вас рядом с ними.`);
     if (doms.length) items.push(`<b>Как попасть туда, откуда ИИ берёт ответы</b>: ${doms.join(', ')}.`);
     const unans = Number(pt.unansweredTotal) || Number(pt.unansweredRecent30d) || 0;
-    if (unans >= 2) items.push(`<b>Готовые ответы на ${unans} отзывов без ответа</b> — с услугой и районом, чтобы их подхватывали поиск и ИИ.`);
+    if (unans >= 2) items.push(`<b>Готовые ответы на ${unans} ${pluralRu(unans, 'отзыв', 'отзыва', 'отзывов')} без ответа</b> — остаётся проверить и вставить.`);
     items.push('<b>Готовый код и тексты для сайта</b>: разметка Schema.org, блок вопросов и ответов, заголовки — вставить за 15 минут.');
     const ready = comps.length || doms.length || unans >= 2;
     ul.innerHTML = items.slice(0, 5).map(s => `<li>${s}</li>`).join('');
@@ -723,7 +743,10 @@
       if (an) {
         if (an.hallucinationFlags.length) {
           cardCls = 'warn';
-          badgeHtml = `<span class="res-badge warn">⚠ Мало данных</span>`;
+          badgeHtml = `<span class="res-badge warn">⚠ Проверьте ответ</span>`;
+        } else if (an.isDirectBrandCheck && !an.mentioned) {
+          cardCls = 'miss';
+          badgeHtml = `<span class="res-badge bad">✕ Не знает вас по названию</span>`;
         } else if (an.isDirectBrandCheck) {
           cardCls = an.sentiment === 'negative' ? 'miss' : 'hit';
           badgeHtml = an.sentiment === 'negative'
@@ -731,10 +754,10 @@
             : `<span class="res-badge good">✓ ИИ знает бренд</span>`;
         } else if (an.mentioned) {
           cardCls = 'hit';
-          badgeHtml = `<span class="res-badge good">✓ Упомянуты · #${an.position || 1}</span>`;
+          badgeHtml = `<span class="res-badge good">✓ Назвала вас${an.position ? ` · ${an.position}-е место` : ''}</span>`;
         } else {
           cardCls = 'miss';
-          badgeHtml = `<span class="res-badge bad">✕ Нет в ответе</span>`;
+          badgeHtml = `<span class="res-badge bad">${an.citedOnly ? '✕ Читала ваш сайт, но не назвала' : '✕ Нет в ответе'}</span>`;
         }
       }
 
@@ -956,16 +979,17 @@
 
     const l = audit.live;
     const brandText = l.brandCheckStatus === 'vacuum' ? 'Мало данных'
-      : l.brandCheckStatus === 'positive' ? 'Знает (+)'
-      : l.brandCheckStatus === 'negative' ? 'Негатив'
-      : l.brandCheckStatus === 'neutral' ? 'Нейтрально'
+      : l.brandCheckStatus === 'positive' ? 'Знает, хвалит'
+      : l.brandCheckStatus === 'negative' ? 'Есть негатив'
+      : l.brandCheckStatus === 'neutral' ? 'Знает'
+      : l.brandCheckStatus === 'absent' ? 'Не знает'
       : '—';
 
     $('res-kpis').innerHTML = `
       <div class="kpi-box accent"><span class="k">Видимость в ИИ</span><span class="v">${l.mentionRate !== null ? l.mentionRate + '%' : '—'}</span><span class="kpi-note">${l.discoveryTested ? `назвали в ${l.mentionedCount} из ${l.discoveryTested} ${l.discoveryTested === 1 ? 'ответа' : 'ответов'}` : (l.discoveryFailed ? 'нейросеть не ответила' : 'ещё не проверяли')}${l.discoveryTested && l.discoveryPlanned > l.discoveryTested ? ` · получено ${l.discoveryTested} из ${l.discoveryPlanned}` : ''}</span></div>
       <div class="kpi-box"><span class="k">В топ-3 ИИ</span><span class="v">${l.top3Rate !== null ? l.top3Rate + '%' : '—'}</span></div>
       <div class="kpi-box"><span class="k">Готовность к ИИ</span><span class="v">${audit.readinessScore}/100</span></div>
-      <div class="kpi-box"><span class="k">Прямой бренд-чек</span><span class="v" style="font-size:15px;padding-top:4px;">${brandText}</span></div>
+      <div class="kpi-box"><span class="k">По вашему названию</span><span class="v" style="font-size:15px;padding-top:4px;">${brandText}</span></div>
     `;
 
     $('res-pillars').innerHTML = audit.pillars.map(pl => {
@@ -1012,10 +1036,12 @@
     }
     const platOf = {};
     (l.competitorPlatforms || []).forEach(c => { platOf[String(c.name).toLowerCase()] = c.domains || []; });
+    const compTitle = $('comp-title');
+    if (compTitle) compTitle.textContent = mostlyNamed(l) ? 'Кого нейросеть называет рядом с вами' : 'Кого нейросеть советует вместо вас';
     $('comp-rank-list').innerHTML = l.topCompetitors.length
       ? l.topCompetitors.map((c, i) => {
           const pl = (platOf[String(c.name).toLowerCase()] || []).slice(0, 3);
-          return `<div class="rank-row"><span><b>#${i + 1}</b> ${esc(c.name)}${pl.length ? `<br><span class="hint">источники ответа: ${pl.map(esc).join(', ')}</span>` : ''}</span><span class="mono" style="font-weight:700;">${c.hits} упом.</span></div>`;
+          return `<div class="rank-row"><span><b>#${i + 1}</b> ${esc(c.name)}${pl.length ? `<br><span class="hint">источники ответа: ${pl.map(esc).join(', ')}</span>` : ''}</span><span class="mono" style="font-weight:700;">${c.hits} ${pluralRu(c.hits, 'ответ', 'ответа', 'ответов')}</span></div>`;
         }).join('')
       : `<p class="hint" style="margin-top:8px;">Конкуренты в ответах ИИ пока не определены — откройте блок «5 ответов ИИ» ниже, чтобы посмотреть полные тексты.</p>`;
 
@@ -1054,13 +1080,18 @@
           <div class="unk-q"><b>Карточка на Яндекс Картах и отзывы не проверены</b><span>Алиса берёт факты о местном бизнесе прежде всего из Карт. Добавьте ссылку — проверим рейтинг, свежие отзывы и ответы.</span></div>
           <div class="unk-actions"><button type="button" class="btn btn-outline btn-xs" data-unk-card="1">Добавить ссылку ↑</button></div>
         </div>` : '';
-    $('top-findings').innerHTML = renderFindingsList(topIssues.length ? topIssues : audit.findings.filter(f => f.level !== 'unknown').slice(0, 3));
+    // Ошибок в баллах нет — показываем, что осталось доделать на сайте, а не «поддерживайте в актуальном состоянии»
+    const siteTodo = (Array.isArray(pt.siteChecklist) ? pt.siteChecklist : []).filter(x => x.status === 'bad' || x.status === 'check')
+      .sort((a, b) => (a.status === 'bad' ? 0 : 1) - (b.status === 'bad' ? 0 : 1)).slice(0, 3)
+      .map(x => ({ level: 'yellow', title: x.title, fix: x.text, why: '' }));
+    $('top-findings').innerHTML = topIssues.length ? renderFindingsList(topIssues)
+      : `<p class="hint" style="margin-bottom:10px;">Серьёзных ошибок не нашли.${siteTodo.length ? ' Вот что ещё можно доделать.' : ''}</p>${siteTodo.length ? renderFindingsList(siteTodo) : ''}`;
     const unkSec = $('unk-section');
     if (unkSec) {
       unkSec.classList.toggle('hidden', !unknowns.length);
       $('unk-list').innerHTML = cardAsk + (otherUnknown.length ? renderFindingsList(otherUnknown) : '');
     }
-    $('all-findings-label').textContent = `Показать все ${audit.findings.length} факторов GEO (критично: ${audit.counts.red}, улучшить: ${audit.counts.yellow}${audit.counts.unknown ? `, проверить: ${audit.counts.unknown}` : ''})`;
+    $('all-findings-label').textContent = `Показать все ${audit.findings.length} пунктов: исправить ${audit.counts.red + audit.counts.yellow}${audit.counts.unknown ? `, проверить ${audit.counts.unknown}` : ''}`;
 
     const listed = audit.findings.filter(f => f.level !== 'unknown');
     const filtered = state.findingFilter === 'all'
@@ -1241,7 +1272,7 @@
 
     // Что покупают: название, цена и что внутри — показываем в окне оплаты
     const TARIFF_INFO = {
-      recs_250: { title: 'Разбор 1 канала · Нейросети', price: 250, online: true, desc: 'Все 5 ответов нейросети Яндекса с источниками, конкретные ошибки сайта, план 7 шагов и 5 вопросов маркетологу.' },
+      recs_250: { title: 'Разбор 1 канала · Нейросети', price: 250, online: true, desc: 'Все 5 ответов нейросети Яндекса целиком и с источниками, ошибки сайта, план 7 шагов и 5 вопросов маркетологу.' },
       pro_950: { title: 'Всё под ключ · Карты + нейросети', price: 950, online: true, desc: 'Оба разбора (Карты + Яндекс + ChatGPT), разбор до 50 отзывов и конкурентов + все готовые материалы: ответы на 15 отзывов, картинка с QR-кодом, прайс, «вопросы и ответы» и код для сайта, план на 14 дней.' },
       pack_3: { title: 'Пакет на 3 точки', price: 2490, online: false, desc: '3 полных отчёта «Карты + ИИ» и сравнение филиалов.' },
       pack_10: { title: 'Пакет на 10 точек', price: 6900, online: false, desc: 'Рейтинг всех филиалов и единый план работ.' },
@@ -1260,7 +1291,9 @@
         const tid = planToTariff(selectedPlan);
         const info = TARIFF_INFO[tid];
         const online = !!info && info.online;
-        $('order-eyebrow').textContent = online ? 'Оплата отчёта' : 'Заявка';
+        $('order-eyebrow').textContent = tid === 'ai_site' ? 'Заказ сайта' : online ? 'Оплата отчёта' : 'Заявка';
+        const ptLbl = document.querySelector('label[for="ord-point"]');
+        if (ptLbl) ptLbl.textContent = tid === 'ai_site' ? 'Ваш сайт сейчас или название компании' : 'Ваша точка — сайт, ссылка на Яндекс Карты или название';
         $('order-title').textContent = info ? info.title : selectedPlan;
         $('order-plan-label').textContent = info ? info.desc : '';
         $('order-price').innerHTML = info && info.price ? `${info.price.toLocaleString('ru-RU')} ₽ <span>${info.monthly ? `создание и первый месяц · дальше ${info.monthly.toLocaleString('ru-RU')} ₽ в месяц` : online ? 'разово, без подписки · 1 точка' : ''}</span>` : '';

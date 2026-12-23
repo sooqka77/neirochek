@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Разбор: Зенит-Чемпионика, Зеленоград — карты и нейросети</title>
-  <meta name="description" content="Пример полного отчёта NeiroScan + CheckGeo: футбольная школа Зенит-Чемпионика в Зеленограде, 29 ноября 2026.">
+  <meta name="description" content="Пример полного отчёта NeiroScan + CheckGeo: футбольная школа Зенит-Чемпионика в Зеленограде, 23 декабря 2026.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111315'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23FACC15' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -101,6 +101,63 @@
       .z-sec { padding: 16px; }
     }
     @media print { .no-print { display: none !important; } .z-sec, .z-key { break-inside: avoid; } }
+    .zb-board { background: var(--paper, #fff); border: 1px solid var(--line, #E2E2DC); border-radius: 16px; padding: 22px; margin: 22px 0; display: grid; grid-template-columns: 250px 1fr; gap: 26px; align-items: center; }
+    .zb-main { display: grid; justify-items: center; gap: 10px; text-align: center; }
+    .zb-ring { position: relative; }
+    .zb-ring svg { display: block; transform: rotate(-90deg); }
+    .zb-ring .val { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+    .zb-ring .val b { font-family: var(--display, inherit); font-weight: 800; line-height: 1; }
+    .zb-ring .val small { font-family: var(--mono, monospace); font-size: 12px; color: var(--muted, #575B62); margin-top: 4px; }
+    .zb-main .zb-ring .val b { font-size: 54px; }
+    .zb-status { display: inline-block; font-weight: 700; font-size: 14px; border-radius: 999px; padding: 5px 12px; }
+    .zb-status.mid { color: #92400E; background: #FEF3C7; } .zb-status.bad { color: #991B1B; background: #FEE2E2; } .zb-status.ok { color: #166534; background: #DCFCE7; }
+    .zb-main p { font-size: 14px; color: var(--muted, #575B62); margin: 0; max-width: 26ch; }
+    .zb-parts { display: grid; gap: 16px; }
+    .zb-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .zb-mini { display: grid; grid-template-columns: 86px 1fr; gap: 12px; align-items: center; background: var(--soft, #EFEFEA); border-radius: 12px; padding: 12px; }
+    .zb-mini .zb-ring .val b { font-size: 26px; }
+    .zb-mini .zb-mini-title { font-family: var(--body, inherit); font-size: 15.5px; font-weight: 700; margin: 0 0 3px; }
+    .zb-mini p { font-size: 13px; color: var(--muted, #575B62); margin: 0; line-height: 1.4; }
+    .zb-meter { display: grid; grid-template-columns: minmax(140px, 210px) 1fr 52px; gap: 10px; align-items: center; font-size: 14px; margin-top: 8px; }
+    .zb-meter:first-child { margin-top: 0; }
+    .zb-meter .t { height: 9px; background: #E2E8F0; border-radius: 99px; overflow: hidden; }
+    .zb-meter .f { height: 100%; border-radius: 99px; }
+    .zb-meter .n { font-family: var(--mono, monospace); font-size: 13px; text-align: right; }
+    .zb-f-good { background: #15803D; } .zb-f-mid { background: #D97706; } .zb-f-bad { background: #B91C1C; }
+    .zb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .zb-chip { font-size: 13.5px; border-radius: 999px; padding: 5px 11px; font-weight: 600; }
+    .zb-chip.ok { background: #DCFCE7; color: #166534; } .zb-chip.mid { background: #FEF3C7; color: #92400E; } .zb-chip.bad { background: #FEE2E2; color: #991B1B; }
+    .zb-label { font-size: 13px; color: var(--muted, #575B62); margin-bottom: 6px; }
+    .zb-sec { background: var(--paper, #fff); border: 1px solid var(--line, #E2E2DC); border-radius: 14px; padding: 20px; margin: 18px 0; }
+    .zb-sec h2 { font-size: 21px; line-height: 1.25; margin: 0 0 8px; }
+    .zb-sec h3 { font-size: 16.5px; margin: 16px 0 6px; }
+    .zb-sec p, .zb-sec li { font-size: 15px; line-height: 1.55; }
+    .zb-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .zb-tw { overflow-x: auto; border: 1px solid var(--line, #E2E2DC); border-radius: 10px; margin-top: 8px; }
+    .zb-t { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .zb-t th { text-align: left; padding: 8px 10px; background: var(--soft, #EFEFEA); font-family: var(--mono, monospace); font-size: 11px; text-transform: uppercase; color: var(--muted, #575B62); border-bottom: 1px solid var(--line, #E2E2DC); }
+    .zb-t td { padding: 8px 10px; border-bottom: 1px solid var(--line, #E2E2DC); vertical-align: top; }
+    .zb-t tr:last-child td { border-bottom: 0; }
+    .zb-t tr.zb-you td { background: #FEF9C3; }
+    .zb-t .m { font-family: var(--mono, monospace); white-space: nowrap; }
+    .zb-ad { display: inline-block; font-family: var(--mono, monospace); font-size: 12px; font-weight: 700; color: #B45309; background: #FEF3C7; border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+    .zb-new { display: inline-block; font-size: 12.5px; font-weight: 700; color: #3730A3; background: #E0E7FF; border-radius: 999px; padding: 3px 10px; }
+    .zb-warn { border: 1px solid #FECACA; background: #FFF9F9; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+    .zb-do { border: 1px solid #BBF7D0; background: #F7FDF9; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+    @media (max-width: 720px) {
+      .zb-board { grid-template-columns: 1fr; padding: 16px; gap: 18px; }
+      .zb-duo, .zb-grid2 { grid-template-columns: 1fr; }
+      .zb-meter { grid-template-columns: 1fr 80px 44px; }
+      .zb-sec { padding: 16px; }
+    }
+    .zb-ring .val b.zb-of { font-size: 17px; white-space: nowrap; letter-spacing: -.02em; }
+    .zb-old { margin: 24px 0; } .zb-old > summary { cursor: pointer; font-weight: 700; font-size: 17px; padding: 16px 18px; background: var(--paper, #fff); border: 1px solid var(--line, #E2E2DC); border-radius: 14px; } .zb-old > summary small { display: block; font-weight: 400; font-size: 14px; color: var(--muted, #575B62); margin-top: 3px; } .zb-old[open] > summary { margin-bottom: 16px; }
+    .zb-chip { border-radius: 14px; } .zb-t .zb-chip { display: inline-block; white-space: nowrap; }
+    @media (max-width: 640px) {
+      .zb-stack thead { display: none; } .zb-stack tr { display: block; padding: 10px 12px; border-bottom: 1px solid var(--line, #E2E2DC); } .zb-stack tr:last-child { border-bottom: 0; }
+      .zb-stack td { display: block; padding: 2px 0; border: 0; font-size: 15px; } .zb-stack td:first-child { font-weight: 600; margin-bottom: 2px; }
+      .zb-stack td:nth-child(n+2)::before { content: attr(data-l) ": "; color: var(--muted, #575B62); } .zb-stack .zb-chip { white-space: normal; margin-top: 4px; } .zb-stack td:has(.zb-chip)::before { content: none; }
+    }
   </style>
 </head>
 <body>
@@ -111,129 +168,59 @@
   </div>
 
   <header class="z-hero">
-    <span class="z-meta">Пример полного отчёта · снято 29 ноября 2026</span>
-    <h1>Зенит-Чемпионика, Зеленоград: почему сильную школу не видно и что с этим делать</h1>
-    <p class="lead">Футбольная школа для детей от 3 лет. Проверили 5 карточек бренда в Яндекс Картах, все 65 отзывов, выдачу Карт по запросам родителей без названия школы, сайт, Zoon и 5 вопросов нейросети Яндекса.</p>
+    <span class="z-meta">Пример полного отчёта · обновлён 23 декабря 2026</span>
+    <h1>Зенит-Чемпионика, Зеленоград: карточку починили, теперь вас находят</h1>
+    <p class="lead">Футбольная школа для детей от 3 лет. Первый разбор мы сделали 29 ноября, 23 декабря повторили: пять карточек в Яндекс Картах, запросы родителей без названия школы, сайт и пять вопросов нейросети Яндекса.</p>
   </header>
 
 
-  <section class="z-board" aria-label="Индекс ЗЕНИТа">
-    <div class="z-main">
-      <div class="z-ring"><svg width="176" height="176" viewBox="0 0 176 176" aria-hidden="true"><circle cx="88.0" cy="88.0" r="81.0" fill="none" stroke="#E5E7EB" stroke-width="14"/><circle cx="88.0" cy="88.0" r="81.0" fill="none" stroke="#D97706" stroke-width="14" stroke-linecap="round" stroke-dasharray="508.9" stroke-dashoffset="213.8"/></svg><div class="val"><b>58</b><small>из 100</small></div></div>
-      <span class="z-status">Есть утечка клиентов</span>
-      <p>Школа сильная, но в Картах и нейросетях её видно хуже, чем она заслуживает.</p>
+  <section class="zb-board" aria-label="Замер Зенит-Чемпионики">
+    <div class="zb-main">
+      <span class="zb-new">Замер 23 декабря 2026</span>
+      <span class="zb-status ok">Стало заметно лучше</span>
+      <p>По трём запросам родителей главная карточка на 1–2 месте. Осталось собрать две карточки в одну и вернуть свежие отзывы.</p>
     </div>
-    <div class="z-parts">
-      <div class="z-duo">
-        <div class="z-mini">
-          <div class="z-ring"><svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#E5E7EB" stroke-width="9"/><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#D97706" stroke-width="9" stroke-linecap="round" stroke-dasharray="241.9" stroke-dashoffset="77.4"/></svg><div class="val"><b>68</b></div></div>
-          <div><h2 class="z-mini-title">Яндекс Карты</h2><p>Индекс CheckGeo двух главных карточек: 69 и 67</p></div>
-        </div>
-        <div class="z-mini">
-          <div class="z-ring"><svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#E5E7EB" stroke-width="9"/><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#B91C1C" stroke-width="9" stroke-linecap="round" stroke-dasharray="241.9" stroke-dashoffset="128.2"/></svg><div class="val"><b>47</b></div></div>
-          <div><h2 class="z-mini-title">Нейросети</h2><p>Сайт и карточки готовы на 79, но называют вас в 1 ответе из 5</p></div>
-        </div>
-      </div>
-      <div>
-        <div class="z-meter"><span>Упаковка карточки</span><div class="t"><div class="f f-good" style="width:88%"></div></div><span class="n">22/25</span></div>
-        <div class="z-meter" style="margin-top:8px;"><span>Отзывы и их свежесть</span><div class="t"><div class="f f-mid" style="width:57%"></div></div><span class="n">17/30</span></div>
-        <div class="z-meter" style="margin-top:8px;"><span>Путь до записи</span><div class="t"><div class="f f-mid" style="width:60%"></div></div><span class="n">12/20</span></div>
-        <div class="z-meter" style="margin-top:8px;"><span>Сайт для нейросетей</span><div class="t"><div class="f f-mid" style="width:71%"></div></div><span class="n">17/24</span></div>
-      </div>
-      <div>
-        <div class="z-chips-label">Место в выдаче Карт по запросам родителей</div>
-        <div class="z-chips">
-          <span class="z-chip mid">«футбол для детей» — 3-е</span>
-          <span class="z-chip mid">«футбол для детей 5 лет» — 7-е</span>
-          <span class="z-chip bad">«детская футбольная школа» — нет в топ-11</span>
-        </div>
-      </div>
+    <div class="zb-parts">
+      <div class="zb-duo"><div class="zb-mini"><div class="zb-ring"><svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="38.5" fill="none" stroke="#E5E7EB" stroke-width="9"/><circle cx="43" cy="43" r="38.5" fill="none" stroke="#15803D" stroke-width="9" stroke-linecap="round" stroke-dasharray="241.9" stroke-dashoffset="48.4"/></svg><div class="val"><b>80</b></div></div><div><h2 class="zb-mini-title">Яндекс Карты</h2><p>Заполненность главной карточки по проверке CheckGeo. 29 ноября было 69</p></div></div><div class="zb-mini"><div class="zb-ring"><svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="38.5" fill="none" stroke="#E5E7EB" stroke-width="9"/><circle cx="43" cy="43" r="38.5" fill="none" stroke="#15803D" stroke-width="9" stroke-linecap="round" stroke-dasharray="241.9" stroke-dashoffset="0.0"/></svg><div class="val"><b class="zb-of">4 из 4</b></div></div><div><h2 class="zb-mini-title">Нейросеть Яндекса</h2><p>Называет вас во всех ответах на вопросы без названия школы</p></div></div></div>
+      <div><div class="zb-meter"><span>Упаковка карточки</span><div class="t"><div class="f zb-f-good" style="width:88%"></div></div><span class="n">22/25</span></div><div class="zb-meter"><span>Отзывы и их свежесть</span><div class="t"><div class="f zb-f-good" style="width:77%"></div></div><span class="n">23/30</span></div><div class="zb-meter"><span>Путь до записи</span><div class="t"><div class="f zb-f-mid" style="width:60%"></div></div><span class="n">12/20</span></div></div>
+      <div><div class="zb-label">Место в Картах, если искать у корпуса 1637</div><div class="zb-chips"><span class="zb-chip ok">«детская футбольная школа» — 1‑е</span><span class="zb-chip ok">«футбол для детей 5 лет» — 1‑е</span><span class="zb-chip ok">«футбол для детей» — 2‑е</span></div></div>
     </div>
   </section>
 
-  <section class="z-key">
-    <h2>Главное за минуту</h2>
-    <ol>
-      <li><b>Бренд разбит на четыре карточки и ещё одну пустую рядом.</b> Вместе у них 86 оценок и 65 отзывов — больше, чем у лидера района Finish Sport (81 и 53). Но каждая карточка по отдельности слабее, и Яндекс сравнивает с соседями именно её.</li>
-      <li><b>Самая сильная карточка не попадает в выдачу.</b> «Чемпионика» в к1637с1 — 5,0, 55 оценок, знак «Хорошее место 2026». По запросу «футбол для детей» её нет в первой десятке: в карточке не отмечены ни вид спорта, ни возраст. Вместо неё родителю показывают карточку в МИЭТ с 26 оценками.</li>
-      <li><b>Нейросеть Яндекса не знает название «Зенит-Чемпионика».</b> В трёх ответах из пяти — «нет данных». Школу она знает только по сайту, как «Футбольную школу ФК «ЗЕНИТ»». А на Zoon, который она цитирует чаще всего, у бренда две карточки, которые никто не ведёт, одна из них с рейтингом 3,0.</li>
-    </ol>
+  <section class="z-sec">
+    <h2>Что изменилось за месяц</h2>
+    <div class="zb-tw"><table class="zb-t zb-stack"><thead><tr><th>Что</th><th>В конце ноября</th><th>Сейчас</th></tr></thead><tbody><tr><td data-l="Что"><b>Отметки в главной карточке</b></td><td data-l="В конце ноября">не было ни футбола, ни возраста</td><td data-l="Сейчас">«футбол», «дети», «групповые занятия»</td></tr><tr><td data-l="Что"><b>«детская футбольная школа»</b></td><td data-l="В конце ноября">нет в первых 11</td><td data-l="Сейчас">1‑е место</td></tr><tr><td data-l="Что"><b>Карточка на площади Шокина (МИЭТ)</b></td><td data-l="В конце ноября">показывалась в поиске</td><td data-l="Сейчас">отмечена «Закрыто навсегда»</td></tr><tr><td data-l="Что"><b>Новая площадка</b></td><td data-l="В конце ноября">—</td><td data-l="Сейчас">Середниково: 4,7, 16 оценок, 13 отзывов с октября</td></tr><tr><td data-l="Что"><b>Нейросеть Яндекса</b></td><td data-l="В конце ноября">назвала в 1 ответе из 5</td><td data-l="Сейчас">назвала в 4 из 4 на вопросы без вашего названия; вопросы в этот раз другие</td></tr></tbody></table></div><p class="hint" style="margin-top:8px;">В ноябре искали из центра Зеленограда, сейчас — от корпуса 1637. Место в поиске зависит от того, где стоит человек.</p>
   </section>
-
-  <div class="z-nums">
-    <div class="z-num"><span class="v">5</span><span class="k">карточек бренда в Картах</span></div>
-    <div class="z-num"><span class="v">86</span><span class="k">оценок на всех вместе</span></div>
-    <div class="z-num"><span class="v">1</span><span class="k">новый отзыв за 30 дней на всех карточках</span></div>
-    <div class="z-num"><span class="v">3 из 5</span><span class="k">ответов нейросети: «нет данных»</span></div>
-  </div>
 
   <!-- 1. ВЫДАЧА -->
   <section class="z-sec">
     <h2>Что видит мама из соседнего дома</h2>
-    <p>Открыли Яндекс Карты с центром в Зеленограде и набрали то, что набирают родители, — без названия школы. Бренд ищут те, кто вас уже знает; новые ученики приходят отсюда.</p>
-
-    <div class="z-grid2">
-      <div>
-        <h3>«футбол для детей»</h3>
-        <div class="z-tbl-wrap"><table class="z-tbl" style="min-width:0">
-          <thead><tr><th>#</th><th>Место</th><th>★</th><th>Оценок</th></tr></thead>
-          <tbody>
-            <tr><td class="mono">1</td><td>Finish Sport <span class="tag ad">реклама</span></td><td class="mono">5,0</td><td class="mono">81</td></tr>
-            <tr><td class="mono">2</td><td>Юный Спартанец</td><td class="mono">4,4</td><td class="mono">21</td></tr>
-            <tr class="z-row-you"><td class="mono">3</td><td><b>Зенит-Чемпионика</b>, МИЭТ</td><td class="mono">4,8</td><td class="mono">26</td></tr>
-            <tr><td class="mono">4</td><td>Московская академия регби</td><td class="mono">5,0</td><td class="mono">1039</td></tr>
-            <tr><td class="mono">5</td><td>ФК Торпедо Зеленоград <span class="tag ad">реклама</span></td><td class="mono">4,9</td><td class="mono">25</td></tr>
-            <tr class="z-row-brand"><td class="mono">9</td><td>Зенит-Чемпионика, к425А</td><td class="mono">4,1</td><td class="mono">5</td></tr>
-          </tbody>
-        </table></div>
-        <p class="hint" style="margin-top:6px;">Сильной «Чемпионики» (5,0 · 55) нет в первых 15.</p>
-      </div>
-      <div>
-        <h3>«детская футбольная школа»</h3>
-        <div class="z-tbl-wrap"><table class="z-tbl" style="min-width:0">
-          <thead><tr><th>#</th><th>Место</th><th>★</th><th>Оценок</th></tr></thead>
-          <tbody>
-            <tr><td class="mono">1</td><td>Finish Sport <span class="tag ad">реклама</span></td><td class="mono">5,0</td><td class="mono">81</td></tr>
-            <tr><td class="mono">2</td><td>Футбольная Школа мяча</td><td class="mono">—</td><td class="mono">0</td></tr>
-            <tr><td class="mono">3</td><td>ФК Торпедо Зеленоград <span class="tag ad">реклама</span></td><td class="mono">4,9</td><td class="mono">25</td></tr>
-            <tr><td class="mono">4</td><td>Юный Спартанец</td><td class="mono">4,4</td><td class="mono">21</td></tr>
-            <tr><td class="mono">5</td><td>Футбольный клуб Герта</td><td class="mono">4,0</td><td class="mono">6</td></tr>
-          </tbody>
-        </table></div>
-        <p class="hint" style="margin-top:6px;"><b>Ни одной вашей карточки в первых 11.</b> Пустая «Школа мяча» без единой оценки стоит выше.</p>
-      </div>
-    </div>
-
-    <h3>«футбол для детей 5 лет»</h3>
-    <p>Первые места — каратэ (реклама), академия регби и «Юный Спартанец». Сильная «Чемпионика» появляется только на 7-м месте. На 5-м — «Азбука футбола» с рейтингом 2,8 <b>в том же доме к1637</b>: родитель, который ищет вас по адресу, может попасть к ним.</p>
-
-    <div class="z-warn"><b>Вывод.</b> Ваши соседи по выдаче слабее вас по отзывам: «Юный Спартанец» — 21 оценка, «Торпедо» — 25. Вы проигрываете не им, а собственной раздробленности: в выдачу попадает карточка с 26 оценками, а не с 55, и не по всем запросам.</div>
+    <div class="zb-grid2"><div><h3>«футбол для детей» — 2‑е место</h3><div class="zb-tw"><table class="zb-t"><thead><tr><th>#</th><th>Место</th><th>★</th><th>Оценок</th></tr></thead><tbody><tr class=""><td class="m">1</td><td>Футбольный клуб Патриот<span class="zb-ad">реклама</span></td><td class="m">—</td><td class="m">0</td></tr><tr class="zb-you"><td class="m">2</td><td><b>Чемпионика</b></td><td class="m">5,0</td><td class="m">55</td></tr><tr class=""><td class="m">3</td><td>Ракета<span class="zb-ad">реклама</span></td><td class="m">4,6</td><td class="m">15</td></tr><tr class=""><td class="m">4</td><td>Гол-Футбол<span class="zb-ad">реклама</span></td><td class="m">5,0</td><td class="m">136</td></tr><tr class=""><td class="m">5</td><td>Детский футбол Школа мяча<span class="zb-ad">реклама</span></td><td class="m">5,0</td><td class="m">57</td></tr><tr class=""><td class="m">6</td><td>Barça Academy<span class="zb-ad">реклама</span></td><td class="m">4,9</td><td class="m">154</td></tr></tbody></table></div></div><div><h3>«детская футбольная школа» — 1‑е место</h3><div class="zb-tw"><table class="zb-t"><thead><tr><th>#</th><th>Место</th><th>★</th><th>Оценок</th></tr></thead><tbody><tr class="zb-you"><td class="m">1</td><td><b>Чемпионика</b></td><td class="m">5,0</td><td class="m">55</td></tr><tr class=""><td class="m">2</td><td>Азбука Футбола</td><td class="m">2,8</td><td class="m">11</td></tr><tr class=""><td class="m">3</td><td>Спартак Будущее</td><td class="m">4,0</td><td class="m">9</td></tr><tr class=""><td class="m">4</td><td>Юный Спартанец</td><td class="m">4,4</td><td class="m">21</td></tr><tr class=""><td class="m">5</td><td>Каллиста</td><td class="m">4,8</td><td class="m">133</td></tr></tbody></table></div></div></div>
+    <div class="z-warn"><b>У площади Шокина вас почти не видно.</b> Если искать оттуда, по «футбол для детей» есть только карточка в к425А на 8‑м месте, с рейтингом 4,0. По двум другим запросам вас нет. Если тренировок рядом больше нет, это нормально.</div>
   </section>
 
   <!-- 2. КАРТОЧКИ БРЕНДА -->
   <section class="z-sec">
-    <h2>Пять карточек вместо одной сильной — что с каждой делать</h2>
+    <h2>Две карточки на один адрес делят ваши оценки</h2>
     <div class="z-tbl-wrap"><table class="z-tbl">
-      <thead><tr><th>Карточка</th><th>★ · оценок · отзывов</th><th>Что не так</th><th>Что сделать</th></tr></thead>
+      <thead><tr><th>Карточка</th><th>★ · оценок · отзывов</th><th>Что видим</th><th>Что сделать</th></tr></thead>
       <tbody>
-        <tr><td><b>«Чемпионика»</b>, к1637с1<br><span class="tag ok">Хорошее место 2026</span></td><td class="mono">5,0 · 55 · 44</td><td>Нет «Зенит» в названии, не отмечены вид спорта и возраст. График «вт–вс», у остальных «ежедневно». Последний отзыв — 7 октября, на 1★.</td><td><b>Сделать главной.</b> Название как на вывеске, отметить «футбол», «дети», «подростки», «пробное занятие», разбить прайс.</td></tr>
-        <tr class="z-row-you"><td><b>«Зенит-Чемпионика»</b>, МИЭТ, пл. Шокина, 1, стр. 5<br><span class="tag ok">Хорошее место 2026</span> <span class="tag info">ссылка из запроса</span></td><td class="mono">4,8 · 26 · 16</td><td>Сейчас именно она попадает в выдачу. На карточке Яндекс показывает конкурента — «Огненные львы».</td><td>Оставить, если тренировки идут в МИЭТ. Тот же прайс и те же отметки, что у главной.</td></tr>
-        <tr class="z-row-brand"><td><b>«Зенит-Чемпионика»</b>, к425А</td><td class="mono">4,1 · 5 · 4</td><td>Рейтинг тянет вниз одна низкая оценка без отзыва. Знака нет.</td><td>Если площадка живая — собрать 5–10 отзывов от её групп. Если нет — закрыть, чтобы не сбивала родителей.</td></tr>
-        <tr class="z-row-brand"><td><b>«Чемпионика»</b>, к2024</td><td class="mono">— · 0 · 1</td><td><b>Не подтверждена владельцем</b>: править её может кто угодно. Телефон 8-800, графика нет, единственный отзыв — 2019 года.</td><td>Подтвердить права и закрыть, если тренировок там нет.</td></tr>
-        <tr class="z-row-brand"><td><b>«Чемпионика»</b>, Подмосковье, 46К-9633 (4,6 км)</td><td class="mono">— · 0 · 0</td><td>Пустая карточка того же профиля рядом.</td><td>Выяснить, ваша ли она или соседнего франчайзи (в отзыве упомянута «Зенит-Чемпионика Лобня»). Если ваша — закрыть.</td></tr>
+        <tr class="z-row-you"><td><b>«Чемпионика»</b>, к1637с1<br><span class="tag ok">Хорошее место 2026</span></td><td class="mono">5,0 · 55 · 44</td><td>Она и выходит в поиске. В названии нет «Зенит». Последний отзыв — 7 октября.</td><td><b>Оставить главной</b> и назвать как на вывеске.</td></tr>
+        <tr class="z-row-brand"><td><b>«Зенит-Чемпионика»</b>, к1637с1<br><span class="tag ok">Хорошее место 2026</span></td><td class="mono">4,8 · 26 · 16</td><td><b>Тот же адрес, телефон и сайт.</b> Для родителя это две разные школы в одном доме.</td><td>Написать в поддержку Яндекс Бизнеса, что это одна школа, и попросить объединить карточки.</td></tr>
+        <tr><td><b>«Зенит-Чемпионика»</b>, к425А</td><td class="mono">4,0 · 6 · 5</td><td>Возраст не отмечен. Новый отзыв пришёл 13 декабря.</td><td>Отметить «дети» и попросить об отзыве семьи, которые ходят сюда.</td></tr>
+        <tr><td><b>«Зенит-Чемпионика»</b>, Середниково Парк</td><td class="mono">4,7 · 16 · 13</td><td>Хорошее начало: восемь отзывов в ноябре, один в декабре.</td><td>Не останавливаться: 1–2 отзыва в неделю.</td></tr>
+        <tr class="z-row-brand"><td><b>«Зенит-Чемпионика»</b>, пл. Шокина, 1</td><td class="mono">— · 0 · 4</td><td>Закрыта навсегда.</td><td>Ничего. Проверьте, что этого адреса больше нет на сайте.</td></tr>
       </tbody>
     </table></div>
-
+    <div class="z-note"><b>Зачем объединять.</b> Вместе у двух карточек 81 оценка и 60 отзывов. Столько же оценок у Finish Sport, вашего самого заметного соседа. Решение об объединении принимает Яндекс.</div>
     <h3>Тёзки, с которыми вас путают</h3>
-    <p>«Чемпионика» в к1106Е (4,8 · 20) и к322А — это <b>курсы английского</b>. Родитель, который ищет «Чемпионика», и нейросеть видят их рядом с вами. Ещё одна причина называться везде одинаково: «Зенит-Чемпионика».</p>
-
-    <div class="z-note"><b>Проверьте адреса.</b> В отзыве от 7 октября пишут, что зимние тренировки перенесли из ФОК «Рекорд» на новую площадку «далеко от жилой части». Если адрес или время тренировок поменялись, карточки должны показывать новое место, иначе родители приезжают не туда.</div>
+    <p>«Чемпионика» в Зеленограде — это ещё и <b>английский, программирование и танцы</b>. На вопрос про «Чемпионику» нейросеть перечислила все. Ещё одна причина везде называться «Зенит-Чемпионика».</p>
   </section>
 
   <!-- 3. ОТЗЫВЫ -->
   <section class="z-sec">
     <h2>Родители хвалят тренеров и турниры, но молчат о том, что ищут новые</h2>
-    <p>Прочитали все отзывы на всех карточках. Слева — о чём пишут чаще всего; это ваши козыри, их и надо выносить в карточку, на сайт и в ответы.</p>
+    <p>Все 65 отзывов прочитали 29 ноября, с тех пор добавились единицы. Слева — о чём пишут чаще всего; это ваши козыри, их и надо выносить в карточку, на сайт и в ответы.</p>
     <div style="margin-top:10px;">
       <div class="z-bar"><span>Тренеры: внимательные, находят подход</span><div class="t"><div class="f" style="width:88%"></div></div><span class="n">88%</span></div>
       <div class="z-bar"><span>Близко к дому, удобно</span><div class="t"><div class="f" style="width:32%"></div></div><span class="n">32%</span></div>
@@ -246,11 +233,11 @@
       <div class="z-bar"><span>Летние сборы</span><div class="t"><div class="f low" style="width:3%"></div></div><span class="n">3%</span></div>
       <div class="z-bar"><span>Бесплатное пробное занятие</span><div class="t"><div class="f low" style="width:2%"></div></div><span class="n">1 отз.</span></div>
     </div>
-    <p style="margin-top:10px;">Родитель, который выбирает впервые, спрашивает: <b>с какого возраста, сколько стоит, можно ли попробовать бесплатно, где занимаются зимой</b>. Об этом в отзывах почти ничего — и нейросеть отвечает «нет данных». А то, что у вас есть и чего нет у соседей (встречи с игроками «Зенита», билеты на матчи, сборы), упомянуто единицами.</p>
+    <p style="margin-top:10px;">Родитель, который выбирает впервые, спрашивает: <b>с какого возраста, сколько стоит, можно ли попробовать бесплатно, где занимаются зимой</b>. Об этом в отзывах почти ничего. А то, что у вас есть и чего нет у соседей (встречи с игроками «Зенита», билеты на матчи, сборы), упомянуто единицами.</p>
 
     <h3>Три риска, которые видит Яндекс</h3>
-    <div class="z-warn"><b>Отзывы приходят пачками.</b> 7 отзывов за один день 15 марта 2025 года и 8 — 8 апреля 2026-го. Между пачками — месяцы тишины, за последние 30 дней на всех карточках один новый отзыв. Пачки Яндекс может отфильтровать как подозрительные, а тишину читает как «место затухло».</div>
-    <div class="z-warn"><b>Одинаковые отзывы на двух карточках.</b> Два отзыва (от 08.06.2024 и 22.10.2024) стоят и на «Чемпионике», и на МИЭТ слово в слово, ещё один (08.04.2026) — почти дословно. Для фильтра это сигнал копирования; такие отзывы обычно скрывают.</div>
+    <div class="z-warn"><b>Отзывы приходят пачками.</b> 7 отзывов за один день 15 марта 2025 года и 8 — 8 апреля 2026-го. Между пачками — месяцы тишины: на главной карточке последний отзыв 7 октября. Пачки Яндекс может отфильтровать как подозрительные, а тишину читает как «место затухло».</div>
+    <div class="z-warn"><b>Одинаковые отзывы на двух карточках.</b> Два отзыва (от 08.06.2024 и 22.10.2024) стоят на двух карточках слово в слово, ещё один (08.04.2026) — почти дословно. Для фильтра это сигнал копирования; такие отзывы обычно скрывают.</div>
     <div class="z-warn"><b>Ответы владельца — одна фраза.</b> На 64 отзыва 64 ответа — это отлично. Но 41 из них — «Спасибо за Ваш отзыв) Ждём на тренировках!)», и только в одном есть слово «Зеленоград» или «футбол». Ответы индексируются вместе с отзывами: это бесплатная возможность каждый раз назвать район и услугу.</div>
 
     <h3>Как ответить на два негативных отзыва</h3>
@@ -268,20 +255,11 @@
   <!-- 4. НЕЙРОСЕТИ -->
   <section class="z-sec">
     <h2>Что отвечает нейросеть Яндекса родителю из Зеленограда</h2>
-    <p>Задали 5 вопросов, которые задают родители. Ответы — нейросеть Яндекса с поиском, 29 ноября.</p>
-    <div class="z-tbl-wrap"><table class="z-tbl">
-      <thead><tr><th>Вопрос</th><th>Что ответила</th><th>Вы есть?</th></tr></thead>
-      <tbody>
-        <tr><td>Посоветуй футбольную секцию для ребёнка 4 лет в Зеленограде</td><td>«Нет актуальных данных», советует искать в Яндексе и 2ГИС</td><td><span class="tag bad">нет</span></td></tr>
-        <tr><td>Лучшие детские футбольные школы Зеленограда по отзывам</td><td>№1 — «Футбольная школа ФК «ЗЕНИТ» для детей 3–16 лет» со ссылкой на ваш сайт; дальше — подборки Zoon, KP.ru, vc.ru, 2ГИС</td><td><span class="tag ok">да, №1</span></td></tr>
-        <tr><td>Где в Зеленограде футбол для ребёнка 3 лет?</td><td>«Спортивная школа «Зеленоград»», «Школа мяча»</td><td><span class="tag bad">нет</span></td></tr>
-        <tr><td>Что известно о «Зенит-Чемпионике» в Зеленограде?</td><td>«Нет конкретной информации»</td><td><span class="tag bad">не знает бренд</span></td></tr>
-        <tr><td>Сколько стоит футбол для детей в Зеленограде?</td><td>«Нет актуальных данных», называет Самбо-70, Школу мяча, Спартак</td><td><span class="tag bad">нет</span></td></tr>
-      </tbody>
-    </table></div>
-    <p style="margin-top:10px;">Нейросеть знает вас по сайту и под одним именем — «ФК «ЗЕНИТ»», а карточки называются «Чемпионика» и «Зенит-Чемпионика». Для неё это три разные организации, и ни у одной нет цен, возраста и отзывов в одном месте. Поэтому на вопрос про «3 года» и «сколько стоит» она отвечает пусто, хотя у вас есть ответы на оба.</p>
+    <div class="zb-tw"><table class="zb-t zb-stack"><thead><tr><th>Вопрос</th><th>Кого назвала</th><th>Вы есть?</th></tr></thead><tbody><tr><td data-l="Вопрос">Посоветуй, куда обратиться для ребёнка: футбол в Зеленограде</td><td data-l="Кого назвала">Зеленоградская федерация футбола, «Герта», <b>Футбольная школа ФК «Зенит»</b>, МКСШ «Зеленоград», FC DBC Kids</td><td data-l="Вы есть?"><span class="zb-chip ok">да, 3‑е место</span></td></tr><tr><td data-l="Вопрос">Нужен футбол для ребёнка в Зеленограде, пять компаний</td><td data-l="Кого назвала">Зеленоградская федерация футбола, «Герта», <b>Футбольная школа ФК «Зенит»</b>, МКСШ «Зеленоград»</td><td data-l="Вы есть?"><span class="zb-chip ok">да, 3‑е место</span></td></tr><tr><td data-l="Вопрос">Кого лучше оценивают в отзывах</td><td data-l="Кого назвала">«Торпедо», «Зеленоград», школа Михаила Погрецкого, <b>«Зенит»</b></td><td data-l="Вы есть?"><span class="zb-chip ok">да, 4‑е место</span></td></tr><tr><td data-l="Вопрос">Как выбрать и не переплатить</td><td data-l="Кого назвала"><b>Футбольная школа ФК «Зенит»</b>, школа Михаила Погрецкого, «Голасо», Arena Play, Finish Sport</td><td data-l="Вы есть?"><span class="zb-chip ok">да, 1‑е место</span></td></tr><tr><td data-l="Вопрос">Что ты знаешь про «Чемпионику»?</td><td data-l="Кого назвала">Футбол для детей 3–16 лет в к1637с1. И тут же школы английского, программирования и танцев с тем же названием</td><td data-l="Вы есть?"><span class="zb-chip mid">знает, но путает</span></td></tr></tbody></table></div><p class="hint" style="margin-top:8px;">Ответы — нейросеть Яндекса с поиском, 23 декабря. В другой день она может ответить иначе.</p>
+    <p style="margin-top:10px;">Нейросеть называет вас так, как написано на сайте: «Футбольная школа ФК «Зенит»». А карточка в Картах называется «Чемпионика». Сделайте одно имя, чтобы родитель из ответа сразу нашёл вас в Картах.</p>
 
-    <h3>Откуда нейросеть берёт ответы — и что там про вас</h3>
+    <h3>Где ещё о вас пишут</h3>
+    <p class="hint">Zoon и подборки смотрели 29 ноября, сайт — 23 декабря.</p>
     <div class="z-tbl-wrap"><table class="z-tbl">
       <thead><tr><th>Источник</th><th>Что там сейчас</th><th>Что сделать</th></tr></thead>
       <tbody>
@@ -316,7 +294,7 @@
     <div class="z-copy">
       <div class="z-copy-head"><b>Отметки в карточке (Яндекс Бизнес → Особенности)</b></div>
       <pre>Вид спорта: футбол · Возраст: дети, подростки · Виды занятий: групповые · Предварительная запись: да · Пробное занятие: да</pre>
-      <p class="hint" style="margin-top:6px;">У «Чемпионики» в к1637с1 сейчас отмечены только «личный тренер», «парковка», «акции» и «подарочный сертификат».</p>
+      <p class="hint" style="margin-top:6px;">В главной карточке футбол и «дети» уже отмечены. Осталось добавить «подростки» и проверить карточку в к425А: там не отмечен возраст.</p>
     </div>
 
     <div class="z-copy">
@@ -343,7 +321,6 @@
   "audience": { "@type": "PeopleAudience", "suggestedMinAge": 3, "suggestedMaxAge": 16 },
   "sameAs": [
     "https://yandex.ru/maps/org/72879746577/",
-    "https://yandex.ru/maps/org/2872612587/",
     "https://vk.com/zenit_championika",
     "https://t.me/zenit_championika_zelenograd"
   ]
@@ -356,24 +333,21 @@
   <section class="z-sec">
     <h2>Порядок, в котором это даст больше всего</h2>
     <div class="z-plan">
-      <div><b class="d">День 1</b><span>Решить, какие площадки живые. Главная карточка — «Чемпионика» к1637с1 (5,0 · 55, «Хорошее место»). Подтвердить права на к2024 и выяснить, чья карточка на 46К-9633.</span></div>
-      <div><b class="d">День 1–2</b><span>Во всех живых карточках: одно название «Зенит-Чемпионика», отметки «футбол», «дети», «подростки», «пробное», прайс из 5–6 позиций, одинаковый телефон и график. Адрес и время — там, где тренировки идут сейчас.</span></div>
-      <div><b class="d">День 2–3</b><span>Ответить на два негативных отзыва по образцу выше. Дальше в каждом ответе называть район и что ребёнок делал: турнир, первая тренировка, сборы.</span></div>
-      <div><b class="d">День 3–5</b><span>Закрыть пустые карточки (к2024, к425А — если там не занимаются). Подтвердить права на Zoon и объединить две карточки там.</span></div>
-      <div><b class="d">День 5–7</b><span>Сайт: заголовок «Детский футбол в Зеленограде с 3 лет», цены, адреса площадок, ссылки на карточки, разметка из блока выше.</span></div>
-      <div><b class="d">День 7–14</b><span>Ровный поток отзывов: 2–3 семьи в неделю через сообщение выше, а не всех в один день. Просить писать про возраст, турниры и место тренировок.</span></div>
-      <div><b class="d">День 14</b><span>Повторить замер: место по «футбол для детей», «детская футбольная школа», «футбол для детей 5 лет» и те же 5 вопросов нейросети.</span></div>
+      <div><b class="d">День 1</b><span>Написать в поддержку Яндекс Бизнеса: в к1637с1 одна школа и две карточки, просим объединить. Главная — с 55 оценками.</span></div>
+      <div><b class="d">День 1–2</b><span>Одно название во всех карточках, прайс из 5–6 строк вместо одной, возраст в к425А.</span></div>
+      <div><b class="d">День 3–5</b><span>Сайт: главный заголовок «Футбол для детей в Зеленограде с 3 лет», цены, адреса площадок, код из блока выше.</span></div>
+      <div><b class="d">День 5–14</b><span>По 2–3 отзыва в неделю на главную карточку. Просить писать про возраст, цену и место тренировок.</span></div>
+      <div><b class="d">Через месяц</b><span>Повторить замер по тем же запросам.</span></div>
     </div>
-    <div class="z-do"><b>Чего ждать.</b> Сильная карточка с отметками «футбол» и «дети» начнёт попадать в выдачу по детскому футболу. По числу оценок она уже выше всех футбольных соседей, кроме рекламы Finish Sport. Сроки зависят от Яндекса: обычно изменения в карточке видны в выдаче через 2–4 недели.</div>
   </section>
 
   <section class="z-sec">
     <span class="z-eyebrow">Источники и границы выводов</span>
     <ul style="margin:8px 0 0;padding-left:20px;">
-      <li>Яндекс Карты, 29.11.2026: публичные страницы пяти карточек бренда и все 65 отзывов с ответами; выдача по 6 запросам с центром карты в Зеленограде и у МИЭТ. Выдача зависит от того, где стоит человек и что он искал раньше, поэтому это срез.</li>
-      <li>Нейросеть Яндекса с поиском (YandexGPT), 5 вопросов, 29.11.2026. ChatGPT и GigaChat в этом отчёте не проверяли.</li>
+      <li>Яндекс Карты, 23.12.2026: публичные страницы пяти карточек, поиск по трём запросам от корпуса 1637 и от площади Шокина. Отзывы целиком читали 29.11.2026.</li>
+      <li>Нейросеть Яндекса с поиском, пять вопросов, 23.12.2026. ChatGPT и GigaChat не проверяли.</li>
       <li>Zoon, раздел «Секции футбола, Зеленоград»; сайт zelenograd.school-fczenit.ru. 2ГИС не проверен.</li>
-      <li>Индексы: Карты — проверка CheckGeo двух главных карточек 29.11 (69 и 67, среднее 68); нейросети — формула NeiroScan (упоминания 40%, место в топ-3 15%, готовность сайта и карточек 45%) на 5 вопросах выше; общий — среднее двух.</li>
+      <li>80 из 100 — заполненность главной карточки по бесплатной проверке checkgeo.ru, 23.12.2026.</li>
       <li>Цены кроме абонемента на 8 занятий, адреса площадок и причины переезда нам неизвестны — в текстах стоят пометки [в скобках].</li>
     </ul>
     <p class="z-foot">Отчёт собран вручную по той же методике, что и автоматический PRO-отчёт NeiroScan + CheckGeo. Проверить свою точку бесплатно — на <a href="https://neiroscan.ru/">neiroscan.ru</a> и <a href="https://checkgeo.ru/">checkgeo.ru</a>.</p>

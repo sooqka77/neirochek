@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"></noscript>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="ai-site.css">
   <style>
     .dual-scores { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
     .score-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
@@ -19,6 +20,7 @@
     .mini-hero { display: flex; align-items: center; gap: 16px; margin: 10px 0 12px; }
     .big-ring { width: 84px; height: 84px; position: relative; flex-shrink: 0; }
     .big-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .big-ring .num-of { font-size: 17px !important; white-space: nowrap; }
     .big-ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 24px; font-weight: 800; }
     .exec-box { background: #111315; color: #F8FAFC; border-radius: var(--radius); padding: 18px 20px; margin-bottom: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
     .exec-item { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 12px 14px; }
@@ -46,7 +48,7 @@
     .sem-fill { height: 100%; border-radius: 999px; }
     .sem-fill.good { background: #15803D; }
     .sem-fill.bad { background: #B91C1C; }
-    .pulse-chart { display: flex; align-items: flex-end; gap: 10px; height: 110px; padding: 12px 6px 0; }
+    .pulse-chart { display: flex; align-items: flex-end; gap: 10px; min-height: 110px; padding: 16px 6px 14px; }
     .pulse-col { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
     .pulse-bar { width: 100%; max-width: 40px; background: #111315; border-radius: 6px 6px 2px 2px; }
     .tool-tabs { display: flex; gap: 7px; flex-wrap: wrap; margin: 12px 0 16px; }
@@ -59,7 +61,7 @@
     .qr-box svg { display: block; margin: 8px auto; width: 176px; height: 176px; }
     .script-card { background: #FAFAF8; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
     .script-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-    .script-text { font-size: 13.5px; white-space: pre-wrap; line-height: 1.5; }
+    .script-text { font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
     .price-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0 14px; }
     .price-item { border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; background: #FAFAF8; }
     .price-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 13.5px; }
@@ -87,7 +89,8 @@
     .first-item.done .fi-do { text-decoration: line-through; color: var(--muted); }
     html, body { overflow-x: clip; }
     .dual-scores > *, .exec-box > *, .sem-grid > *, .qr-inline > *, .price-grid > *, .pb-grid > * { min-width: 0; }
-    .code-box { max-width: 100%; }
+    /* Стиль кода здесь, а не в styles.css: у CheckGeo его там нет, и код вылезал за край */
+    .code-box { max-width: 100%; background: #0F172A; color: #E2E8F0; border-radius: 11px; padding: 14px; font-family: var(--mono); font-size: 12px; line-height: 1.55; overflow-x: auto; white-space: pre; max-height: 360px; }
     @media (max-width: 820px) { .dual-scores, .exec-box, .sem-grid, .qr-inline, .price-grid, .pb-grid { grid-template-columns: 1fr; } }
     @media print {
       @page { margin: 12mm; }
@@ -102,6 +105,12 @@
       .audit-tbl { min-width: 0 !important; font-size: 11.5px; }
       .code-box { max-height: none !important; overflow: visible !important; white-space: pre-wrap !important; word-break: break-word !important; font-size: 10.5px; }
     }
+      .ans-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+    .ans { border: 1px solid var(--line); border-radius: 10px; background: #FAFAF8; }
+    .ans summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; cursor: pointer; font-size: 15px; font-weight: 600; line-height: 1.4; }
+    .ans summary em { flex-shrink: 0; font-style: normal; font-weight: 500; font-size: 13.5px; color: var(--muted); }
+    .ans-text { padding: 0 14px 12px; font-size: 15px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+    .ans-src { padding: 0 14px 12px; }
   </style>
 </head>
 <body>
@@ -123,7 +132,7 @@
       <div class="topbar-right no-print">
         <button type="button" class="btn btn-outline btn-sm" id="btn-copy-link">Скопировать ссылку</button>
         <button type="button" class="btn btn-outline btn-sm hidden" id="btn-share-spec">Переслать специалисту</button>
-        <button type="button" class="btn btn-outline btn-sm" id="btn-export-csv">Матрица LLM (CSV) ↓</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-export-csv">Ответы таблицей ↓</button>
         <button type="button" class="btn btn-dark btn-sm" onclick="window.print()">Сохранить PDF</button>
       </div>
     </div>
@@ -143,6 +152,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="ai-site.js"></script>
   <script src="config.js"></script>
   <script src="qr.js"></script>
   <script>
@@ -178,10 +188,43 @@
         document.body.removeChild(ta); toast(msg);
       }
 
-      function ringSvg(score, color) {
+      // Кольцо «сколько из скольких»: без придуманных баллов, только то, что посчитали
+      function ringSvg(share, label, color) {
         const C = 263.89;
-        const off = (C * (1 - Math.max(0, Math.min(100, Number(score) || 0)) / 100)).toFixed(1);
-        return `<div class="big-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#E5E7EB" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="${off}"/></svg><span class="num">${Math.round(score || 0)}</span></div>`;
+        const off = (C * (1 - Math.max(0, Math.min(1, Number(share) || 0)))).toFixed(1);
+        return `<div class="big-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#E5E7EB" stroke-width="10"/>${share > 0 ? `<circle cx="50" cy="50" r="42" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="${off}"/>` : ''}</svg><span class="num num-of">${label}</span></div>`;
+      }
+      const shareColor = (n, m) => n * 2 > m ? '#15803D' : n > 0 ? '#D97706' : '#B91C1C';
+      function mapsRing(r) {
+        const rk = (r.mapsVisibility?.rankings || []).filter(x => x.ok);
+        const n = rk.filter(x => x.position != null).length;
+        if (rk.length) return ringSvg(n / rk.length, `${n} из ${rk.length}`, shareColor(n, rk.length));
+        const rating = Number(r.yandexCard?.meta?.rating) || 0;
+        return ringSvg(rating / 5, rating ? rating.toFixed(1).replace('.', ',') : '—', rating >= 4.5 ? '#15803D' : '#D97706');
+      }
+      function mapsHeadline(r) {
+        const rk = (r.mapsVisibility?.rankings || []).filter(x => x.ok);
+        if (!rk.length) return r.yandexCard?.ok ? 'Рейтинг карточки в Яндекс Картах' : 'Карточку в Яндекс Картах не прочитали';
+        const n = rk.filter(x => x.position != null).length;
+        return n ? `В Картах вас видно по ${n} из ${rk.length} ${pl(rk.length, 'запроса', 'запросов', 'запросов')}` : 'В первых 15 на Картах вас нет';
+      }
+      function mapsPlaces(r) {
+        return (r.mapsVisibility?.rankings || []).filter(x => x.ok).map(x => `«${esc(x.query)}»: <b>${x.position != null ? `${x.position}\u2011е место` : 'нет в первых 15'}</b>${x.position != null && x.youIsAd ? ' (реклама)' : ''}`).join(' · ');
+      }
+
+      // «2026-12-04» → «4 декабря 2026», «2026-11» → «ноя 2026»
+      function ruDate(v) {
+        const d = new Date(String(v || '').slice(0, 10) + 'T12:00:00');
+        return isNaN(d) ? String(v || '—') : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/ г\.$/, '');
+      }
+      function ruMonth(v) {
+        const m = /^(\d{4})-(\d{2})$/.exec(String(v || ''));
+        return m ? `${['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'][m[2] - 1]} ${m[1]}` : String(v || '');
+      }
+      // Адрес без округа, района и ЖК: в шапке нужны только город, улица и дом
+      function shortAddr(a) {
+        const kept = String(a || '').split(/,\s*/).filter(x => x && !/административный округ|^район\s|\sрайон$|^ЖК\s|^жилой комплекс\s|^(городской|муниципальный) округ|^квартал\s/i.test(x));
+        return kept.length >= 2 ? kept.join(', ') : String(a || '');
       }
 
       let currentReport = null;
@@ -195,14 +238,14 @@
       function aiHeadline(r) {
         const k = aiCounts(r);
         if (!k.received) return 'Нейросеть не ответила — упоминаемость не посчитана';
-        return `Назвали в ${k.named} из ${k.received} ${k.received === 1 ? 'ответа' : 'ответов'} (${Math.round(k.named / k.received * 100)}%)`;
+        return k.named ? `Нейросети назвали вас в ${k.named} из ${k.received} ${k.received === 1 ? 'ответа' : 'ответов'}` : `Нейросети ни разу не назвали вас: ${k.received} ${pl(k.received, 'ответ', 'ответа', 'ответов')}`;
       }
       function aiSubline(r) {
         const k = aiCounts(r);
         // Несколько нейросетей — по каждой отдельно: «Яндекс: 0 из 4 · ChatGPT: 1 из 4»
         const rows = (r.aiChecks || []).filter(c => c.contour === 'Небрендовый');
         const engines = [...new Set(rows.map(c => c.engine || 'yandex'))].sort((a, b) => (a === 'yandex' ? -1 : 0) - (b === 'yandex' ? -1 : 0));
-        const name = { yandex: 'Яндекс (Алиса)', chatgpt: 'ChatGPT' };
+        const name = { yandex: 'Нейросеть Яндекса', chatgpt: 'ChatGPT' };
         const per = engines.length > 1 ? engines.map(e => {
           const got = rows.filter(c => (c.engine || 'yandex') === e && hasAnswer(c));
           return `${name[e] || e}: <b>${got.length ? `${got.filter(c => c.mentioned).length} из ${got.length}` : 'нет ответа'}</b>`;
@@ -228,7 +271,7 @@
         const ai = ['Что нейросеть Яндекса отвечает на «посоветуй [нашу услугу] рядом»? Нас называют?', 'Цены, адрес и условия есть на сайте текстом, а не картинкой?', 'Есть ли на сайте блок «вопросы и ответы» и разметка для поисковиков?', 'На каких сайтах-каталогах мы есть (Zoon, 2ГИС, отзовики) и совпадают ли там данные?', 'Сайт открыт для роботов Яндекса и нейросетей?'];
         const list = (arr) => `<ol class="mk-list">${arr.map(q => `<li>${esc(q)}</li>`).join('')}</ol>`;
         const body = ch === 'maps' ? list(maps) : ch === 'ai' ? list(ai) : `<h3 style="font-size:15px;margin-top:10px;">Про Карты</h3>${list(maps)}<h3 style="font-size:15px;margin-top:14px;">Про нейросети</h3>${list(ai)}`;
-        return `<section class="card" id="part-marketer"><h2 style="font-size:20px;margin-bottom:4px;">5 вопросов вашему маркетологу</h2><p class="hint">Спросите — и за 5 минут станет ясно, как он ведёт точку.</p>${body}</section>`;
+        return `<section class="card" id="part-marketer"><h2 style="font-size:20px;margin-bottom:4px;">Вопросы вашему маркетологу</h2><p class="hint">Спросите — и за 5 минут станет ясно, как он ведёт точку.</p>${body}</section>`;
       }
 
       function hasAnswer(c) {
@@ -251,7 +294,7 @@
             (c.hallucinations || []).join(' | ') || 'Нет',
             (c.competitors || []).join(', '),
             (c.domains || []).join(', '),
-            c.responseSnippet || ''
+            c.responseText || c.responseSnippet || ''
           ].map(cell).join(';'));
         }
         const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
@@ -260,7 +303,7 @@
         a.download = `pro-matrix-${r.id || 'report'}.csv`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        toast('Матрица LLM скачана в CSV (Excel / Google Sheets)');
+        toast('Таблица с ответами скачана');
       }
 
       function renderReport(r) {
@@ -270,12 +313,11 @@
         const ch = r.channel || 'both';
         const showMaps = ch !== 'ai', showAi = ch !== 'maps', isFull = ch === 'both';
         const planName = ch === 'maps' ? 'Разбор 1 канала · Карты' : ch === 'ai' ? 'Разбор 1 канала · Нейросети' : 'Всё под ключ · Карты + нейросети';
-        const dt = String(r.createdAt || '').slice(0, 10);
+        const dt = ruDate(r.createdAt);
         document.getElementById('hdr-sub').textContent = `${planName} · ${dt}`;
         document.title = `${planName}: ${p.name || 'Точка'}`;
 
-        const mapsStroke = r.scores.maps >= 75 ? '#15803D' : r.scores.maps >= 50 ? '#D97706' : '#B91C1C';
-        const aiStroke = r.scores.ai >= 70 ? '#15803D' : r.scores.ai >= 45 ? '#1D4ED8' : '#B91C1C';
+        const aiN = aiCounts(r);
         const yc = r.yandexCard;
         const sem = yc && yc.ok ? yc.semantics : null;
 
@@ -289,37 +331,37 @@
         const semBlock = sem && sem.totalParsed > 0 ? `
           <section class="card" id="part-semantics">
             <span class="eyebrow">Разбор ${sem.totalParsed} последних отзывов и ответов владельца</span>
-            <h2 style="font-size:20px;margin-bottom:6px;">Живая семантика отзывов и пульс по месяцам</h2>
-            <p class="hint">Последний отзыв: <b>${esc(sem.newestDate || '—')}</b> · За 30 дней: <b>${sem.recent30d}</b> · Ответы владельца: <b>${sem.replyRate}% (${sem.replyCount}/${sem.totalParsed})</b> · Средняя длина: <b>${sem.avgLength} симв.</b>${sem.templateRepliesCount ? ` · Шаблонных ответов: <b>${sem.templateRepliesCount}</b>` : ''}</p>
+            <h2 style="font-size:20px;margin-bottom:6px;">О чём пишут клиенты и как часто</h2>
+            <p class="hint">Последний отзыв: <b>${esc(sem.newestDate ? ruDate(sem.newestDate) : '—')}</b> · За 30 дней: <b>${sem.recent30d}</b> · Ответы владельца: <b>${sem.replyRate}% (${sem.replyCount} из ${sem.totalParsed})</b> ${sem.templateRepliesCount ? ` · Ответов по шаблону: <b>${sem.templateRepliesCount}</b>` : ''}</p>
             ${sem.byMonth && sem.byMonth.length ? `
               <div class="pulse-chart">
                 ${sem.byMonth.map(m => {
                   const maxN = Math.max(1, ...sem.byMonth.map(x => x.count));
                   const h = Math.max(16, Math.round((m.count / maxN) * 76));
-                  return `<div class="pulse-col"><span class="mono" style="font-size:12px;font-weight:700;">${m.count}</span><div class="pulse-bar" style="height:${h}px"></div><span class="hint" style="font-size:11px;">${esc(m.month)}</span></div>`;
+                  return `<div class="pulse-col"><span class="mono" style="font-size:12px;font-weight:700;">${m.count}</span><div class="pulse-bar" style="height:${h}px"></div><span class="hint" style="font-size:11px;">${esc(ruMonth(m.month))}</span></div>`;
                 }).join('')}
               </div>` : ''}
             <div class="sem-grid">
               <div>
-                <h3 style="font-size:15px;margin-bottom:8px;">Что уже сильно звучит (козыри)</h3>
+                <h3 style="font-size:15px;margin-bottom:8px;">Что клиенты отмечают</h3>
                 ${(sem.strongThemes || []).map(t => `
-                  <div class="sem-row"><div class="sem-head"><b>${esc(t.label)}</b><span class="mono hint">${t.revHits}/${t.total} (${t.pct}%) · ответы: ${t.repHits}</span></div>
+                  <div class="sem-row"><div class="sem-head"><b>${esc(t.label)}</b><span class="mono hint">${t.revHits} из ${t.total} (${t.pct}%)</span></div>
                   <div class="sem-track"><div class="sem-fill good" style="width:${Math.max(4, t.pct)}%"></div></div></div>
                 `).join('') || '<p class="hint">Недостаточно данных.</p>'}
               </div>
               <div>
-                <h3 style="font-size:15px;margin-bottom:8px;">Семантические пробелы (почему ИИ не видит)</h3>
+                <h3 style="font-size:15px;margin-bottom:8px;">О чём почти не пишут</h3>
                 ${(sem.gapThemes || []).map(t => `
-                  <div class="sem-row gap"><div class="sem-head"><b>${esc(t.label)}</b><span class="mono" style="font-size:12px;color:#B91C1C;">${t.revHits}/${t.total} (${t.pct}%) · ответы: <b>${t.repHits}</b></span></div>
+                  <div class="sem-row gap"><div class="sem-head"><b>${esc(t.label)}</b><span class="mono" style="font-size:12px;color:#B91C1C;">${t.revHits} из ${t.total} (${t.pct}%)</span></div>
                   <div class="sem-track"><div class="sem-fill bad" style="width:${Math.max(3, t.pct)}%"></div></div></div>
-                `).join('') || '<p class="hint">Критических пробелов не найдено.</p>'}
+                `).join('') || '<p class="hint">Пишут обо всём важном.</p>'}
               </div>
             </div>
             ${(sem.painThemes || []).length ? `
             <div style="margin-top:14px;">
-              <h3 style="font-size:15px;margin-bottom:8px;">За что ругают (отзывы на 1–3★)</h3>
+              <h3 style="font-size:15px;margin-bottom:8px;">${sem.negativeCount === 1 ? 'О чём единственный плохой отзыв (1–3★)' : 'За что ругают (отзывы на 1–3★)'}</h3>
               ${sem.painThemes.map(t => `
-                <div class="sem-row gap"><div class="sem-head"><b>${esc(t.label)}</b><span class="mono" style="font-size:12px;color:#B91C1C;">в ${t.revHits} из ${t.total} жалоб</span></div>
+                <div class="sem-row gap"><div class="sem-head"><b>${esc(t.label)}</b><span class="mono" style="font-size:12px;color:#B91C1C;">${t.revHits} из ${t.total}</span></div>
                 <div class="sem-track"><div class="sem-fill bad" style="width:${Math.max(4, t.pct)}%"></div></div></div>
               `).join('')}
             </div>` : ''}
@@ -334,7 +376,7 @@
           <section class="card" id="part-search">
             <span class="eyebrow">Поиск глазами клиента · Яндекс Карты</span>
             <h2 style="font-size:20px;margin-bottom:6px;">Что видит человек рядом, когда ищет без вашего названия</h2>
-            <p class="hint" style="margin-bottom:10px;">Срез ${esc(String(mv.checkedAt || '').slice(0, 10))} с точки на карте у вашей карточки. Выдача зависит от того, где стоит человек; повторяйте замер раз в две недели.</p>
+            <p class="hint" style="margin-bottom:10px;">Срез ${esc(ruDate(mv.checkedAt))} с точки на карте у вашей карточки. Выдача зависит от того, где стоит человек; повторяйте замер раз в две недели.</p>
             <div class="split-2">
               ${mvOk.map(q => `<div><b>«${esc(q.query)}»</b> — ${q.position ? `вы на ${q.position}-м месте${q.youIsAd ? ' — за счёт рекламы' : ''}` : (q.brandPosition ? `ваша другая карточка на ${q.brandPosition}-м месте` : 'вас нет в первых 15')}
                 <div class="tbl-wrap"><table class="audit-tbl" style="min-width:0;"><thead><tr><th>#</th><th>Место</th><th>★</th><th>Оценок</th></tr></thead><tbody>${q.top.slice(0, 6).map(mvRow).join('')}</tbody></table></div></div>`).join('')}
@@ -355,7 +397,7 @@
             <p class="hint" style="margin-bottom:12px;">Прочитайте, поправьте под себя и вставьте в Яндекс Бизнесе → Отзывы. Ответ с названием и районом видят клиенты, поиск и нейросети — молчание они тоже видят.</p>
             ${drafts.map((d, i) => `
               <div class="script-card">
-                <div class="script-head"><b>${esc(d.author || 'Клиент')} · ${esc(String(d.rating || ''))}★ · ${esc(d.date || '')}</b><button type="button" class="btn btn-outline btn-sm no-print" data-copy-id="rd-${i}" data-copy-msg="Ответ скопирован!">Копировать ответ</button></div>
+                <div class="script-head"><b>${esc(d.author || 'Клиент')} · ${esc(String(d.rating || ''))}★ · ${esc(d.date ? ruDate(d.date) : '')}</b><button type="button" class="btn btn-outline btn-sm no-print" data-copy-id="rd-${i}" data-copy-msg="Ответ скопирован!">Копировать ответ</button></div>
                 <p class="hint" style="margin:0 0 6px;">«${esc(String(d.review || '').replace(/^[«"\s]+|[»"\s]+$/g, '').slice(0, 260))}${String(d.review || '').length > 260 ? '…' : ''}»</p>
                 <div class="script-text" id="rd-${i}">${esc(d.reply)}</div>
               </div>`).join('')}
@@ -364,8 +406,8 @@
         const hasWeak = (r.competitors || []).some(c => c.weakness);
         const compBlock = (r.competitors && r.competitors.length) ? `
           <section class="card" id="part-comp">
-            <span class="eyebrow">Конкурентная разведка</span>
-            <h2 style="font-size:20px;margin-bottom:6px;">Кто забирает ваш спрос и «Приём конкурента → ваша адаптация»</h2>
+            <span class="eyebrow">Кого называют рядом с вами</span>
+            <h2 style="font-size:20px;margin-bottom:6px;">Кого нейросети советуют и что перенять</h2>
             <div class="tbl-wrap"><table class="audit-tbl">
               <thead><tr><th>Конкурент</th><th>Почему их видно</th>${hasWeak ? '<th>Слабое место</th>' : ''}<th>Что сделать вам</th></tr></thead>
               <tbody>
@@ -397,6 +439,20 @@
             ${comps ? `<h3 style="font-size:15px;margin:12px 0 6px;">Где нейросеть находила конкурентов</h3><ul style="margin:0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:4px;">${comps}</ul>` : ''}
             ${join ? `<div class="f-fix" style="margin-top:10px;"><b>Разместитесь там же:</b> ${join}. Нейросеть ссылалась на эти площадки, когда советовала конкурентов, а вас с ними не связала. Заведите там профиль или попадите в их подборки — с теми же названием, адресом и телефоном, что на сайте.</div>` : ''}`;
         };
+        // Ответы целиком — это обещано в тарифе за 250 ₽. В старых отчётах полного текста нет — блок не показываем
+        const answersHtml = (list) => {
+          const full = (list || []).filter(c => hasAnswer(c) && String(c.responseText || '').trim());
+          if (!full.length) return '';
+          return `
+            <h3 style="font-size:16px;margin:6px 0 4px;">Ответы целиком</h3>
+            <p class="hint" style="margin-bottom:10px;">Слова нейросети без правок. В другой день она может ответить иначе.</p>
+            <div class="ans-list">${full.map((c, i) => `
+              <details class="ans"${i === 0 ? ' open' : ''}>
+                <summary><span>${esc(c.text)}</span><em>${c.engine === 'chatgpt' ? 'ChatGPT' : 'Яндекс'}</em></summary>
+                <div class="ans-text">${esc(String(c.responseText).replace(/\*\*/g, '').trim())}</div>
+                ${(c.citations || []).length ? `<p class="hint ans-src">Опиралась на: ${c.citations.map(u => { let h = ''; try { h = new URL(u).hostname.replace(/^www\./, ''); } catch (_) {} return h ? `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(h)}</a>` : ''; }).filter(Boolean).join(', ')}</p>` : ''}
+              </details>`).join('')}</div>`;
+        };
         // «Что обязательно должно быть на сайте»: статусы по проверке сайта и карточки, текстом — что и как исправить
         const CL = { bad: ['red', 'Исправить'], check: ['yellow', 'Проверить'], ok: ['green', 'В порядке'] };
         const checklistHtml = (list, pt) => {
@@ -413,7 +469,7 @@
                 <div>
                   <h4>${esc(x.title)}</h4>
                   <p class="f-why">${esc(x.text)}</p>
-                  ${x.how ? `<div class="f-fix"><b>Что сделать:</b> ${esc(x.how)}</div>` : ''}
+                  ${x.how ? `<div class="f-fix"><b>Что сделать:</b> ${esc(isFull ? x.how.replace(/\(готовый — в материалах полного отчёта\)/, '(готовый — ниже, во вкладке 3)').replace(/Готовый текст llms\.txt — в материалах полного отчёта/, 'Готовый текст — ниже, во вкладке 5') : x.how)}</div>` : ''}
                 </div>
               </div>`).join('')}</div>
           </section>`;
@@ -458,13 +514,17 @@
             </div>
           </section>` : '';
 
+        // «Главное» повторяет «Что сделать первым» слово в слово — показываем один раз
+        const firstTitles = new Set(firstPick.map(f => String(f.title)));
+        const execDup = (r.execSummary || []).length > 0 && r.execSummary.every(e => firstTitles.has(String(e.title)));
+
         const root = document.getElementById('report-root');
         root.innerHTML = `
           <section class="hero-wrap" style="margin:0 -18px 18px;padding:24px 18px 20px;">
             <div class="wrap" style="padding:0;">
-              <span class="eyebrow">${esc([p.city, p.address || p.district, p.siteUrl].filter(Boolean).join(' · '))}</span>
+              <span class="eyebrow">${esc([p.city && !String(p.address || '').includes(p.city) ? p.city : '', shortAddr(p.address || p.district), String(p.siteUrl || '').replace(/^https?:\/\//, '').replace(/\/$/, '')].filter(Boolean).join(' · '))}</span>
               <h1>${esc(p.name || 'Точка')}: <span class="hl">${planName}</span></h1>
-              <p class="hero-lead">Замер от <b>${esc(dt)}</b>. ${ch === 'maps' ? 'Полный разбор вашей карточки на Яндекс Картах: места в поиске, конкретные ошибки, план 7 шагов и вопросы для проверки маркетолога.' : ch === 'ai' ? 'Все 5 ответов нейросети Яндекса с источниками, конкретные ошибки сайта и план 7 шагов, чтобы вас начали рекомендовать.' : 'Всё под ключ: Яндекс Карты + Яндекс ИИ + ChatGPT, разбор отзывов и конкурентов и готовые материалы для внедрения.'}</p>
+              <p class="hero-lead">Замер от <b>${esc(dt)}</b>. ${ch === 'maps' ? 'Полный разбор вашей карточки на Яндекс Картах: места в поиске, конкретные ошибки, план 7 шагов и вопросы для проверки маркетолога.' : ch === 'ai' ? 'Все 5 ответов нейросети Яндекса целиком и с источниками, конкретные ошибки сайта и план из 7 шагов: что поправить, чтобы нейросети было что о вас сказать.' : 'Всё под ключ: Яндекс Карты + Яндекс ИИ + ChatGPT, разбор отзывов и конкурентов и готовые материалы для внедрения.'}</p>
               ${r.sample ? '<p class="hint" style="margin-top:8px;">Это пример на вымышленной школе: название, адреса, телефоны, отзывы и конкуренты изменены. Устройство отчёта и замеры — как в настоящем.</p>' : ''}
             </div>
           </section>
@@ -473,26 +533,26 @@
             <div class="score-card maps">
               <span class="eyebrow">CheckGeo · Яндекс Карты и площадки</span>
               <div class="mini-hero">
-                ${ringSvg(r.scores.maps, mapsStroke)}
+                ${mapsRing(r)}
                 <div>
-                  <h2 style="font-size:17px;">Индекс карточек и отзывов</h2>
-                  <p class="hint" style="margin-top:4px;">${yc?.ok ? `Рейтинг ${yc.meta.rating || '—'} · ${yc.meta.reviewCount || 0} ${pl(yc.meta.reviewCount || 0, 'отзыв', 'отзыва', 'отзывов')} · ${yc.meta.photoCount || '—'} фото · ответы ${yc.semantics.replyRate}%` : 'Анализ по введённым данным, сайту и справочникам.'}</p>
+                  <h2 style="font-size:17px;">${mapsHeadline(r)}</h2>
+                  <p class="hint" style="margin-top:4px;">${mapsPlaces(r) ? mapsPlaces(r) + '<br>' : ''}${yc?.ok ? `Рейтинг ${yc.meta.rating ? Number(yc.meta.rating).toFixed(1).replace('.', ',') : '—'} · ${yc.meta.reviewCount || 0} ${pl(yc.meta.reviewCount || 0, 'отзыв', 'отзыва', 'отзывов')} · ${yc.meta.photoCount || '—'} фото · ответы ${yc.semantics.replyRate}%` : 'Анализ по введённым данным, сайту и справочникам.'}</p>
                 </div>
               </div>
             </div>
             <div class="score-card ai">
-              <span class="eyebrow">NeiroScan · Видимость в ИИ</span>
+              <span class="eyebrow">NeiroScan · Ответы нейросетей</span>
               <div class="mini-hero">
-                ${ringSvg(r.scores.ai, aiStroke)}
+                ${ringSvg(aiN.received ? aiN.named / aiN.received : 0, aiN.received ? `${aiN.named} из ${aiN.received}` : '—', shareColor(aiN.named, aiN.received || 1))}
                 <div>
                   <h2 style="font-size:17px;">${aiHeadline(r)}</h2>
-                  <p class="hint" style="margin-top:4px;">${aiSubline(r)}В Топ-3: <b>${r.scores.top3Rate == null ? '—' : r.scores.top3Rate + '%'}</b> · Техготовность сайта: <b>${r.scores.aiReadiness}/100</b> · Schema.org: <b>${r.site?.hasSchemaLocal ? 'есть' : 'нет'}</b></p>
+                  <p class="hint" style="margin-top:4px;">${aiSubline(r)}${aiN.named && r.scores.top3Rate != null ? `Среди первых трёх названий: <b>${Math.round(r.scores.top3Rate * aiN.received / 100)} из ${aiN.received}</b>.` : ''}</p>
                 </div>
               </div>
             </div>
           </section>
 
-          <section class="exec-box">
+          <section class="exec-box${execDup ? ' hidden' : ''}">
             ${(r.execSummary || []).map((e, i) => `
               <div class="exec-item">
                 <span class="e-k ${esc(e.kind || 'ok')}">${i + 1} · ${esc(e.title)}</span>
@@ -516,28 +576,30 @@
           ${compBlock}
 
           <section class="card" id="part-ai">
-            <span class="eyebrow">Часть 2 · Матрица живых запросов в ИИ + Рентген сайта</span>
-            <h2 style="font-size:20px;margin-bottom:8px;">Как ваш бизнес видят нейросети (Бренд + Небренд)</h2>
+            <span class="eyebrow">Часть 2 · Ответы нейросетей и ваш сайт</span>
+            <h2 style="font-size:20px;margin-bottom:8px;">Что нейросети отвечают вашим клиентам</h2>
             ${r.profile && r.profile.source === 'llm' ? `<p class="hint" style="margin-bottom:12px;"><b>Как мы поняли ваш бизнес по сайту и карточке:</b> ${esc(r.profile.what || '')}${r.profile.audienceText ? ` · клиенты: ${esc(r.profile.audienceText)}` : ''} · ${r.profile.geoScope === 'russia' ? 'работаете по всей России' : esc([r.profile.city, r.profile.geoScope === 'district' ? r.profile.district : ''].filter(Boolean).join(', '))}${(r.profile.products || []).length ? ` · главное: ${esc(r.profile.products.slice(0, 3).join(', '))}` : ''}. Вопросы ниже составлены так, как их задают ваши клиенты.</p>` : ''}
             <div class="tbl-wrap" style="margin-bottom:16px;"><table class="audit-tbl">
-              <thead><tr><th>Контур / Интент</th><th>Запрос</th><th>Результат</th><th>Конкуренты и источники</th></tr></thead>
+              <thead><tr><th>О чём вопрос</th><th>Вопрос клиента</th><th>Назвали вас?</th><th>Кого ещё назвали</th></tr></thead>
               <tbody>
                 ${(r.aiChecks || []).map(c => `
                   <tr>
-                    <td><span class="badge info">${esc(c.contour)}</span>${c.engine === 'chatgpt' ? ' <span class="badge na">ChatGPT</span>' : ''}<br><span class="hint">${esc(c.intent)}</span></td>
+                    <td><span class="badge info">${c.contour === 'Брендовый' ? 'С вашим названием' : 'Без названия'}</span>${c.engine === 'chatgpt' ? ' <span class="badge na">ChatGPT</span>' : ''}<br><span class="hint">${esc(c.intent)}</span></td>
                     <td>${esc(c.text)}</td>
                     <td>${!hasAnswer(c) ? `<span class="badge na">${noAnswerLabel(c)}</span>`
                       : c.contour === 'Брендовый' ? (c.mentioned ? `<span class="badge ok">Знает о вас</span>` : `<span class="badge warn">Не узнала вас</span>`)
-                      : c.mentioned ? `<span class="badge ${c.position <= 3 ? 'ok' : 'warn'}">✓ ${c.position}-е место</span>` : `<span class="badge bad">✕ Не назвали</span>`}${c.hallucinations?.length ? `<br><span class="badge bad" style="margin-top:4px;">⚠ ${esc(c.hallucinations[0])}</span>` : ''}${passport(c)}</td>
-                    <td>${c.competitors?.length ? `<b>${c.mentioned && c.position === 1 ? 'Рядом:' : 'Выше:'}</b> ${esc(c.competitors.slice(0, 4).join(', '))}` : '—'}${c.domains?.length ? `<br><span class="mono hint">${esc(c.domains.slice(0, 4).join(' · '))}</span>` : ''}</td>
+                      : c.mentioned ? `<span class="badge ${c.position && c.position > 3 ? 'warn' : 'ok'}">✓ ${c.position ? `${c.position}-е место` : 'Назвала вас'}</span>` : `<span class="badge bad">${c.citedOnly ? '✕ Читала ваш сайт, но не назвала' : '✕ Не назвала'}</span>`}${c.hallucinations?.length ? `<br><span class="badge bad" style="margin-top:4px;">⚠ ${esc(c.hallucinations[0])}</span>` : ''}${passport(c)}</td>
+                    <td>${c.competitors?.length ? `<b>${c.mentioned ? 'Рядом:' : 'Вместо вас:'}</b> ${esc(c.competitors.slice(0, 4).join(', '))}` : '—'}${c.domains?.length && !(c.citations || []).length ? `<br><span class="mono hint">${esc(c.domains.slice(0, 4).join(' · '))}</span>` : ''}</td>
                   </tr>
                 `).join('')}
               </tbody>
             </table></div>
 
+            ${answersHtml(r.aiChecks)}
+
             ${sourcesHtml(r.sources)}
 
-            <h3 style="font-size:16px;margin:14px 0 8px;">Дыры видимости в ИИ и техрентген сайта</h3>
+            <h3 style="font-size:16px;margin:18px 0 8px;">Что мешает нейросети назвать вас</h3>
             <div class="findings-list">${findingsHtml(r.aiFindings)}</div>
 
             ${(r.siteAuditNotes && r.siteAuditNotes.length) ? `
@@ -553,14 +615,13 @@
 
           ${(r.playbooks && (r.playbooks.ai?.length || r.playbooks.maps?.length)) ? `
             <section class="card" id="part-playbooks">
-              <span class="eyebrow">Базовая система роста · Индивидуальный чек-лист для «${esc(p.name || 'точки')}»</span>
-              <h2 style="font-size:20px;margin-bottom:4px;">Как попасть в Топ-3 ИИ и Яндекс Карт — 14 обязательных шагов</h2>
-              <p class="hint">Фундамент, который нужен каждому офлайн-бизнесу в РФ — статусы проставлены автоматически по данным вашей точки.</p>
+              <span class="eyebrow">План для «${esc(p.name || 'точки')}»</span>
+              <h2 style="font-size:20px;margin-bottom:4px;">${isFull ? '14 шагов' : '7 шагов'}, чтобы вас было проще найти и назвать</h2>
+              <p class="hint">«Готово» ставим только там, где видим это сами. Остальное проверьте или поручите.</p>
               <div class="pb-grid">
                 <div class="pb-col ai">
-                  <h3 style="font-size:16px;margin-bottom:4px;">Как попасть в ответы ИИ (Алиса, GigaChat, ChatGPT)</h3>
-                  <p class="hint" style="margin-bottom:6px;">7 базовых правил видимости в нейросетях</p>
-                  ${(r.playbooks.ai || []).map(it => `
+                  <h3 style="font-size:16px;margin-bottom:4px;">Ответы нейросетей</h3>
+                                    ${(r.playbooks.ai || []).map(it => `
                     <div class="pb-item ${it.done ? 'done' : ''}">
                       <div class="pb-head"><b>${esc(it.step)}. ${esc(it.title)}</b><span class="badge ${it.done ? 'ok' : 'warn'}">${it.done ? '✓ Готово' : '→ В работу'}</span></div>
                       <p>${esc(clean250(it.text))}</p>
@@ -568,9 +629,8 @@
                   `).join('')}
                 </div>
                 <div class="pb-col maps">
-                  <h3 style="font-size:16px;margin-bottom:4px;">База роста в Яндекс Картах и 2ГИС</h3>
-                  <p class="hint" style="margin-bottom:6px;">7 обязательных точек контроля карточки</p>
-                  ${(r.playbooks.maps || []).map(it => `
+                  <h3 style="font-size:16px;margin-bottom:4px;">Яндекс Карты и 2ГИС</h3>
+                                    ${(r.playbooks.maps || []).map(it => `
                     <div class="pb-item ${it.done ? 'done' : ''}">
                       <div class="pb-head"><b>${esc(it.step)}. ${esc(it.title)}</b><span class="badge ${it.done ? 'ok' : 'warn'}">${it.done ? '✓ Готово' : '→ В работу'}</span></div>
                       <p>${esc(clean250(it.text))}</p>
@@ -583,7 +643,7 @@
           <section class="card pro-card" id="part-ready">
             <div class="pro-banner">
               <div class="pro-banner-left">
-                <span class="pill pill-pro">PRO-ПАКЕТ · ВНЕДРЕНИЕ ЗА 15 МИНУТ</span>
+                <span class="pill pill-pro">Скопируйте и вставьте</span>
                 <h2>Готовые материалы для администратора и сайта</h2>
               </div>
             </div>
@@ -597,11 +657,11 @@
             </div>
 
             <div class="tool-pane active" id="t-qr">
-              <h3 class="print-pane-title">1. QR-помощник отзывов и 3 скрипта для команды</h3>
+              <h3 class="print-pane-title">1. QR для отзывов и фразы для команды</h3>
               <div class="qr-inline" style="margin-bottom:16px;">
                 <div>
                   <h3 style="font-size:16px;margin-bottom:6px;">Живой QR-помощник отзывов</h3>
-                  <p class="hint" style="margin-bottom:10px;">Сканируется любой камерой: клиент выбирает теги и попадает прямо на форму отзыва, а при замечании срабатывает перехват в ваш контакт.</p>
+                  <p class="hint" style="margin-bottom:10px;">Сканируется любой камерой: клиент выбирает теги и попадает прямо на форму отзыва.</p>
                   <div class="btn-row no-print">
                     <a class="btn btn-dark btn-sm" href="${esc(r.toolkit.reviewHelperUrl)}" target="_blank" rel="noopener">Открыть как клиент ↗</a>
                     <button type="button" class="btn btn-outline btn-sm" data-copy-text="${esc(r.toolkit.reviewHelperUrl)}" data-copy-msg="Ссылка помощника скопирована!">Копировать ссылку</button>
@@ -616,14 +676,14 @@
               </div>
               ${(r.toolkit.scripts || []).map((sc, i) => `
                 <div class="script-card">
-                  <div class="script-head"><b>${esc(sc.title)}</b><button type="button" class="btn btn-outline btn-sm no-print" data-copy-id="sc-${i}" data-copy-msg="Скрипт скопирован!">Копировать</button></div>
+                  <div class="script-head"><b>${esc(sc.title)}</b><button type="button" class="btn btn-outline btn-sm no-print" data-copy-id="sc-${i}" data-copy-msg="Текст скопирован!">Копировать</button></div>
                   <div class="script-text" id="sc-${i}">${esc(sc.text)}</div>
                 </div>
               `).join('')}
             </div>
 
             <div class="tool-pane" id="t-price">
-              <h3 class="print-pane-title">2. Обновлённая витрина услуг и UTM-ссылки</h3>
+              <h3 class="print-pane-title">2. Прайс и ссылки, которые считают переходы</h3>
               <div class="price-grid">
                 ${(r.toolkit.priceItems || []).map((it, i) => `
                   <div class="price-item"><div class="price-top"><span>${i + 1}. ${esc(it.name)}</span><span class="mono" style="color:var(--accent);">${esc(it.price)}</span></div><p class="hint" style="margin-top:4px;">${esc(it.note || '')}</p></div>
@@ -634,7 +694,7 @@
             </div>
 
             <div class="tool-pane" id="t-schema">
-              <h3 class="print-pane-title">3. Обновлённые мета-теги и Schema.org</h3>
+              <h3 class="print-pane-title">3. Заголовок, описание и код для сайта</h3>
               <div class="script-card"><div class="script-head"><b>Новый &lt;title&gt;</b><button type="button" class="btn btn-outline btn-sm no-print" data-copy-id="m-title" data-copy-msg="Title скопирован!">Копировать</button></div><div class="script-text" id="m-title">${esc(r.toolkit.metaTitle)}</div></div>
               <div class="script-card"><div class="script-head"><b>Новый &lt;meta description&gt;</b><button type="button" class="btn btn-outline btn-sm no-print" data-copy-id="m-desc" data-copy-msg="Description скопирован!">Копировать</button></div><div class="script-text" id="m-desc">${esc(r.toolkit.metaDescription)}</div></div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;"><b>JSON-LD Schema.org (вставить в &lt;head&gt; сайта):</b><button type="button" class="btn btn-dark btn-sm no-print" data-copy-id="k-schema" data-copy-msg="Schema.org скопирован!">Копировать JSON-LD</button></div>
@@ -642,20 +702,21 @@
             </div>
 
             <div class="tool-pane" id="t-faq">
-              <h3 class="print-pane-title">4. Блок FAQ и микроразметка FAQPage</h3>
+              <h3 class="print-pane-title">4. Вопросы и ответы для сайта</h3>
+              <p class="hint" style="margin-bottom:10px;">Поставьте этот текст на страницу. Там, где стоят скобки [ ], впишите своё: в готовый код ниже попали только ответы без пропусков.</p>
               ${(r.toolkit.faq || []).map((f, i) => `<div class="script-card"><b>${i + 1}. ${esc(f.q)}</b><p class="hint" style="margin-top:4px;color:var(--ink);">${esc(f.a)}</p></div>`).join('')}
-              <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;"><b>JSON-LD FAQPage:</b><button type="button" class="btn btn-dark btn-sm no-print" data-copy-id="k-faq-json" data-copy-msg="FAQPage скопирован!">Копировать FAQPage</button></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;"><b>Код с этими ответами для нейросетей:</b><button type="button" class="btn btn-dark btn-sm no-print" data-copy-id="k-faq-json" data-copy-msg="Код скопирован!">Копировать код</button></div>
               <pre class="code-box" id="k-faq-json">${esc(r.toolkit.faqJsonLd)}</pre>
             </div>
 
             <div class="tool-pane" id="t-llms">
-              <h3 class="print-pane-title">5. План на 14 дней и опциональный /llms.txt</h3>
+              <h3 class="print-pane-title">5. План на 2 недели</h3>
               <h3 style="font-size:16px;margin-bottom:8px;">Пошаговый план внедрения на 14 дней</h3>
               <ol style="margin:0 0 18px;padding-left:20px;display:flex;flex-direction:column;gap:7px;font-size:13.5px;">
                 ${(r.toolkit.plan14 || []).map(st => `<li>${esc(st)}</li>`).join('')}
               </ol>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-                <div><b>Опционально: /llms.txt</b> <span class="hint">(не доказан как фактор ранжирования, гигиена на будущее)</span></div>
+                <div><b>Файл о компании для нейросетей (llms.txt)</b> <span class="hint">не обязателен: польза не доказана, но делается за 5 минут</span></div>
                 <div class="btn-row no-print" style="margin:0;">
                   <button type="button" class="btn btn-outline btn-sm" data-copy-id="k-llms" data-copy-msg="llms.txt скопирован!">Копировать</button>
                   <button type="button" class="btn btn-dark btn-sm" id="btn-dl-llms">Скачать llms.txt ↓</button>
@@ -666,12 +727,23 @@
           </section>
 
           ${marketerBlock(ch)}
-          <section class="card no-print" id="ai-site-offer" style="border:2px solid #111315;">
-            <span class="eyebrow">Новое · ИИ-сайт</span>
-            <h2 style="font-size:19px;margin-bottom:6px;">Не хотите переделывать сайт сами? Сделаем ИИ-сайт</h2>
-            <p class="hint">Всё из этого отчёта — сразу на новом сайте: текст виден поисковым ботам без скриптов, разметка Schema.org, цены таблицей, ответы на вопросы, которые ваши клиенты задают нейросетям. Разместим у себя, добавим в Яндекс и Bing и каждый месяц обновляем по свежим вопросам.</p>
-            <p style="margin:10px 0;font-weight:700;">5 500 ₽ — создание и первый месяц · со второго месяца 2 500 ₽ — размещение и обновления</p>
-            <a class="btn btn-dark btn-sm" href="./?plan=ai-site#ai-site">Заказать ИИ-сайт →</a>
+          <section class="as${/checkgeo/.test(location.hostname) ? ' as-kart' : ''} no-print" id="ai-site-offer">
+            <div class="as-text">
+              <span class="as-tag">ИИ-сайт под ключ</span>
+              <h2>Не хотите править сайт сами? Соберём новый</h2>
+              <p class="as-lead">Всё, что ${ch === 'maps' ? 'нейросетям нужно знать о вас' : 'нашли в этом отчёте'}, сразу учтём на новом сайте. Его легко прочитать и человеку, и нейросети.</p>
+              <ul class="as-list">
+                <li>Услуги, цены и адрес написаны текстом, а не спрятаны в картинках</li>
+                <li>Есть короткие ответы на вопросы, которые ваши клиенты задают нейросетям</li>
+                <li>Размещаем у себя, добавляем в Яндекс и Bing, обновляем каждый месяц</li>
+              </ul>
+              <div class="as-buy">
+                <a class="as-btn" href="./?plan=ai-site#ai-site">Заказать ИИ-сайт</a>
+                <p class="as-price"><b>5 500 ₽</b><span>создание и первый месяц,<br>дальше 2 500 ₽ в месяц</span></p>
+              </div>
+            </div>
+            <div class="as-scene" data-ai-scene role="img" aria-label="Пример: сайт клиники собирается из блоков, нейросеть читает его и называет клинику в ответе, с ценой, адресом и часами работы"></div>
+            <p class="as-note">Клиника для примера. Что ответить, решает сама нейросеть.</p>
           </section>
           ${isFull ? '' : `<section class="card upgrade-note no-print">
             <span class="eyebrow">Всё под ключ · 950 ₽</span>
@@ -679,18 +751,19 @@
             <p style="font-size:14.5px;line-height:1.5;margin-bottom:12px;">В <b>Полном отчёте за 950 ₽</b> — оба разбора (Карты + нейросеть Яндекса), проверка в <b>ChatGPT</b>, разбор до 50 отзывов и конкурентов, а главное — <b>готовые материалы «скопируй и вставь»</b>: ответы на все отзывы (до 15 шт.), QR-карточка PNG на стойку + 3 скрипта для админа, готовый прайс + UTM, «Вопросы и ответы» и код для сайта, план на 14 дней и кнопка «Переслать специалисту».</p>
             <div class="btn-row" style="margin-top:0;">
               <a class="btn btn-dark btn-sm" href="./#pricing-section">Заказать полный отчёт — 950 ₽ →</a>
-              <a class="btn btn-outline btn-sm" href="./report.html?sample=inginirium-full" target="_blank" rel="noopener">Посмотреть пример 950 ₽ ↗</a>
+              <a class="btn btn-outline btn-sm" href="./report.html?sample=demo-full" target="_blank" rel="noopener">Посмотреть пример 950 ₽ ↗</a>
             </div>
           </section>`}
           <section class="card" style="background:#FAFAF8;">
-            <span class="eyebrow">Методика и прозрачность</span>
-            <h3 style="font-size:15.5px;margin-bottom:6px;">Источники данных и границы выводов</h3>
+            <span class="eyebrow">Откуда данные</span>
+            <h3 style="font-size:15.5px;margin-bottom:6px;">Что мы проверяли</h3>
             <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px;">
               ${(r.sourcesAndLimits || []).map(s => `<li>${esc(s)}</li>`).join('')}
             </ul>
           </section>
         `;
 
+        if (window.AiSiteScene) AiSiteScene.mount(root);
         // Оставляем только блоки купленного плана
         const drop = (sel) => root.querySelectorAll(sel).forEach(n => n.remove());
         root.querySelectorAll('input[data-first]').forEach(cb => cb.addEventListener('change', () => {

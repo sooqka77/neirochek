@@ -150,7 +150,7 @@
   /* Бренд в ответе ищем общим модулем brand-match.js (тот же, что на сервере):
    * без родовых слов («школа», «салон», «МГТУ»), с падежами, по домену сайта и латиницей ↔ кириллицей */
   function buildBrandVariants(point) {
-    return BrandMatch.build({ name: point.name || '', aliases: point.aliases || '', site: point.siteUrl || '' });
+    return BrandMatch.build({ name: point.name || '', aliases: point.aliases || '', site: point.siteUrl || '', related: point.relatedNames || '' });
   }
 
   function matchesBrand(text, matcher) {
@@ -162,14 +162,18 @@
     if (!text) return null;
 
     // Хвост «Источники поиска: …» — ссылки из выдачи, а не слова нейросети: бренд ищем без него
-    const body = text.replace(/\n\s*Источники(?: поиска)?:[^\n]*\s*$/i, '');
+    const body = BrandMatch.answerBody(text);
     const lower = text.toLowerCase();
     const variants = buildBrandVariants(point);
-    const mentioned = matchesBrand(body.toLowerCase(), variants);
+    // «Футбольная школа ФК «ЗЕНИТ»» у «Чемпионики» с её же сайтом в источниках — это вы
+    const isUs = (line) => matchesBrand(line.toLowerCase(), variants) || BrandMatch.namedBySite(line, text, variants);
+    const mentioned = isUs(body);
+    // Данные взяла с вашего сайта, а вас в ответе не назвала
+    const citedOnly = !mentioned && BrandMatch.citesSite(text, variants);
 
     // Ищем позицию в нумерованном или маркированном списке
     let position = null;
-    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const lines = body.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     const listItems = [];
     let autoNum = 0;
 
@@ -188,21 +192,21 @@
 
     if (mentioned && listItems.length) {
       for (const item of listItems) {
-        if (matchesBrand(item.line.toLowerCase(), variants)) {
+        if (isUs(item.line)) {
           position = item.idx;
           break;
         }
       }
     }
-    if (mentioned && position === null) {
-      // Упомянуто в абзаце (например в прямом запросе про бренд)
+    if (mentioned && position === null && listItems.length < 2) {
+      // Упомянуто в тексте без списка (например в прямом запросе про бренд). Назвали вне списка — места нет
       position = 1;
     }
 
     // Извлекаем конкурентов из пунктов списка (имена до тире/скобки/двоеточия)
     const competitors = [];
     for (const item of listItems) {
-      if (matchesBrand(item.line.toLowerCase(), variants)) continue;
+      if (isUs(item.line)) continue;
       // «ФК «ЗЕНИТ»» для «Зенит-Чемпионика» — не вы и не конкурент; «Учебные центры на Zoon.ru» — площадка
       if (BrandMatch.related(item.line, variants) || /\sна\s+[\wа-яё-]+\.(?:ru|ру|com|рф)/i.test(item.line.split(/[—–:(]/)[0])) continue;
       // Пропускаем вложенные буллиты-поля (*Адрес:*, *Источник:*, *Почему стоит выбрать:* и т.д.)
@@ -214,7 +218,7 @@
         .replace(/[*`_]/g, '')
         .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
         .split(/\s+[—–-]\s+|\s*\(|:\s/)[0]
-        .replace(/^[«"'\s]+|[»"'.:,\s]+$/g, '')
+        .replace(/^[«"'\s]+|[»"'.:;,\s]+$/g, '')
         .trim();
       // Балансируем незакрытую «
       if (cand.includes('«') && !cand.includes('»')) cand += '»';
@@ -279,13 +283,13 @@
       ? body.toLowerCase()
       : body.split(/\n+|(?<=[.!?])\s+/).filter(part => matchesBrand(part.toLowerCase(), variants)).join(' ').toLowerCase();
     if (aboutUs && /(?:закрыл(?:ся|ась|ось|и)(?![а-яё])|прекратил[аио]?\s+(?:сво[юё]\s+)?(?:работу|деятельность|существование)|больше\s+не\s+работа|(?:временно|навсегда)\s+закрыт|закрыт[аоы]?\s+(?:навсегда|насовсем|с\s+\d|в\s+20\d\d)|не\s+работает\s+с\s+\d)/i.test(aboutUs)) {
-      hallucinationFlags.push('⚠ КРИТИЧЕСКАЯ ГАЛЛЮЦИНАЦИЯ: ИИ пишет, что бизнес «закрыт / прекратил существование»!');
+      hallucinationFlags.push('Нейросеть пишет, что вы закрылись или больше не работаете.');
     }
     if (aboutUs && /нет\s+(?:собственн[а-яё]+\s+|стационарн[а-яё]+\s+|отдельн[а-яё]+\s+)?филиал|филиал[а-яё]*\s+[^.,]{0,40}\s+нет|отсутствует\s+филиал|не\s+представлен[ао]?\s+в\s+/i.test(aboutUs)) {
-      hallucinationFlags.push('⚠ ГАЛЛЮЦИНАЦИЯ: ИИ отрицает существование вашего филиала в этом районе!');
+      hallucinationFlags.push('Нейросеть пишет, что вашего филиала в этом районе нет.');
     }
     if (aboutUs && /мало\s+(?:[а-яёa-z-]+\s+){0,2}(?:информац|данных|отзыв)|нет\s+(?:[а-яёa-z-]+\s+){0,2}(?:информац|данн|отзыв|сведен)|не\s+удалось\s+найти/i.test(aboutUs)) {
-      hallucinationFlags.push('⚠ Информационный вакуум: ИИ прямо пишет, что о точке мало данных.');
+      hallucinationFlags.push('Нейросеть прямо пишет, что данных о вас мало.');
     }
 
     const negHits = (lower.match(/негатив|жалоб|груб|плох|не\s+рекоменду|разочар|дорог|хам|ужас|обман/gi) || []).length;
@@ -297,6 +301,7 @@
 
     return {
       mentioned,
+      citedOnly,
       position,
       sentiment,
       competitors: Array.from(new Set(competitors)),
@@ -307,27 +312,27 @@
 
   /* 3. Индекс ИИ-готовности (14 белых GEO-сигналов) + агрегация результатов промптов */
   const READINESS_CHECKS = [
-    // Карты и источники Алисы (35 б)
-    { key: 'hasYandexStrong', pillar: 'sources', weight: 12, label: 'Сильная карточка на Яндекс Картах (4.7+, 30+ отзывов, свежий прайс)', why: 'Алиса и Поиск с Алисой берут до 70% фактов о локальном бизнесе напрямую из Яндекс Бизнеса.', fix: 'Доведите рейтинг до 4.7+, заполните все услуги с ценами и собирайте от 6 свежих отзывов в месяц.' },
-    { key: 'has2gisFull', pillar: 'sources', weight: 9, label: 'Полная и свежая карточка в 2ГИС', why: 'ChatGPT, Perplexity и DeepSeek регулярно цитируют 2ГИС при районных запросах по РФ.', fix: 'Заполните карточку 2ГИС полностью: описание, рубрики, фото, график и ответы на отзывы.' },
-    { key: 'hasZoonOtzovik', pillar: 'sources', weight: 9, label: 'Заполнены профили на Zoon, Отзовик.ру и IRecommend', why: 'Веб-поиск нейросетей активно цитирует независимые отзовики и агрегаторы — они часто обгоняют сайт самой компании.', fix: 'Зарегистрируйте и заполните официальные карточки на Zoon, Отзовик.ру и IRecommend с актуальными услугами и ценами.' },
-    { key: 'hasNicheCatalogs', pillar: 'sources', weight: 6, label: 'Есть в профильных каталогах и подборках ниши', why: 'ИИ доверяет сторонним спискам «Топ-10 ... в районе» больше, чем саморекламе на сайте.', fix: 'Попадите в 2–3 нишевых каталога (список со ссылками — в PRO-блоке ниже) и локальные СМИ/ТГ-каналы района.' },
+    // Карты и каталоги (36 б)
+    { key: 'hasYandexStrong', pillar: 'sources', weight: 12, label: 'Сильная карточка на Яндекс Картах: рейтинг, отзывы, прайс', why: 'Нейросеть Яндекса часто берёт адрес, часы, цены и отзывы прямо из карточки.', fix: 'Доведите рейтинг до 4,7, внесите услуги с ценами и просите отзывы каждый месяц.' },
+    { key: 'has2gisFull', pillar: 'sources', weight: 9, label: 'Полная карточка в 2ГИС', why: 'Нейросети с поиском ссылаются на 2ГИС, когда человек ищет место рядом.', fix: 'Заполните карточку 2ГИС полностью: описание, рубрики, фото, часы, ответы на отзывы.' },
+    { key: 'hasZoonOtzovik', pillar: 'sources', weight: 9, label: 'Есть карточки на Zoon, Отзовике или IRecommend', why: 'Нейросети часто ссылаются на площадки с отзывами, а не на сайт самой компании.', fix: 'Проверьте, есть ли вы на Zoon, Отзовике и IRecommend, и заполните карточки: услуги, цены, адрес.' },
+    { key: 'hasNicheCatalogs', pillar: 'sources', weight: 6, label: 'Есть в каталогах и подборках вашей сферы', why: 'На вопрос «посоветуй пять мест» нейросеть отвечает по чужим подборкам.', fix: 'Попросите включить вас в 2–3 каталога и подборки вашей сферы.' },
 
-    // Семантика отзывов (25 б)
-    { key: 'reviewsHaveScenarios', pillar: 'reviews', weight: 11, label: 'В отзывах клиенты пишут конкретные сценарии, возраст/услугу и район', why: 'LLM советуют вас по запросу «для новичков с парковкой» только если эти факты реально звучат в отзывах.', fix: 'Используйте подсказки клиентам при сборе отзывов — какие детали и сценарии полезно упомянуть.' },
-    { key: 'reviewsFresh', pillar: 'reviews', weight: 8, label: 'Есть свежие текстовые отзывы за последние 30–60 дней', why: 'Поисковые ИИ понижают точки без свежих сигналов — они боятся советовать закрытые места.', fix: 'Запустите регулярный ритм: минимум 4–8 живых отзывов каждый месяц.' },
-    { key: 'ownerRepliesFacts', pillar: 'reviews', weight: 6, label: 'Ответы владельца содержат факты об услугах и районе (а не «Спасибо»)', why: 'Ответы организации индексируются вместе с отзывами и уточняют специализацию бизнеса.', fix: 'В ответах естественно называйте ключевую услугу и ориентир района.' },
+    // Отзывы (25 б)
+    { key: 'reviewsHaveScenarios', pillar: 'reviews', weight: 11, label: 'В отзывах пишут, за чем приходили и что понравилось', why: 'На вопрос «где лечить зубы без боли» нейросеть ищет эти слова в отзывах.', fix: 'Когда просите отзыв, предложите написать, за чем человек приходил и что было важно.' },
+    { key: 'reviewsFresh', pillar: 'reviews', weight: 8, label: 'Есть свежие отзывы за последний месяц', why: 'По свежим отзывам видно, что место работает.', fix: 'Просите отзыв у довольных клиентов каждый месяц, а не разом.' },
+    { key: 'ownerRepliesFacts', pillar: 'reviews', weight: 6, label: 'Вы отвечаете на отзывы', why: 'Ответы читают и клиенты, и поиск. Из них видно, чем вы занимаетесь.', fix: 'Отвечайте на каждый отзыв и называйте услугу, за которой приходил человек.' },
 
-    // Техническая готовность сайта для ИИ (24 б)
-    { key: 'hasLocalPage', pillar: 'tech', weight: 7, label: 'Отдельная страница сайта с точным адресом, районом, метро и ценами', why: 'Если у сети один общий сайт без страниц филиалов, ИИ не понимает, в каком районе вы работаете.', fix: 'Сделайте отдельную страницу под каждую точку: адрес, как дойти от метро/ЖК, прайс, фото.' },
-    { key: 'hasFaqOnSite', pillar: 'tech', weight: 7, label: 'На сайте есть блок FAQ («Вопрос клиента → Прямой ответ»)', why: 'Нейросети извлекают ответы прямо из структурированных блоков «вопрос — короткий ответ с цифрами».', fix: 'Добавьте на сайт 6–8 прямых ответов на главные вопросы клиентов (готовый генератор ниже).' },
-    { key: 'hasSchemaLocal', pillar: 'tech', weight: 6, label: 'Внедрена микроразметка Schema.org (LocalBusiness + sameAs)', why: 'JSON-LD однозначно связывает ваш сайт с Яндекс Картами, 2ГИС и соцсетями в графе знаний ИИ.', fix: 'Скопируйте готовый JSON-LD из вкладки PRO и вставьте в <head> сайта (в Тильде — за 2 минуты).' },
-    { key: 'botsAllowed', pillar: 'tech', weight: 3, label: 'robots.txt не блокирует корень (/) для YandexBot, GPTBot, OAI-SearchBot и PerplexityBot', why: 'Если случайно стоит Disallow: / для ИИ-краулеров, нейросети не видят сайт. Закрытые служебные разделы (/webview/, /feed/, /cabinet/) открывать не нужно.', fix: 'Проверьте /robots.txt только на запрет корня / для поисковых и ИИ-ботов — служебные Disallow не трогайте.' },
-    { key: 'hasLlmsTxt', pillar: 'tech', weight: 1, optional: true, label: 'Опционально: файл /llms.txt (не фактор ранжирования, на будущее)', why: 'По исследованиям рынка (Ahrefs) наличие /llms.txt не гарантирует рост в ИИ-выдаче, но может служить чистой сводкой фактов для ИИ-агентов.', fix: 'Не критично — добавляйте только после закрытия карт, отзывов, цитируемых источников и Schema.org.' },
+    // Сайт (24 б)
+    { key: 'hasLocalPage', pillar: 'tech', weight: 7, label: 'Сайт безопасно открывается и удобен на телефоне', why: 'Если сайт открывается с ошибкой или только на компьютере, его хуже читают и люди, и роботы.', fix: 'Включите https и проверьте, что сайт удобно читать с телефона.' },
+    { key: 'hasFaqOnSite', pillar: 'tech', weight: 7, label: 'На сайте есть вопросы и ответы', why: 'Нейросети проще взять готовый короткий ответ с ценой и условиями.', fix: 'Добавьте на сайт 6–8 вопросов, которые вам задают клиенты, и короткие ответы.' },
+    { key: 'hasSchemaLocal', pillar: 'tech', weight: 6, label: 'На сайте есть разметка Schema.org', why: 'Это подсказка в коде страницы: что за компания, где она и сколько стоят услуги.', fix: 'Попросите того, кто ведёт сайт, вставить разметку организации. Готовый код есть в полном отчёте.' },
+    { key: 'botsAllowed', pillar: 'tech', weight: 3, label: 'Сайт не закрыт от роботов нейросетей', why: 'Если роботам вход закрыт, нейросеть сайт не прочитает.', fix: 'Попросите того, кто ведёт сайт, открыть главную страницу для роботов в файле robots.txt.' },
+    { key: 'hasLlmsTxt', pillar: 'tech', weight: 1, optional: true, label: 'Файл llms.txt (необязательно)', why: 'Это короткий текст о компании для нейросетей. Влияет ли он на ответы, пока не доказано.', fix: 'Можно добавить в последнюю очередь, когда остальное готово.' },
 
-    // Чистота бренда / Entity Consistency (15 б)
-    { key: 'napConsistent', pillar: 'entity', weight: 9, label: 'Единое название, адрес, телефон и график на сайте, в картах и каталогах', why: 'Если на Яндексе «Чемпионика», на сайте «Зенит-Чемпионика», а в 2ГИС старый телефон — ИИ не склеивает сущность.', fix: 'Приведите название, адрес, телефон и часы работы к единому стандарту на всех площадках.' },
-    { key: 'hasExternalMentions', pillar: 'entity', weight: 6, label: 'Есть упоминания на сторонних сайтах (подборки, районные паблики, партнёры)', why: 'Внешние упоминания — главный сигнал авторитетности для нейропоиска (аналог ссылок в классическом SEO).', fix: 'Разместитесь в 3–5 локальных медиа, районных Telegram-каналах с веб-версией и партнёрских подборках.' }
+    // Одинаковые данные (15 б)
+    { key: 'napConsistent', pillar: 'entity', weight: 9, label: 'Название, адрес и телефон везде одинаковые', why: 'По ним нейросеть понимает, что сайт и карточка — одна и та же компания.', fix: 'Сделайте название, адрес, телефон и часы одинаковыми на сайте, в Картах и каталогах.' },
+    { key: 'hasExternalMentions', pillar: 'entity', weight: 6, label: 'О вас пишут на других сайтах', why: 'Нейросеть охотнее называет тех, о ком пишет кто-то, кроме них самих.', fix: 'Попросите местные сайты, районные паблики или партнёров написать о вас со ссылкой.' }
   ];
 
   const UNKNOWN_QUESTIONS = {
@@ -347,13 +352,13 @@
     has2gisFull: 'Карточка в 2ГИС не заполнена полностью',
     hasZoonOtzovik: 'Нет профилей на Zoon, Отзовике и IRecommend',
     hasNicheCatalogs: 'Нет в профильных каталогах и подборках ниши',
-    reviewsHaveScenarios: 'В отзывах мало конкретики: услуга, возраст, район',
+    reviewsHaveScenarios: 'Из отзывов непонятно, за чем к вам приходят',
     reviewsFresh: 'Мало свежих отзывов за последние 1–2 месяца',
-    ownerRepliesFacts: 'В ответах на отзывы нет услуг и района',
-    hasLocalPage: 'Нет отдельной страницы точки с адресом, районом и ценами',
+    ownerRepliesFacts: 'Вы отвечаете не на все отзывы',
+    hasLocalPage: 'Сайт открывается без защиты или неудобен на телефоне',
     hasFaqOnSite: 'На сайте нет блока «вопрос — ответ»',
     hasSchemaLocal: 'На сайте нет разметки Schema.org для организации',
-    botsAllowed: 'robots.txt закрывает сайт от поисковых и ИИ-ботов',
+    botsAllowed: 'Сайт закрыт от роботов нейросетей (файл robots.txt)',
     hasLlmsTxt: 'Нет файла /llms.txt (необязательно)',
     napConsistent: 'Название, адрес или телефон отличаются на сайте и в картах',
     hasExternalMentions: 'Нет упоминаний на сторонних сайтах'
@@ -367,10 +372,10 @@
 
     // 1. Считаем AI-Readiness (0–100)
     const pillars = {
-      sources: { key: 'sources', label: 'Карты и каталоги (Алиса/ИИ)', score: 0, max: 36, unknown: 0 },
-      reviews: { key: 'reviews', label: 'Семантика и свежесть отзывов', score: 0, max: 25, unknown: 0 },
+      sources: { key: 'sources', label: 'Карты и каталоги', score: 0, max: 36, unknown: 0 },
+      reviews: { key: 'reviews', label: 'Отзывы и ваши ответы', score: 0, max: 25, unknown: 0 },
       tech: { key: 'tech', label: 'Сайт и разметка для ИИ', score: 0, max: 24, unknown: 0 },
-      entity: { key: 'entity', label: 'Чистота бренда (Entity)', score: 0, max: 15, unknown: 0 }
+      entity: { key: 'entity', label: 'Одинаковые данные везде', score: 0, max: 15, unknown: 0 }
     };
     // Что не удалось проверить автоматически — не считаем ни плюсом, ни дырой (уходит в «Проверьте»)
     const unknownMap = point.readinessUnknown || {};
@@ -420,6 +425,7 @@
     let discoveryTested = 0;
     let mentionedCount = 0;
     let top3Count = 0;
+    let citedOnlyCount = 0;
     let brandCheckStatus = null;
     const competitorCounts = {};
     const domainCounts = {};
@@ -472,7 +478,7 @@
         if (an.mentioned) {
           mentionedCount++;
           if (an.position && an.position <= 3) top3Count++;
-        }
+        } else if (an.citedOnly) citedOnlyCount++;
       }
       if (!isDirectBrandCheck) {
         for (const c of an.competitors) {
@@ -509,7 +515,8 @@
       const isGpt = (x) => /chatgpt|gpt-?4|gpt-?5|openai/i.test(x);
       const who = models.some(isGpt) && models.some(x => !isGpt(x)) ? 'отвечали Яндекс и ChatGPT'
         : models.some(isGpt) ? 'отвечал ChatGPT' : 'отвечала нейросеть Яндекса с поиском';
-      const facts = `Назвали в ${m} из ${n} ${n === 1 ? 'ответа' : 'ответов'} на вопросы без вашего названия · ${who}. Готовность сайта и карточки к ИИ — ${readinessScore} из 100.`;
+      const cited = citedOnlyCount ? ` Ещё в ${citedOnlyCount} ${citedOnlyCount === 1 ? 'ответе' : 'ответах'} она взяла данные с вашего сайта, но вас не назвала.` : '';
+      const facts = `Назвали в ${m} из ${n} ${n === 1 ? 'ответа' : 'ответов'} на вопросы без вашего названия · ${who}.${cited} Готовность сайта и карточки к ИИ — ${readinessScore} из 100.`;
       if (m === 0) return { code: 'bad', label: 'Нейросеть не называет вас', summary: facts };
       if (m / n >= 0.75) return { code: 'good', label: 'Нейросеть советует вас', summary: facts };
       return { code: 'mid', label: `Называет в ${m} из ${n} ответов`, summary: facts };
@@ -569,6 +576,7 @@
         failed,
         brandCheckStatus,
         mentionedCount,
+        citedOnlyCount,
         top3Count,
         mentionRate,
         top3Rate,
