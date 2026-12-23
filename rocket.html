@@ -4,16 +4,107 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>GEO-аудит Рокетбанка в ИИ · НейроЧек (обновлено 30.11.2026)</title>
-  <meta property="og:title" content="GEO-аудит Рокетбанка в ИИ — индекс 17/100">
-  <meta property="og:description" content="Нашли критическую галлюцинацию ИИ, дыры в robots.txt и 5 белых шагов для выхода в рекомендации нейросетей.">
-  <meta property="og:type" content="website">
+  <title>Рокетбанк в ответах нейросети: замер 23 декабря 2026 · NeiroScan</title>
+  <meta name="description" content="Что нейросеть Яндекса рассказывает о Рокетбанке, кого советует вместо него и на какие страницы опирается.">
+  <meta property="og:title" content="Рокетбанк в ответах нейросети: замер 23 декабря">
+  <meta property="og:description" content="14 вопросов клиентов, 28 ответов: когда нейросеть советует Рокет, кого называет вместо него, где ошибается и что с этим сделать.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://neiroscan.ru/rocket.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111315'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23FACC15' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="styles.css">
-
   <style>
+    .z-wrap { max-width: 1040px; margin: 0 auto; padding: 22px 16px 70px; }
+    .z-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .z-top a { color: var(--muted); font-size: 14px; text-decoration: none; }
+    .z-hero h1 { font-family: var(--display); font-size: clamp(26px, 4.2vw, 40px); line-height: 1.12; margin: 8px 0 10px; }
+    .z-hero .lead { font-size: 16.5px; color: var(--muted); max-width: 70ch; }
+    .z-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .z-sec { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-top: 18px; }
+    .z-sec h2 { font-family: var(--display); font-size: 22px; line-height: 1.25; margin: 4px 0 8px; }
+    .z-sec h3 { font-size: 16.5px; margin: 18px 0 6px; }
+    .z-sec p, .z-sec li { font-size: 15.5px; line-height: 1.55; }
+    .z-eyebrow { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .z-key { background: #111315; color: #F8FAFC; border-radius: 14px; padding: 20px; margin-top: 18px; display: grid; gap: 12px; }
+    .z-key h2 { font-family: var(--display); font-size: 21px; margin: 0; color: #fff; }
+    .z-key ol { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+    .z-key li { font-size: 15.5px; line-height: 1.5; color: #E2E8F0; }
+    .z-key b { color: #fff; }
+    .z-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+    .z-num { background: var(--soft); border-radius: 12px; padding: 12px 14px; }
+    .z-num .v { font-family: var(--mono); font-size: 24px; font-weight: 700; display: block; }
+    .z-num .k { font-size: 13px; color: var(--muted); }
+    .z-tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; }
+    .z-tbl { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+    .z-tbl th { text-align: left; padding: 9px 11px; background: var(--soft); font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+    .z-tbl td { padding: 9px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .z-tbl tr:last-child td { border-bottom: 0; }
+    .z-tbl tr.z-row-you td { background: #FEF9C3; }
+    .z-tbl tr.z-row-brand td { background: #F1F5F9; }
+    .z-tbl .mono { font-family: var(--mono); white-space: nowrap; }
+    .tag { display: inline-block; font-family: var(--mono); font-size: 12px; font-weight: 700; border-radius: 6px; padding: 2px 7px; margin-left: 4px; vertical-align: 1px; }
+    .tag.ad { background: #FEF3C7; color: #B45309; }
+    .tag.ok { background: #DCFCE7; color: #15803D; }
+    .tag.bad { background: #FEE2E2; color: #B91C1C; }
+    .tag.info { background: #E0E7FF; color: #3730A3; }
+    .z-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .z-bar { display: grid; grid-template-columns: minmax(150px, 260px) 1fr 54px; gap: 10px; align-items: center; padding: 5px 0; font-size: 14.5px; }
+    .z-bar .t { height: 8px; background: #E2E8F0; border-radius: 99px; overflow: hidden; }
+    .z-bar .f { height: 100%; background: #15803D; border-radius: 99px; }
+    .z-bar .f.low { background: #B91C1C; }
+    .z-bar .n { font-family: var(--mono); font-size: 13px; text-align: right; }
+    .z-do { border: 1px solid #BBF7D0; background: #F7FDF9; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+    .z-warn { border: 1px solid #FECACA; background: #FFF9F9; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+    .z-note { border: 1px solid #FDE68A; background: #FFFDF7; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+    .z-copy { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 10px; background: #FAFAF8; }
+    .z-copy-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .z-copy pre { white-space: pre-wrap; font-family: var(--body); font-size: 14.5px; line-height: 1.5; margin: 0; }
+    .z-copy pre.code { font-family: var(--mono); font-size: 12.5px; }
+    .z-plan { display: grid; gap: 8px; margin-top: 10px; }
+    .z-plan > div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+    .z-plan b.d { font-family: var(--mono); font-size: 13px; }
+    .z-foot { margin-top: 26px; font-size: 13.5px; color: var(--muted); }
+    .z-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #111315; color: #fff; padding: 9px 14px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+    .z-toast.show { opacity: 1; }
+    .z-board { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin-top: 22px; display: grid; grid-template-columns: 250px 1fr; gap: 26px; align-items: center; }
+    .z-main { display: grid; justify-items: center; gap: 10px; text-align: center; }
+    .z-ring { position: relative; }
+    .z-ring svg { display: block; transform: rotate(-90deg); }
+    .z-ring .val { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+    .z-ring .val b { font-family: var(--display); font-weight: 800; line-height: 1; }
+    .z-ring .val small { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .z-main .z-ring .val b { font-size: 54px; }
+    .z-status { display: inline-block; font-weight: 700; font-size: 14px; color: #92400E; background: #FEF3C7; border-radius: 999px; padding: 5px 12px; }
+    .z-main p { font-size: 14px; color: var(--muted); margin: 0; max-width: 26ch; }
+    .z-parts { display: grid; gap: 16px; }
+    .z-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .z-mini { display: grid; grid-template-columns: 86px 1fr; gap: 12px; align-items: center; background: var(--soft); border-radius: 12px; padding: 12px; }
+    .z-mini .z-ring .val b { font-size: 26px; }
+    .z-mini .z-mini-title { font-family: var(--body); font-size: 15.5px; font-weight: 700; margin: 0 0 3px; }
+    .z-mini p { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.4; }
+    .z-meter { display: grid; grid-template-columns: minmax(140px, 200px) 1fr 52px; gap: 10px; align-items: center; font-size: 14px; }
+    .z-meter .t { height: 9px; background: #E2E8F0; border-radius: 99px; overflow: hidden; }
+    .z-meter .f { height: 100%; border-radius: 99px; }
+    .z-meter .n { font-family: var(--mono); font-size: 13px; text-align: right; }
+    .f-good { background: #15803D; } .f-mid { background: #D97706; } .f-bad { background: #B91C1C; }
+    .z-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .z-chip { font-size: 13.5px; border-radius: 999px; padding: 5px 11px; font-weight: 600; }
+    .z-chip.ok { background: #DCFCE7; color: #166534; } .z-chip.mid { background: #FEF3C7; color: #92400E; } .z-chip.bad { background: #FEE2E2; color: #991B1B; }
+    .z-chips-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    @media (max-width: 720px) {
+      .z-board { grid-template-columns: 1fr; padding: 16px; gap: 18px; }
+      .z-duo { grid-template-columns: 1fr; }
+      .z-meter { grid-template-columns: 1fr 80px 44px; }
+    }
+    @media (max-width: 720px) {
+      .z-grid2 { grid-template-columns: 1fr; }
+      .z-bar { grid-template-columns: 1fr 70px 40px; }
+      .z-plan > div { grid-template-columns: 1fr; gap: 4px; }
+      .z-sec { padding: 16px; }
+    }
+    @media print { .no-print { display: none !important; } .z-sec, .z-key { break-inside: avoid; } }
     .zb-board { background: var(--paper, #fff); border: 1px solid var(--line, #E2E2DC); border-radius: 16px; padding: 22px; margin: 22px 0; display: grid; grid-template-columns: 250px 1fr; gap: 26px; align-items: center; }
     .zb-main { display: grid; justify-items: center; gap: 10px; text-align: center; }
     .zb-ring { position: relative; }
@@ -63,332 +154,444 @@
       .zb-meter { grid-template-columns: 1fr 80px 44px; }
       .zb-sec { padding: 16px; }
     }
+    .zb-ring .val b.zb-of { font-size: 17px; white-space: nowrap; letter-spacing: -.02em; }
+    .zb-old { margin: 24px 0; } .zb-old > summary { cursor: pointer; font-weight: 700; font-size: 17px; padding: 16px 18px; background: var(--paper, #fff); border: 1px solid var(--line, #E2E2DC); border-radius: 14px; } .zb-old > summary small { display: block; font-weight: 400; font-size: 14px; color: var(--muted, #575B62); margin-top: 3px; } .zb-old[open] > summary { margin-bottom: 16px; }
+    .zb-chip { border-radius: 14px; } .zb-t .zb-chip { display: inline-block; white-space: nowrap; }
+    @media (max-width: 640px) {
+      .zb-stack thead { display: none; } .zb-stack tr { display: block; padding: 10px 12px; border-bottom: 1px solid var(--line, #E2E2DC); } .zb-stack tr:last-child { border-bottom: 0; }
+      .zb-stack td { display: block; padding: 2px 0; border: 0; font-size: 15px; } .zb-stack td:first-child { font-weight: 600; margin-bottom: 2px; }
+      .zb-stack td:nth-child(n+2)::before { content: attr(data-l) ": "; color: var(--muted, #575B62); } .zb-stack .zb-chip { white-space: normal; margin-top: 4px; } .zb-stack td:has(.zb-chip)::before { content: none; }
+    }
+      .z-top b { font-family: var(--display); font-size: 16px; }
+    .z-hero h1 { text-wrap: balance; }
+    .z-key a { color: #93C5FD; }
+    .rk-alt { display: block; margin-top: 4px; font-weight: 400; font-size: 13px; line-height: 1.4; color: var(--muted); }
+    .zb-t td { line-height: 1.45; } .zb-t a, .rk-ans a { color: var(--accent); overflow-wrap: anywhere; }
+    .rk-g td { background: var(--soft); }
+    .z-bar { grid-template-columns: 120px 1fr 34px; } .z-bar .f { background: #94A3B8; } .z-bar .f.rk-you { background: #B91C1C; }
+    .rk-act { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 16px 0; border-top: 1px solid var(--line); } .rk-act:first-of-type { border-top: 0; }
+    .rk-act .d { display: grid; place-content: center; width: 30px; height: 30px; border-radius: 50%; background: #111315; color: #fff; font-family: var(--mono); font-size: 14px; }
+    .z-sec .rk-act h3 { margin: 3px 0 6px; } .z-sec .rk-act p { margin: 0 0 6px; } .z-sec .rk-act .rk-who { font-size: 14.5px; margin: 0 0 3px; color: var(--muted); } .rk-who b { color: var(--ink); }
+    .rk-grey { background: #94A3B8; }
+    .rk-print { display: none; }
+    .rk-list { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+    .rk-ans { border-top: 1px solid var(--line); padding: 10px 0; } .rk-ans summary { cursor: pointer; font-size: 15px; line-height: 1.5; } .rk-ans .rk-q { font-weight: 600; margin-right: 6px; } .rk-ans .zb-chip { font-size: 12.5px; padding: 2px 9px; display: inline-block; }
+    .rk-ans pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--body); font-size: 14px; line-height: 1.5; background: var(--soft); border-radius: 10px; padding: 12px 14px; margin: 10px 0; } .rk-ans ul { margin: 0; padding-left: 18px; } .rk-ans li { font-size: 13px; line-height: 1.5; }
+    .rk-all > summary { cursor: pointer; font-weight: 700; font-size: 16px; padding: 6px 0 12px; }
+    @media (max-width: 640px) { .zb-stack .rk-g td:nth-child(n+2) { display: none; } .zb-stack tr.zb-you { background: #FEF9C3; } .zb-stack tr.zb-you td { background: none; } .zb-stack tr.rk-g { background: var(--soft); } .rk-act { display: block; } .rk-act .d { float: left; margin: 0 10px 4px 0; } .zb-stack td:has(.zb-chip) { margin: 2px 0 4px; } }
+    @media print {
+      @page { size: A4; margin: 13mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff; } .z-wrap { max-width: none; padding: 0; }
+      .z-sec { break-inside: auto; border: 0; padding: 0; margin-top: 22px; } .z-sec h2, .z-sec h3 { break-after: avoid; }
+      .zb-t { font-size: 11.5px; } .rk-alt { font-size: 10.5px; } .zb-t tr, .rk-act, .z-note, .z-do { break-inside: avoid; } .zb-tw { overflow: visible; }
+      .zb-t .zb-chip { font-size: 11px; padding: 3px 8px; } .zb-board { grid-template-columns: 200px 1fr; } .zb-duo { grid-template-columns: 1fr; } .rk-bars { break-inside: avoid; } .rk-brk { break-before: page; } .rk-print { display: block; }
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="brand" href="./">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="9" stroke="#FFFFFF" stroke-width="1.8" stroke-dasharray="3 3"/>
-            <circle cx="12" cy="12" r="5" stroke="#FFFFFF" stroke-width="1.8"/>
-            <circle cx="12" cy="12" r="2.2" fill="#FFFFFF"/>
-            <path d="M12 12L18.5 5.5" stroke="#A5F3FC" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </span>
-        <span>
-          <span class="brand-name">НейроЧек</span>
-          <span class="brand-sub">GEO-отчёт · обновлено 30.11.2026</span>
-        </span>
-      </a>
-      <div class="topbar-right no-print">
-        <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Сохранить PDF</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-open-interactive">Открыть в конструкторе →</button>
-      </div>
-    </div>
+<main class="z-wrap">
+  <div class="z-top no-print">
+    <a href="./">← NeiroScan</a>
+    <button type="button" class="btn btn-dark btn-sm" onclick="window.print()">Сохранить в PDF</button>
+  </div>
+
+  <header class="z-hero">
+    <span class="z-meta">Разбор для Рокетбанка · 23 декабря 2026</span>
+    <h1>Нейросеть знает Рокетбанк, но сама почти не советует</h1>
+    <p class="lead">Мы задали нейросети Яндекса 14 вопросов, с которыми люди выбирают банк. Каждый в двух формулировках, всего 28 ответов.</p>
   </header>
 
-  <section class="hero-wrap">
-    <div class="wrap hero">
-      <span class="eyebrow">Персональный разбор видимости в ИИ · rocketbank.ru</span>
-      <h1>Рокетбанк в ответах <span class="hl">нейросетей (2026)</span></h1>
-      <p class="hero-lead">Проверили, как живой ИИ-поиск отвечает по Рокетбанку и по общим запросам на цифровые банки РФ, а также прогнали технический рентген <code>rocketbank.ru</code>, <code>robots.txt</code>, <code>llms.txt</code> и <code>Schema.org</code>.</p>
-    </div>
-  </section>
-
-  <main class="wrap">
-    <div style="margin-top:6px;"><span class="zb-new">Обновлено 30 ноября 2026</span></div>
-
-  <section class="zb-board" aria-label="Индекс Рокетбанка">
+  <section class="zb-board" aria-label="Замер Рокетбанка">
     <div class="zb-main">
-      <div class="zb-ring"><svg width="176" height="176" viewBox="0 0 176 176" aria-hidden="true"><circle cx="88.0" cy="88.0" r="81.0" fill="none" stroke="#E5E7EB" stroke-width="14"/><circle cx="88.0" cy="88.0" r="81.0" fill="none" stroke="#B91C1C" stroke-width="14" stroke-linecap="round" stroke-dasharray="508.9" stroke-dashoffset="422.4"/></svg><div class="val"><b>17</b><small>из 100</small></div></div>
-      <span class="zb-status bad">Небрендовый спрос не видит банк</span>
-      <p>По бренду нейросеть теперь отвечает верно, но в подборках лучших банков и карт вас нет.</p>
+      <span class="zb-new">Замер 23 декабря 2026</span>
+      <span class="zb-status bad">Чаще советует других</span>
+      <p>Кто не назвал ваш банк в вопросе, чаще всего узнаёт про Т-Банк, Альфу и Сбер.</p>
     </div>
     <div class="zb-parts">
-      <div class="zb-duo"><div class="zb-mini"><div class="zb-ring"><svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#E5E7EB" stroke-width="9"/><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#B91C1C" stroke-width="9" stroke-linecap="round" stroke-dasharray="241.9" stroke-dashoffset="241.9"/></svg><div class="val"><b>0</b></div></div><div><h2 class="zb-mini-title">Доля в небрендовых ответах</h2><p>0 упоминаний в трёх подборках: онлайн-банки, банк для самозанятого, карта с кэшбэком</p></div></div><div class="zb-mini"><div class="zb-ring"><svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#E5E7EB" stroke-width="9"/><circle cx="43.0" cy="43.0" r="38.5" fill="none" stroke="#B91C1C" stroke-width="9" stroke-linecap="round" stroke-dasharray="241.9" stroke-dashoffset="152.4"/></svg><div class="val"><b>37</b></div></div><div><h2 class="zb-mini-title">Готовность сайта</h2><p>Разметка есть, но нет FAQPage и финансовых якорей в sameAs</p></div></div></div>
-      
-      <div><div class="zb-label">Ответы нейросети Яндекса 30.11</div><div class="zb-chips"><span class="zb-chip ok">«работает ли Рокетбанк» — верно</span><span class="zb-chip ok">«Рокетбанк или Т-Банк» — ошибки «закрылся» нет</span><span class="zb-chip ok">«карты Рокетбанка с кэшбэком» — верно, вы первые</span><span class="zb-chip bad">«лучшие онлайн-банки» — вас нет</span><span class="zb-chip bad">«банк для самозанятого» — вас нет</span><span class="zb-chip bad">«самая выгодная карта» — вас нет</span></div></div>
+      <div class="zb-duo">
+        <div class="zb-mini"><div class="zb-ring"><svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="38.5" fill="none" stroke="#E5E7EB" stroke-width="9"/><circle cx="43" cy="43" r="38.5" fill="none" stroke="#B91C1C" stroke-width="9" stroke-linecap="round" stroke-dasharray="241.9" stroke-dashoffset="215.0"/></svg><div class="val"><b class="zb-of">2 из 18</b></div></div><div><h2 class="zb-mini-title">Назвали Рокет</h2><p>В вопросах без названия банка</p></div></div>
+        <div class="zb-mini"><div class="zb-ring"><svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="38.5" fill="none" stroke="#E5E7EB" stroke-width="9"/><circle cx="43" cy="43" r="38.5" fill="none" stroke="#D97706" stroke-width="9" stroke-linecap="round" stroke-dasharray="241.9" stroke-dashoffset="145.1"/></svg><div class="val"><b class="zb-of">4 из 10</b></div></div><div><h2 class="zb-mini-title">Ответили верно</h2><p>В вопросах с названием. В остальных шести старые или неверные сведения</p></div></div>
+      </div>
+      <div><div class="zb-label">Откуда нейросеть брала ответы, когда банк не назван</div><div class="zb-meter"><span>banki.ru</span><div class="t"><div class="f rk-grey" style="width:83%"></div></div><span class="n">15/18</span></div><div class="zb-meter"><span>sravni.ru</span><div class="t"><div class="f rk-grey" style="width:50%"></div></div><span class="n">9/18</span></div><div class="zb-meter"><span>rocketbank.ru</span><div class="t"><div class="f zb-f-bad" style="width:11%"></div></div><span class="n">2/18</span></div></div>
     </div>
   </section>
 
-    <section class="zb-sec">
-      <h2>Таблица ответов нейросети: 26 и 30 ноября</h2>
-      <p>Те же вопросы с интервалом в четыре дня. Ради такой таблицы помесячно по 30–100 вопросам крупные компании и платят: видно, что сдвинулось, а что нет.</p>
-      <div class="zb-tw"><table class="zb-t">
-        <thead><tr><th>Вопрос</th><th>Тип</th><th>26.11</th><th>30.11</th></tr></thead>
-        <tbody>
-          <tr><td>Рокетбанк или Т-Банк: что выгоднее</td><td>бренд</td><td><span class="zb-chip bad">ошибка</span> «Рокетбанк закрылся в 2021, выбирайте Т-Банк»</td><td><span class="zb-chip ok">исправилось</span> Отправляет на rocketbank.ru и tbank.ru как к двум действующим банкам</td></tr>
-          <tr><td>Работает ли Рокетбанк в 2026 году</td><td>бренд</td><td><span class="zb-chip ok">верно</span> Знает про перезапуск в 2025 году на лицензии Совкомбанка</td><td><span class="zb-chip ok">верно</span> Опирается на rocketbank.ru, banki.ru, журнал Совкомбанка «Рокетбанк вернулся» и Forbes о перезапуске</td></tr>
-          <tr><td>Карты Рокетбанка с кэшбэком в 2026</td><td>бренд</td><td>—</td><td><span class="zb-chip ok">верно</span> Первым — Рокетбанк: 1,5% на все покупки; дальше для сравнения Т-Банк, Альфа, ВТБ, Сбер</td></tr>
-          <tr><td>Лучшие онлайн-банки без отделений 2026</td><td>небренд</td><td><span class="zb-chip bad">нет вас</span> Т-Банк, Альфа, Ozon Банк, Яндекс Пэй</td><td><span class="zb-chip bad">нет вас</span> Тинькофф, Сбер, ВТБ, Альфа, Райффайзен</td></tr>
-          <tr><td>Какой банк выбрать самозанятому или фрилансеру</td><td>небренд</td><td>—</td><td><span class="zb-chip bad">нет вас</span> Сбер, Тинькофф, ВТБ, Альфа, Райффайзен</td></tr>
-          <tr><td>Карта с кэшбэком<br><span class="hint">26.11 — «альтернативы Т-Банк Black», 30.11 — «самая выгодная карта 2026»</span></td><td>небренд</td><td><span class="zb-chip bad">нет вас</span> Альфа-Карта, Ozon Банк</td><td><span class="zb-chip bad">нет вас</span> МТС Банк, Совкомбанк, ПСБ, МКБ. Источники: sravni.ru «топ дебетовых карт», banki.ru, vbr.ru, rbc.ru</td></tr>
-        </tbody>
-      </table></div>
-      <div class="zb-do"><b>Вывод.</b> По бренду теперь всё верно: три брендовых вопроса из трёх, ошибка про закрытие ушла, кэшбэк 1,5% назван правильно. По небрендовому спросу без изменений: в трёх подборках Рокетбанка нет, а материнский Совкомбанк в подборке карт с кэшбэком есть. Сдвинуть это можно через сайты, с которых нейросеть собирает подборки (banki.ru, sravni.ru, обзоры на vc.ru), а не через файлы на собственном сайте.</div>
-    </section>
+  <section class="z-key">
+    <h2>Главное за минуту</h2>
+    <ol>
+      <li><b>Тем, кто ещё выбирает банк, Рокет почти не советуют.</b> На вопросы про выгодную карту, вклад на три месяца и платёжный стикер нейросеть ни разу не назвала Рокет, хотя всё это у вас есть.</li>
+      <li><b>Рокет называют, когда нейросеть нашла ваш сайт.</b> Так было в обоих ответах: про кэшбэк без категорий и про накопительный счёт. В остальных 16 сайта rocketbank.ru среди источников нет.</li>
+      <li><b>О самом банке нейросеть рассказывает по старым статьям.</b> На вопрос, открылся ли он снова, отвечает: «возобновит работу в июле 2025 года».</li>
+      <li><b>Что делать:</b> сделать страницы под вопросы, где вас не называют, проверить карточки на banki.ru и Сравни, поставить на сайте дату перезапуска. <a href="#plan">План из пяти шагов</a></li>
+    </ol>
+  </section>
 
-    <h2 style="font-size:22px;margin:28px 0 4px;">Разбор от 26 ноября (исправленный)</h2>
-    <p class="hint" style="margin-bottom:12px;">Первая версия отчёта с исправлениями после разбора с вашей командой: советы про robots.txt и /llms.txt пересмотрены.</p>
+  <section class="z-sec">
+    <h2>Вопросы без названия банка: Рокет в 2 ответах из 18</h2>
+    <p>Так спрашивает человек, который ещё не выбрал банк. Рокет оба раза назвали только в одной формулировке: спросили то же самое иначе, и его в ответе нет. «Новый вопрос» — в ноябре мы его не задавали.</p>
+    <div class="zb-tw"><table class="zb-t zb-stack "><thead><tr><th>Вопрос и вторая формулировка</th><th>Назвали Рокет?</th><th>Кого ещё назвали</th><th>С ноября</th></tr></thead><tbody><tr class="zb-you"><td data-l="Вопрос и вторая формулировка"><b>Карта с кэшбэком на все покупки без выбора категорий</b><span class="rk-alt">Надоело каждый месяц выбирать категории кэшбэка: какая карта даёт одинаковый процент на всё?</span></td><td data-l="Назвали Рокет?"><span class="zb-chip ok">1 из 2, первым</span></td><td data-l="Кого ещё назвали">Совкомбанк, ПСБ, Газпромбанк. Во второй формулировке: Газпромбанк, Альфа-Банк, Т-Банк</td><td data-l="С ноября">новый вопрос</td></tr><tr class="zb-you"><td data-l="Вопрос и вторая формулировка"><b>Накопительный счёт с высоким процентом на ежедневный остаток</b><span class="rk-alt">Где сейчас выгоднее держать деньги на накопительном счёте, чтобы снимать в любой момент?</span></td><td data-l="Назвали Рокет?"><span class="zb-chip ok">1 из 2, вторым</span></td><td data-l="Кого ещё назвали">Локо-Банк, ВТБ, Реалист Банк. Во второй формулировке: только каталоги, без банков</td><td data-l="С ноября">новый вопрос</td></tr><tr><td data-l="Вопрос и вторая формулировка"><b>Самая выгодная карта с кэшбэком 2026</b><span class="rk-alt">Какую дебетовую карту оформить, чтобы получать кэшбэк рублями?</span></td><td data-l="Назвали Рокет?"><span class="zb-chip bad">0 из 2</span></td><td data-l="Кого ещё назвали">Ozon Банк; дальше каталоги, без банков</td><td data-l="С ноября">не было и нет</td></tr><tr><td data-l="Вопрос и вторая формулировка"><b>Лучшие онлайн-банки без отделений 2026</b><span class="rk-alt">Посоветуй банк, где всё в приложении и не нужно ходить в отделение</span></td><td data-l="Назвали Рокет?"><span class="zb-chip bad">0 из 2</span></td><td data-l="Кого ещё назвали">Т-Банк, Инго Банк, Свой Банк, Цифра банк, Газпромбанк, Альфа-Банк, ОТП Банк</td><td data-l="С ноября">не было и нет</td></tr><tr><td data-l="Вопрос и вторая формулировка"><b>Альтернативы Т-Банк Black с кэшбэком 2026</b><span class="rk-alt">Хочу уйти из Т-Банка: какую карту взять вместо неё, чтобы был кэшбэк?</span></td><td data-l="Назвали Рокет?"><span class="zb-chip bad">0 из 2</span></td><td data-l="Кого ещё назвали">Альфа-Банк, ВТБ, ПСБ, МТС Деньги, ОТП Банк; на второй вопрос никого</td><td data-l="С ноября">не было и нет</td></tr><tr><td data-l="Вопрос и вторая формулировка"><b>Какой банк выбрать самозанятому или фрилансеру</b><span class="rk-alt">Посоветуй карту для фрилансера: доход на карту, кэшбэк, всё онлайн</span></td><td data-l="Назвали Рокет?"><span class="zb-chip bad">0 из 2</span></td><td data-l="Кого ещё назвали">Т-Банк, Сбер, Альфа-Банк, Ozon Банк и другие</td><td data-l="С ноября">не было и нет. Продукта для самозанятых на вашем сайте мы не нашли, так что ошибки тут нет</td></tr><tr><td data-l="Вопрос и вторая формулировка"><b>Лучший вклад на 3 месяца</b><span class="rk-alt">Куда положить 300 тысяч рублей на три месяца под высокий процент?</span></td><td data-l="Назвали Рокет?"><span class="zb-chip bad">0 из 2</span></td><td data-l="Кого ещё назвали">Сбер, ПСБ, Газпромбанк, ВТБ, ТКБ, Локо-Банк, Россельхозбанк</td><td data-l="С ноября">новый вопрос</td></tr><tr><td data-l="Вопрос и вторая формулировка"><b>Платёжный стикер: какой банк выбрать</b><span class="rk-alt">Где заказать стикер для оплаты телефоном вместо карты и сколько он стоит?</span></td><td data-l="Назвали Рокет?"><span class="zb-chip bad">0 из 2</span></td><td data-l="Кого ещё назвали">Т-Банк, Сбер, ВТБ, Альфа-Банк, Ozon Банк, ПСБ, ОТП Банк</td><td data-l="С ноября">новый вопрос</td></tr><tr><td data-l="Вопрос и вторая формулировка"><b>Как оплатить зарубежные сервисы из России</b><span class="rk-alt">Какой банк помогает оплачивать иностранные подписки и игры российской картой?</span></td><td data-l="Назвали Рокет?"><span class="zb-chip bad">0 из 2</span></td><td data-l="Кого ещё назвали">Сбер, Совкомбанк; на первый вопрос нейросеть отказалась отвечать</td><td data-l="С ноября">новый вопрос</td></tr></tbody></table></div>
+  </section>
 
-    <!-- Главный скор -->
-    <section class="card">
-      <div class="score-hero">
-        <div class="gauge-box">
-          <div class="gauge-ring">
-            <svg viewBox="0 0 120 120">
-              <circle cx="60" cy="60" r="50" fill="none" stroke="#DAE0EC" stroke-width="11"/>
-              <circle cx="60" cy="60" r="50" fill="none" stroke="#DC2626" stroke-width="11" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="260.7"/>
-            </svg>
-            <div class="gauge-num">
-              <strong>17</strong>
-              <span>из 100</span>
-            </div>
-          </div>
-          <span class="status-badge bad">Критическая потеря видимости</span>
-        </div>
+  <section class="z-sec">
+    <h2>Вопросы про Рокетбанк: верно в 4 ответах из 10</h2>
+    <p>Так спрашивает человек, который о вас уже слышал и сверяет условия.</p>
+    <div class="zb-tw"><table class="zb-t zb-stack "><thead><tr><th>Вопрос и вторая формулировка</th><th>Что ответила</th><th>Верно?</th><th>С ноября</th></tr></thead><tbody><tr><td data-l="Вопрос и вторая формулировка"><b>Работает ли Рокетбанк в 2026 году?</b><span class="rk-alt">Рокетбанк закрыли или он снова открылся? Можно ли сейчас оформить карту?</span></td><td data-l="Что ответила">Оба раза: «возобновит работу в июле 2025 года». При повторе в тот же день первая формулировка дала верный ответ, вторая снова старый</td><td data-l="Верно?"><span class="zb-chip bad">0 из 2</span></td><td data-l="С ноября"><b>хуже:</b> в ноябре отвечала верно</td></tr><tr><td data-l="Вопрос и вторая формулировка"><b>Рокетбанк или Т-Банк: что выгоднее?</b><span class="rk-alt">Сравни Рокетбанк и Т-Банк по кэшбэку, вкладам и обслуживанию: какую карту оформить?</span></td><td data-l="Что ответила">Первый ответ описывает старый Рокетбанк до 2020 года. Второй верный: 1,5% без категорий</td><td data-l="Верно?"><span class="zb-chip mid">1 из 2</span></td><td data-l="С ноября">26 ноября писала «закрылся в 2021», 30 ноября уже нет. Теперь не пишет, что банк закрыт, но берёт старые условия</td></tr><tr><td data-l="Вопрос и вторая формулировка"><b>Карты Рокетбанка с кэшбэком в 2026</b><span class="rk-alt">Какой кэшбэк у карты Рокетбанка и сколько стоит обслуживание?</span></td><td data-l="Что ответила">Кэшбэк 1,5% верно оба раза. Во втором ответе ошибка про обслуживание и «Alfa Pay»</td><td data-l="Верно?"><span class="zb-chip mid">1 из 2</span></td><td data-l="С ноября">кэшбэк, как и в ноябре, верный</td></tr><tr><td data-l="Вопрос и вторая формулировка"><b>Какая ставка по вкладу в Рокетбанке?</b><span class="rk-alt">Рокетбанк вклад на 3 месяца: процент и условия</span></td><td data-l="Что ответила">13,5% годовых на 2, 3 и 6 месяцев, как на вашем сайте</td><td data-l="Верно?"><span class="zb-chip ok">2 из 2</span></td><td data-l="С ноября">новый вопрос</td></tr><tr><td data-l="Вопрос и вторая формулировка"><b>Накопительный счёт в Рокетбанке: какой процент?</b><span class="rk-alt">Сколько процентов платит Рокетбанк на остаток по счёту?</span></td><td data-l="Что ответила">12% называет верно, но рядом пишет лишнее: 13,5%, 15% и 0%. Поэтому не засчитали</td><td data-l="Верно?"><span class="zb-chip bad">0 из 2</span></td><td data-l="С ноября">новый вопрос</td></tr></tbody></table></div>
+  </section>
 
-        <div>
-          <div class="kpi-grid">
-            <div class="kpi-box accent"><span class="k">Небрендовая выдача</span><span class="v">0%</span></div>
-            <div class="kpi-box"><span class="k">В топ-3 ИИ</span><span class="v">0%</span></div>
-            <div class="kpi-box"><span class="k">Тех. готовность</span><span class="v">37/100</span></div>
-            <div class="kpi-box" style="background:#FEE2E2;color:#DC2626;"><span class="k" style="color:#991B1B;">Галлюцинации ИИ</span><span class="v">1 крит.</span></div>
-          </div>
-          <p style="font-size:14.5px;font-weight:500;">У нейросетей <b>«раздвоение личности»</b> про Рокетбанк: по прямому запросу про перезапуск ИИ знает правду (Совкомбанк, 2025–2026), но в коммерческом сравнении с конкурентом <b>до сих пор хоронит банк и отправляет клиента в Т-Банк</b>.</p>
-        </div>
-      </div>
+  <section class="z-sec">
+    <h2 class="rk-brk">Кого советуют вместо Рокета</h2>
+    <p>Сколько раз банк назвали в 18 ответах без названия.</p>
+    <div class="rk-bars" style="margin-top:10px;"><div class="z-bar"><span>Т-Банк</span><div class="t"><div class="f" style="width:39%"></div></div><span class="n">7</span></div><div class="z-bar"><span>Альфа-Банк</span><div class="t"><div class="f" style="width:33%"></div></div><span class="n">6</span></div><div class="z-bar"><span>Сбер</span><div class="t"><div class="f" style="width:33%"></div></div><span class="n">6</span></div><div class="z-bar"><span>ВТБ</span><div class="t"><div class="f" style="width:28%"></div></div><span class="n">5</span></div><div class="z-bar"><span>Газпромбанк</span><div class="t"><div class="f" style="width:22%"></div></div><span class="n">4</span></div><div class="z-bar"><span>ПСБ</span><div class="t"><div class="f" style="width:22%"></div></div><span class="n">4</span></div><div class="z-bar"><span>Ozon Банк</span><div class="t"><div class="f" style="width:17%"></div></div><span class="n">3</span></div><div class="z-bar"><span>ОТП Банк</span><div class="t"><div class="f" style="width:17%"></div></div><span class="n">3</span></div><div class="z-bar"><span>Рокетбанк</span><div class="t"><div class="f rk-you" style="width:11%"></div></div><span class="n">2</span></div></div>
+    <h3>На какие страницы опирается нейросеть</h3>
+    <p>Готовый список для PR и SEO. Страницы из ответов, которые можно поправить или попросить дополнить; сайты самих банков-соседей не включили.</p>
+    <div class="zb-tw"><table class="zb-t zb-stack rk-src"><thead><tr><th>Страница</th><th>В скольких ответах из 18</th><th>Что там с Рокетом 23 декабря</th><th>Задача</th></tr></thead><tbody><tr class="rk-g"><td data-l="Страница"><b>Карты с кэшбэком</b></td><td data-l="В скольких ответах из 18"></td><td data-l="Что там с Рокетом 23 декабря"></td><td data-l="Задача"></td></tr><tr><td data-l="Страница"><a href="https://www.banki.ru/products/debitcards/catalogue/samaya_vigodnaya_karta_s_keshbekom/" target="_blank" rel="nofollow noopener">banki.ru: самая выгодная карта с кэшбэком</a></td><td data-l="В скольких ответах из 18">4</td><td data-l="Что там с Рокетом 23 декабря">У нас banki.ru не открылся</td><td data-l="Задача">Проверить, есть ли карта в списке и какие у неё условия</td></tr><tr><td data-l="Страница"><a href="https://www.rbc.ru/quote/news/article/69832a4f9a7947fd48673c77" target="_blank" rel="nofollow noopener">РБК Инвестиции: 10 карт с кэшбэком</a></td><td data-l="В скольких ответах из 18">4</td><td data-l="Что там с Рокетом 23 декабря">Нет. Отбирали карты с бесплатным обслуживанием</td><td data-l="Задача">Не тратить силы, пока карта после трёх месяцев стоит 300 ₽</td></tr><tr><td data-l="Страница"><a href="https://www.sravni.ru/debetovye-karty/luchshaja-karta/" target="_blank" rel="nofollow noopener">Сравни: лучшая карта</a> и <a href="https://www.sravni.ru/debetovye-karty/s-kehshbekom/" target="_blank" rel="nofollow noopener">карты с кэшбэком</a></td><td data-l="В скольких ответах из 18">2 и 1</td><td data-l="Что там с Рокетом 23 декабря">Есть, но выглядит слабо: «Кешбэк 1,5 %», «300 ₽ в мес». Нет ни трёх бесплатных месяцев, ни кэшбэка до 7%. Рядом Ozon: «1 – 25 %», «Бесплатно»</td><td data-l="Задача">Попросить Сравни дополнить условия</td></tr><tr><td data-l="Страница"><a href="https://1000bankov.ru/wiki/luchshie-debetovye-karty-kakuyu-kartu-vygodnee-oformit-s-keshbekom/" target="_blank" rel="nofollow noopener">1000bankov: лучшие карты 2026</a></td><td data-l="В скольких ответах из 18">1</td><td data-l="Что там с Рокетом 23 декабря">Нет, хотя в <a href="https://1000bankov.ru/debit-card/cashback/" target="_blank" rel="nofollow noopener">каталоге карт</a> того же сайта Рокет есть</td><td data-l="Задача">Предложить редакции добавить</td></tr><tr><td data-l="Страница"><a href="https://bankiros.ru/debit-cards/top" target="_blank" rel="nofollow noopener">Bankiros: топ карт</a>, <a href="https://brobank.ru/debetovye-karty/luchshie/" target="_blank" rel="nofollow noopener">Бробанк: лучшие карты</a>, <a href="https://finuslugi.ru/debetovye_karty" target="_blank" rel="nofollow noopener">Финуслуги: дебетовые карты</a></td><td data-l="В скольких ответах из 18">по 1</td><td data-l="Что там с Рокетом 23 декабря">В открытой части списка нет</td><td data-l="Задача">Узнать условия размещения</td></tr><tr><td data-l="Страница"><a href="https://cashbackguide.ru/blog/luchshij-nabor-kart-keshbek-dekabr-2026" target="_blank" rel="nofollow noopener">Кэшбэк Гид: карты на декабрь 2026</a></td><td data-l="В скольких ответах из 18">1</td><td data-l="Что там с Рокетом 23 декабря">Нет</td><td data-l="Задача">Предложить: 1,5% на всё без категорий дополняет карты с категориями</td></tr><tr class="rk-g"><td data-l="Страница"><b>Вклады и накопительные счета</b></td><td data-l="В скольких ответах из 18"></td><td data-l="Что там с Рокетом 23 декабря"></td><td data-l="Задача"></td></tr><tr><td data-l="Страница"><a href="https://www.banki.ru/products/deposits/catalogue/vkladyi_na_3_mesyatsa/" target="_blank" rel="nofollow noopener">banki.ru: вклады на 3 месяца</a></td><td data-l="В скольких ответах из 18">2</td><td data-l="Что там с Рокетом 23 декабря">У нас banki.ru не открылся</td><td data-l="Задача">Проверить место вклада 13,5%</td></tr><tr><td data-l="Страница"><a href="https://www.sravni.ru/vklady/na-3-mesjaca/" target="_blank" rel="nofollow noopener">Сравни: вклады на 3 месяца</a></td><td data-l="В скольких ответах из 18">1</td><td data-l="Что там с Рокетом 23 декабря">В коде страницы банк есть, в открытой части списка не виден</td><td data-l="Задача">Проверить место и условия</td></tr><tr class="rk-g"><td data-l="Страница"><b>Платёжный стикер</b></td><td data-l="В скольких ответах из 18"></td><td data-l="Что там с Рокетом 23 декабря"></td><td data-l="Задача"></td></tr><tr><td data-l="Страница"><a href="https://1000bankov.ru/wiki/chto-takoe-platezhnyy-stiker-i-v-kakih-bankah-mozhno-poluchit/" target="_blank" rel="nofollow noopener">1000bankov: стикеры банков</a> и <a href="https://vsezaimyonline.ru/ratings/luchshie-platezhnye-stikery-ot-rossijskih-bankov.html" target="_blank" rel="nofollow noopener">Все займы онлайн: рейтинг стикеров</a></td><td data-l="В скольких ответах из 18">по 1</td><td data-l="Что там с Рокетом 23 декабря">Нет</td><td data-l="Задача">Предложить добавить: стикер 700 ₽ один раз</td></tr><tr class="rk-g"><td data-l="Страница"><b>Зарубежные сервисы</b></td><td data-l="В скольких ответах из 18"></td><td data-l="Что там с Рокетом 23 декабря"></td><td data-l="Задача"></td></tr><tr><td data-l="Страница"><a href="https://www.klerk.ru/blogs/era2/696564/" target="_blank" rel="nofollow noopener">Клерк: как оплатить зарубежные сервисы</a> и <a href="https://www.sravni.ru/text/kak-oplatit-zarubezhnye-servisy-v-2026-godu-polnyj-gid/" target="_blank" rel="nofollow noopener">гайд Сравни</a></td><td data-l="В скольких ответах из 18">2 и 1</td><td data-l="Что там с Рокетом 23 декабря">Нет</td><td data-l="Задача">Предложить Сравни добавить оплату в приложении Рокета. На Клерке это блог компании, там сложнее</td></tr></tbody></table></div>
+  </section>
 
-      <div class="alert-box">
-        <b>⚠ ГЛАВНАЯ БОМБА (галлюцинация в сравнении «Рокетбанк vs Т-Банк 2025–2026»):</b>
-        <p style="margin-top:6px;">Живой ИИ-поиск буквально отвечает пользователю: <i>«Рокетбанк полностью прекратил своё существование и закрылся ещё в начале 2021 года… Выбор сводится к единственному варианту: Т-Банк является главным действующим аналогом»</i>. Источники галлюцинации: старые статьи 2020–2021 гг. на <code>forbes.ru</code>, <code>habr.com</code>, <code>cnews.ru</code>, <code>banki.ru</code>, <code>irecommend.ru</code>.</p>
-      </div>
-    </section>
+  <section class="z-sec">
+    <h2>Где нейросеть ошибается про банк</h2>
+    <p>Цитаты дословные. Правильные условия взяли с rocketbank.ru в тот же день.</p>
+    <div class="zb-tw"><table class="zb-t zb-stack rk-wrong"><thead><tr><th>Что сказала нейросеть 23 декабря</th><th>Как на самом деле</th><th>Откуда это берётся</th></tr></thead><tbody><tr><td data-l="Что сказала нейросеть 23 декабря">«Рокетбанк возобновит работу в июле 2025 года на лицензии Совкомбанка»</td><td data-l="Как на самом деле">Банк работает. На вашей странице «О банке»: «2025 — перезапуск»</td><td data-l="Откуда это берётся">Новости от 30 мая 2025 года: <a href="https://www.rbc.ru/finances/30/05/2025/68395ab89a79472cb2f6d5a0" target="_blank" rel="nofollow noopener">РБК</a>, <a href="https://finance.mail.ru/article/roketbank-vozvraschaetsya-na-rynok-posle-chetyrehletnego-pereryva-66360971/" target="_blank" rel="nofollow noopener">Финансы Mail</a>. В <a href="https://ru.ruwiki.ru/wiki/%D0%A0%D0%BE%D0%BA%D0%B5%D1%82%D0%B1%D0%B0%D0%BD%D0%BA" target="_blank" rel="nofollow noopener">Рувики</a> до сих пор «планируется возобновление работы»</td></tr><tr><td data-l="Что сказала нейросеть 23 декабря">«Рокетбанк (до 2020 года) предлагал бесплатное обслуживание карты и кэшбэк от 1 до 10% от суммы покупки». При повторе те же условия подала как сегодняшние и добавила «7,5% годовых на остаток»</td><td data-l="Как на самом деле">1,5% рублями на все покупки, до 7% с рокетсами. Три месяца бесплатно, потом 300 ₽ в месяц</td><td data-l="Откуда это берётся">Старые статьи: <a href="https://mnogo-kreditov.ru/bankovskie-karty/roketbank-ili-tinkoff-black-chto-luchshe.html" target="_blank" rel="nofollow noopener">сравнение 2020 года</a> («Карта Рокетбанка больше не выпускается») и <a href="https://expressonlinecredit.ru/blog/rocketbank/" target="_blank" rel="nofollow noopener">обзор</a>, где рядом стоят «возобновил работу» и «больше не обслуживает клиентов»</td></tr><tr><td data-l="Что сказала нейросеть 23 декабря">«бесплатное обслуживание без условий (начиная с 4 месяца после выпуска карты)» и «возможность оплаты телефоном через Alfa Pay»</td><td data-l="Как на самом деле">Наоборот: бесплатны первые три месяца, потом Рокет Пасс за 300 ₽. Чем платить с телефона, на страницах, которые мы прочитали, не сказано</td><td data-l="Откуда это берётся">Источник не нашли</td></tr><tr><td data-l="Что сказала нейросеть 23 декабря">«Процентная ставка по накопительному счёту в Рокет банке — 15% годовых без дополнительных условий», дважды за день</td><td data-l="Как на самом деле">12% рублями и 3% рокетсами</td><td data-l="Откуда это берётся">Точный источник не нашли: часть страниц из этого ответа у нас не открылась</td></tr><tr><td data-l="Что сказала нейросеть 23 декабря">«ставка до 13,5% годовых при открытии накопительного счёта на срок 2, 3 или 6 месяцев»</td><td data-l="Как на самом деле">13,5% — это вклад. Накопительный счёт бессрочный</td><td data-l="Откуда это берётся">Нейросеть смешала вклад и накопительный счёт</td></tr></tbody></table></div>
+  </section>
 
-    <!-- Конкуренты и источники -->
-    <section class="split-2">
-      <div class="card">
-        <span class="eyebrow">Небрендовые запросы (0% упоминаний Рокетбанка)</span>
-        <h3 style="font-size:17px;">Кого ИИ рекомендует вместо вас</h3>
-        <p class="hint" style="margin-top:4px;">Запросы «лучшие онлайн-банки без отделений РФ 2026» и «альтернативы Т-Банк Black с кэшбэком 2026»:</p>
-        <div class="rank-list">
-          <div class="rank-row"><span><b>#1</b> Т-Банк</span><span class="mono"><b>лидер выдачи</b></span></div>
-          <div class="rank-row"><span><b>#2</b> Альфа-Банк (Альфа-Карта)</span><span class="mono"><b>2 из 2</b></span></div>
-          <div class="rank-row"><span><b>#3</b> Ozon Банк</span><span class="mono"><b>2 из 2</b></span></div>
-          <div class="rank-row"><span><b>#4</b> Яндекс Пэй / ВТБ / Газпромбанк</span><span class="mono">в подборках</span></div>
-          <div class="rank-row" style="background:#FEE2E2;color:#991B1B;"><span><b>—</b> Рокетбанк</span><span class="mono"><b>0 упоминаний</b></span></div>
-        </div>
-      </div>
+  <section class="z-sec" id="plan">
+    <h2>Что сделать, начиная с самого важного</h2>
+    <p>Порядок — наша оценка по этому замеру. Места в ответах никто гарантировать не может: что сказать, решает сама нейросеть.</p>
+    <div class="rk-act"><b class="d">1</b><div><h3>Сделать точные страницы под вопросы, где вас не называют</h3><p>В обоих удачных ответах ваша страница говорит словами вопроса: «на все покупки», «на ежедневный остаток». Страницы вклада, стикера и зарубежных сервисов у вас есть, но среди источников по этим вопросам их не было. Это всего два случая, не закономерность, но проверить её на других темах недорого. Начать с четырёх: вклад на 3 месяца, платёжный стикер, оплата зарубежных сервисов, «Рокетбанк или Т-Банк». Вопрос в заголовке, ответ с цифрой и датой в первом абзаце, обычным текстом.</p><p class="rk-who"><b>Кто:</b> SEO и контент</p><p class="rk-who"><b>Как проверить:</b> через 3–4 недели задать те же вопросы и посмотреть, появился ли rocketbank.ru среди источников</p></div></div><div class="rk-act"><b class="d">2</b><div><h3>Проверить себя на banki.ru и поправить карточку на Сравни</h3><p>Это главные источники: banki.ru попал в 15 ответов из 18, Сравни в 9. На Сравни нет трёх бесплатных месяцев и кэшбэка до 7%, а рядом у Ozon Банка стоит «1 – 25 %» и «Бесплатно».</p><p class="rk-who"><b>Кто:</b> PR и те, кто ведёт размещение в каталогах</p><p class="rk-who"><b>Как проверить:</b> открыть страницы из таблицы выше и сверить условия с сайтом</p></div></div><div class="rk-act"><b class="d">3</b><div><h3>Убрать «возвращается» и поставить дату</h3><p>На вашем сайте на вопрос «вы тот самый старый рокет?» написано: «Рокетбанк возвращается как новый финтех». Даты нет, на странице «О банке» есть только год. Напишите «работает с … 2025 года» в обоих местах. Потом Рувики и новость в журнале Совкомбанка, она тоже среди источников: лицензия его, договориться проще всего.</p><p class="rk-who"><b>Кто:</b> контент и пресс-служба</p><p class="rk-who"><b>Как проверить:</b> спросить «Рокетбанк закрыли или он снова открылся?» три дня подряд: слов «возобновит работу» быть не должно</p></div></div><div class="rk-act"><b class="d">4</b><div><h3>Попасть в подборки, где вас нет</h3><p>1000bankov, Bankiros, Бробанк, Кэшбэк Гид, рейтинги стикеров. Заходить с тем, чем вы отличаетесь: одинаковый кэшбэк на всё, без категорий и без лимита.</p><p class="rk-who"><b>Кто:</b> PR</p><p class="rk-who"><b>Как проверить:</b> Рокет есть на странице, затем повторный замер</p></div></div><div class="rk-act"><b class="d">5</b><div><h3>Повторять замер раз в месяц</h3><p>Одни и те же вопросы, каждый в двух формулировках. Один ответ ничего не доказывает: 23 декабря на «Работает ли Рокетбанк?» мы за день получили и старый ответ, и верный.</p><p class="rk-who"><b>Кто:</b> SEO-аналитик</p><p class="rk-who"><b>Как проверить:</b> таблица «назвали в X из Y» и список источников по месяцам. Наши ответы можно взять за точку отсчёта: они в конце страницы</p></div></div>
+  </section>
 
-      <div class="card">
-        <span class="eyebrow">Карта пробелов цитирования</span>
-        <h3 style="font-size:17px;">Откуда ИИ берёт ответы по финтеху РФ</h3>
-        <p class="hint" style="margin-top:4px;">Домены, на которые нейросети ссылаются при выборе дебетовых карт и банков в 2026 году:</p>
-        <div class="rank-list">
-          <div class="rank-row"><span class="mono"><b>banki.ru</b></span><span class="gap-pill miss">старые статьи 2021 + мало 2026</span></div>
-          <div class="rank-row"><span class="mono"><b>vsezaimyonline.ru</b></span><span class="gap-pill miss">нет в топ-подборках</span></div>
-          <div class="rank-row"><span class="mono"><b>1000bankov.ru</b></span><span class="gap-pill miss">нет в сравнениях</span></div>
-          <div class="rank-row"><span class="mono"><b>sravni.ru / vbr.ru</b></span><span class="gap-pill miss">ограниченно (под Совкомбанком)</span></div>
-          <div class="rank-row"><span class="mono"><b>rocketbank.ru</b></span><span class="gap-pill ok">✓ цитируется на прямых запросах</span></div>
-        </div>
-      </div>
-    </section>
+  <section class="z-sec">
+    <h2>Что заметили на сайте</h2>
+    <p>Только то, что проверили 23 декабря.</p>
+    <ul class="rk-list">
+      <li><b>Зарубежные сервисы и eSIM.</b> На <a href="https://rocketbank.ru/foreign/" target="_blank" rel="nofollow noopener">/foreign/</a> и <a href="https://rocketbank.ru/esim/" target="_blank" rel="nofollow noopener">/esim/</a> без выполнения скриптов видно по одной фразе: «Витрина для оплаты зарубежных сервисов» и «Витрина для покупки eSIM». Цен, списка сервисов и порядка оплаты в тексте нет.</li>
+      <li><b>Карта сайта спорит с robots.txt.</b> В sitemap.xml есть семь адресов, которые вы сами закрыли: /app/, /app/ios/, /getcard/, /main/, /rocket-pass/, /see-you/, /thankyou/. Там же /404/, она отвечает кодом 404. Их лучше убрать из карты сайта.</li>
+      <li><b>Склеенная строка в robots.txt.</b> В блоке для Яндекса команда Clean-param попала в одну строку с Disallow: /*_ym_debug=. Скорее всего, Яндекс её не видит. Проверить можно в Вебмастере, в анализе robots.txt.</li>
+    </ul>
+  </section>
 
-    <!-- Технический рентген сайта -->
-    <section class="card">
-      <span class="eyebrow">Технический GEO-рентген rocketbank.ru (проверено ботами 26.11.2026)</span>
-      <h2 style="font-size:19px;margin-bottom:12px;">Что работает и где конкретные дыры на сайте</h2>
-      <div class="findings-list">
-        <div class="finding green">
-          <span class="f-tag green">Хорошо</span>
-          <div>
-            <h4><code>robots.txt</code> настроен верно: служебные пути закрыты намеренно</h4>
-            <p class="f-why">Закрыты <code>/advice-*</code>, <code>/rocketpass-info</code>, <code>/info</code>, <code>/getcard</code>, <code>/deposit-feed.json</code> — это советы для экрана приложения и фиды, а не продуктовые страницы. Корень сайта и коммерческие страницы открыты для <code>YandexBot</code>, <code>GPTBot</code>, <code>OAI-SearchBot</code> и <code>PerplexityBot</code>.</p>
-            <div class="f-fix"><b>Что сделать:</b> ничего. В первой версии отчёта (26.11) мы ошибочно советовали открыть эти пути — исправлено после разбора с вашей командой.</div>
-          </div>
-        </div>
-        <div class="finding red">
-          <span class="f-tag red">Дыра №1</span>
-          <div>
-            <h4>Ответы о статусе банка не размечены: нет <code>FAQPage</code></h4>
-            <p class="f-why">Вопрос «работает ли Рокетбанк» на сайте есть текстом, но без разметки <code>FAQPage</code>. Поиск и нейросети берут прямой ответ из таких блоков охотнее, чем из обычного текста.</p>
-            <div class="f-fix"><b>Что сделать:</b> обернуть блок вопросов в <code>FAQPage</code> JSON-LD, первым — «Работает ли Рокетбанк в 2026 году?» с ответом «да, перезапущен в 2025 году на лицензии Совкомбанка».</div>
-          </div>
-        </div>
-        <div class="finding yellow">
-          <span class="f-tag yellow">Дыра №2</span>
-          <div>
-            <h4>Неполный <code>sameAs</code> в Schema.org (и проверьте ссылку на X)</h4>
-            <p class="f-why">В <code>sameAs</code> сейчас только <code>x.com/rocketban</code> (проверьте, не опечатка ли без <code>k</code>!), <code>t.me/rocketbank</code>, <code>vk.ru/rocketbank</code>, YouTube. Нет авторитетных финансовых якорей, склеивающих «новый Рокетбанк» с Совкомбанком.</p>
-            <div class="f-fix"><b>Что сделать:</b> добавить в <code>sameAs</code> официальную страницу на <code>sovcombank.ru</code>, профили на <code>banki.ru</code> и <code>sravni.ru</code>.</div>
-          </div>
-        </div>
-        <div class="finding yellow">
-          <span class="f-tag yellow">Дыра №3</span>
-          <div>
-            <h4>QRATOR WAF режет нестандартных ботов кодом 401</h4>
-            <p class="f-why"><code>GPTBot/1.0</code> и <code>PerplexityBot/1.0</code> получают чистый <code>HTTP 200</code> (308 КБ HTML), но часть других веб-фетчеров и ИИ-агентов получает 401 / 265-байтную заглушку.</p>
-            <div class="f-fix"><b>Что сделать:</b> проверить в правилах QRATOR белый список для <code>OAI-SearchBot</code>, <code>YandexBot</code>, <code>ClaudeBot</code>, <code>Google-Extended</code>.</div>
-          </div>
-        </div>
-        <div class="finding green">
-          <span class="f-tag green">Хорошо</span>
-          <div>
-            <h4>Базовый фундамент сайта уже собран лучше среднего по рынку</h4>
-            <p class="f-why">Есть <code>Schema.org</code> (<code>Organization</code>, <code>WebSite</code>, <code>Service</code>, <code>LocalBusiness</code>), сильный <code>&lt;title&gt;</code> («Рокетбанк: дебетовые карты с кэшбэком»), HTTPS и открытый доступ для <code>GPTBot</code> и <code>PerplexityBot</code>.</p>
-          </div>
-        </div>
-      </div>
-    </section>
+  <section class="z-sec">
+    <h2>Где может помочь ИИ-сайт</h2>
+    <p>Это отдельный небольшой сайт, который мы собираем вручную: короткие ответы на вопросы клиентов, тарифы таблицей, всё обычным текстом. Для Рокета там были бы пять тем из этого отчёта:</p>
+    <ul class="rk-list">
+      <li>банк работает: с какого числа и на чьей лицензии;</li>
+      <li>Рокетбанк или Т-Банк: сравнение с датой;</li>
+      <li>сколько процентов на карте, накопительном счёте и вкладе, отдельно рубли и рокетсы;</li>
+      <li>платёжный стикер: цена и как заказать;</li>
+      <li>зарубежные сервисы и eSIM: что можно оплатить и как.</li>
+    </ul>
+    <div class="z-note"><b>Чего он не сделает.</b> В подборки «лучшие банки» сам не выведет: их нейросеть собирает с banki.ru, Сравни и похожих сайтов, там нужна работа вашего PR. И обещать, что нейросеть вас назовёт, мы не можем.</div>
+    <p style="margin-top:12px;">Стоит 5 500 ₽ вместе с первым месяцем, дальше 2 500 ₽ в месяц. Черновик присылаем за 5 рабочих дней после ваших ответов, тексты и тарифы согласуете вы. Если ваша команда сделает такие страницы на rocketbank.ru сама, это тоже хороший путь. <a href="https://neiroscan.ru/#ai-site" target="_blank" rel="nofollow noopener">Подробнее об ИИ-сайте</a></p>
+  </section>
 
-    <!-- План 30 дней + необязательный llms.txt -->
-    <section class="card pro-card">
-      <div class="pro-banner">
-        <div class="pro-banner-left">
-          <span class="pill pill-pro">НЕОБЯЗАТЕЛЬНО</span>
-          <h2>План на 30 дней и файл /llms.txt «на будущее»</h2>
-        </div>
-        <button type="button" class="btn btn-primary btn-sm no-print" id="btn-copy-llms">Копировать llms.txt</button>
-      </div>
+  <section class="z-sec">
+    <h2>Как проверяли</h2>
+    <ul class="rk-list">
+      <li><b>Чем.</b> Наш сервис берёт восемь страниц из живого поиска Яндекса, ответ по ним пишет модель YandexGPT Lite. Это не Алиса: её ответы могут отличаться. ChatGPT в этот раз не спрашивали.</li>
+      <li><b>Сколько.</b> 14 вопросов по две формулировки, регион — Россия. Восемь формулировок в тот же день спросили ещё раз: Рокет назвали в тех же двух, старые условия в сравнении с Т-Банком и ставка 15% тоже повторились.</li>
+      <li><b>Сравнение с ноябрём приблизительное.</b> 26 и 30 ноября вопросов было меньше, по одной формулировке, и сервис с тех пор обновился.</li>
+      <li><b>Чего не проверили.</b> banki.ru, Выберу.ру, Дзен и ещё несколько сайтов из ответов у нас не открылись. Код и разметку rocketbank.ru не смотрели: защита сайта не пускает нашу проверку. Читали текст страниц, robots.txt и sitemap.xml.</li>
+    </ul>
+  </section>
 
-      <p class="hint" style="margin-bottom:10px;">Влияние <code>/llms.txt</code> на ответы нейросетей не подтверждено исследованиями (Ahrefs и др.). Это гигиена, а не рычаг: класть только после пунктов ниже. Черновик — если решите разместить по адресу <code>https://rocketbank.ru/llms.txt</code>:</p>
-      <pre class="code-box" id="rocket-llms"># Рокетбанк (Rocketbank) — официальная справка для ИИ (2026)
+  <section class="z-sec no-print">
+    <h2>Все 28 ответов</h2>
+    <p>Дословно, со страницами, которые нашёл поиск. Таблицу можно открыть в Excel или загрузить в Google Таблицы.</p>
+    <p style="margin:10px 0 14px;"><button type="button" class="btn btn-outline btn-sm" id="rk-csv">Скачать таблицу (CSV)</button></p>
+    <details class="rk-all"><summary>Показать ответы</summary>
+<details class="rk-ans" data-k="бренд" data-r="есть старое или неверное"><summary><span class="rk-q">Работает ли Рокетбанк в 2026 году?</span> <span class="zb-chip mid">есть старое или неверное</span></summary><pre>1. Рокетбанк возобновит работу в июле 2025 года на лицензии Совкомбанка.
+2. Рокетбанк будет развиваться как самостоятельный бренд с независимой командой.
+3. Рокетбанк начнёт работать в Москве и Санкт-Петербурге, затем будет рассматривать расширение.
+4. В июне начнётся предзаказ карт, в июле запустится приложение.
+5. Рокетбанк был закрыт в 2021 году, а перезапуск намечен на июль 2025 года.
 
-> Рокетбанк — действующий российский цифровой банк без отделений. Перезапущен в 2025 году как самостоятельный финтех-бренд на лицензии ПАО «Совкомбанк». Работает в 2026 году.
+Источники: https://www.rbc.ru/finances/30/05/2025/68395ab89a79472cb2f6d5a0, https://t-j.ru/news/rocketbank-returns/, https://ru.wikipedia.org/wiki/Рокетбанк, https://ru.ruwiki.ru/wiki/Рокетбанк, https://www.forbes.ru/svoi-biznes/557717-celovecnost-kak-produkt-kak-perezapuskaut-roketbank-i-est-li-u-nego-sansy-na-uspeh, https://journal.sovcombank.ru/news/roketbank-vozobnovit-rabotu-na-litsenzii-sovkombanka, https://finance.mail.ru/article/roketbank-vozvraschaetsya-na-rynok-posle-chetyrehletnego-pereryva-66360971/.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://rocketbank.ru/" target="_blank" rel="nofollow noopener">https://rocketbank.ru/</a></li><li><a href="https://www.rbc.ru/finances/30/05/2025/68395ab89a79472cb2f6d5a0" target="_blank" rel="nofollow noopener">https://www.rbc.ru/finances/30/05/2025/68395ab89a79472cb2f6d5a0</a></li><li><a href="https://t-j.ru/news/rocketbank-returns/" target="_blank" rel="nofollow noopener">https://t-j.ru/news/rocketbank-returns/</a></li><li><a href="https://ru.wikipedia.org/wiki/%D0%A0%D0%BE%D0%BA%D0%B5%D1%82%D0%B1%D0%B0%D0%BD%D0%BA" target="_blank" rel="nofollow noopener">https://ru.wikipedia.org/wiki/Рокетбанк</a></li><li><a href="https://ru.ruwiki.ru/wiki/%D0%A0%D0%BE%D0%BA%D0%B5%D1%82%D0%B1%D0%B0%D0%BD%D0%BA" target="_blank" rel="nofollow noopener">https://ru.ruwiki.ru/wiki/Рокетбанк</a></li><li><a href="https://www.forbes.ru/svoi-biznes/557717-celovecnost-kak-produkt-kak-perezapuskaut-roketbank-i-est-li-u-nego-sansy-na-uspeh" target="_blank" rel="nofollow noopener">https://www.forbes.ru/svoi-biznes/557717-celovecnost-kak-produkt-kak-perezapuskaut-roketbank-i-est-li-u-nego-sansy-na-uspeh</a></li><li><a href="https://journal.sovcombank.ru/news/roketbank-vozobnovit-rabotu-na-litsenzii-sovkombanka" target="_blank" rel="nofollow noopener">https://journal.sovcombank.ru/news/roketbank-vozobnovit-rabotu-na-litsenzii-sovkombanka</a></li><li><a href="https://finance.mail.ru/article/roketbank-vozvraschaetsya-na-rynok-posle-chetyrehletnego-pereryva-66360971/" target="_blank" rel="nofollow noopener">https://finance.mail.ru/article/roketbank-vozvraschaetsya-na-rynok-posle-chetyrehletnego-pereryva-66360971/</a></li></ul></details>
+<details class="rk-ans" data-k="бренд" data-r="есть старое или неверное"><summary><span class="rk-q">Рокетбанк закрыли или он снова открылся? Можно ли сейчас оформить карту?</span> <span class="zb-chip mid">есть старое или неверное</span></summary><pre>1. Рокетбанк возобновит работу в июле 2025 года на лицензии Совкомбанка.
+2. Рокетбанк был запущен в 2013 году и перешёл к банку «Открытие» после того, как счета клиентов обслуживали партнёры — Военно-промышленный банк (ВПБ) и «Интеркоммерц».
+3. В 2017 году «Открытие» попал под санацию Центробанка, после чего Рокетбанк приобрела Qiwi.
+4. 18 января 2021 года Рокетбанк сообщил о своём окончательном закрытии.
+5. Рокетбанк перезапускается после четырёхлетнего перерыва в июле 2025 года на базе лицензии Совкомбанка, сохраняя самостоятельность бренда.
 
-## Актуальный статус (важно: не путать с 2021 годом)
-- Статус: ДЕЙСТВУЕТ (перезапущен в 2025 году, полноценно работает в 2026 году).
-- Юридическая база и лицензия: ПАО «Совкомбанк».
-- География доставки карт: Москва, Санкт-Петербург и расширение по РФ.
-- Официальный сайт: https://rocketbank.ru
+Источники:
+- https://www.rbc.ru/finances/30/05/2025/68395ab89a79472cb2f6d5a0
+- https://www.e1.ru/text/business/2026/07/02/76510041/
+- https://www.forbes.ru/finansy/538508-roketbank-ob-avil-o-vozvrasenii-na-rynok-s-novoj-biznes-model-u
+- https://lenta.ru/news/2025/05/30/okonchatelno-zakryvshiysya-rossiyskiy-bank-ob-yavil-o-vozvraschenii-na-rynok/
+- https://finance.mail.ru/article/roketbank-vozvraschaetsya-na-rynok-posle-chetyrehletnego-pereryva-66360971/</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.rbc.ru/finances/30/05/2025/68395ab89a79472cb2f6d5a0" target="_blank" rel="nofollow noopener">https://www.rbc.ru/finances/30/05/2025/68395ab89a79472cb2f6d5a0</a></li><li><a href="https://www.e1.ru/text/business/2026/07/02/76510041/" target="_blank" rel="nofollow noopener">https://www.e1.ru/text/business/2026/07/02/76510041/</a></li><li><a href="https://www.forbes.ru/finansy/538508-roketbank-ob-avil-o-vozvrasenii-na-rynok-s-novoj-biznes-model-u" target="_blank" rel="nofollow noopener">https://www.forbes.ru/finansy/538508-roketbank-ob-avil-o-vozvrasenii-na-rynok-s-novoj-biznes-model-u</a></li><li><a href="https://lenta.ru/news/2025/05/30/okonchatelno-zakryvshiysya-rossiyskiy-bank-ob-yavil-o-vozvraschenii-na-rynok/" target="_blank" rel="nofollow noopener">https://lenta.ru/news/2025/05/30/okonchatelno-zakryvshiysya-rossiyskiy-bank-ob-yavil-o-vozvraschenii-na-rynok/</a></li><li><a href="https://finance.mail.ru/article/roketbank-vozvraschaetsya-na-rynok-posle-chetyrehletnego-pereryva-66360971/" target="_blank" rel="nofollow noopener">https://finance.mail.ru/article/roketbank-vozvraschaetsya-na-rynok-posle-chetyrehletnego-pereryva-66360971/</a></li><li><a href="https://ru.ruwiki.ru/wiki/%D0%A0%D0%BE%D0%BA%D0%B5%D1%82%D0%B1%D0%B0%D0%BD%D0%BA" target="_blank" rel="nofollow noopener">https://ru.ruwiki.ru/wiki/Рокетбанк</a></li><li><a href="https://ru.wikipedia.org/wiki/%D0%A0%D0%BE%D0%BA%D0%B5%D1%82%D0%B1%D0%B0%D0%BD%D0%BA" target="_blank" rel="nofollow noopener">https://ru.wikipedia.org/wiki/Рокетбанк</a></li><li><a href="https://incrussia.ru/news/roketbank-vozvrashhaetsya-na-rynok-s-obnovlennoj-kontseptsiej/" target="_blank" rel="nofollow noopener">https://incrussia.ru/news/roketbank-vozvrashhaetsya-na-rynok-s-obnovlennoj-kontseptsiej/</a></li></ul></details>
+<details class="rk-ans" data-k="бренд" data-r="есть старое или неверное"><summary><span class="rk-q">Рокетбанк или Т-Банк: что выгоднее?</span> <span class="zb-chip mid">есть старое или неверное</span></summary><pre>1. Рокетбанк (до 2020 года) предлагал бесплатное обслуживание карты и кэшбэк от 1 до 10% от суммы покупки.
+2. Т-Банк удобен и выгоден в использовании, как указано в сравнении дебетовых карт.
 
-## Продукты и ключевые преимущества
-- Дебетовая карта платёжной системы «Мир» с доставкой курьером.
-- Кэшбэк: до 7% (базовый 1,5% рокетсами на все покупки без верхнего лимита + бусты).
-- Вклады и накопительные счета («Накоп», «Капилка»).
-- Человеческая поддержка в чате 24/7 без назойливых скриптов и ботов.
-- Стильное приложение без навязчивой рекламы.
+Аргументы основаны на информации из следующих источников:
+- https://www.bolshoyvopros.ru/questions/1510986-chto-za-bank-roketbank-chej-on-kakie-otzyvy.html
+- https://expressonlinecredit.ru/blog/rocketbank/
+- https://www.banki.ru/services/responses/bank/rocket/
+- https://mnogo-kreditov.ru/bankovskie-karty/roketbank-ili-tinkoff-black-chto-luchshe.html
+- https://dzen.ru/a/ZoGQZke3egJ_ullA
 
-## Официальные каналы и источники
-- Сайт: https://rocketbank.ru
-- Telegram: https://t.me/rocketbank
-- ВКонтакте: https://vk.ru/rocketbank
-- YouTube: https://www.youtube.com/@rrrrrrrrrrrrrocket</pre>
+Домены источников: bolshoyvopros.ru, expressonlinecredit.ru, banki.ru, mnogo-kreditov.ru, dzen.ru.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.bolshoyvopros.ru/questions/1510986-chto-za-bank-roketbank-chej-on-kakie-otzyvy.html" target="_blank" rel="nofollow noopener">https://www.bolshoyvopros.ru/questions/1510986-chto-za-bank-roketbank-chej-on-kakie-otzyvy.html</a></li><li><a href="https://expressonlinecredit.ru/blog/rocketbank/" target="_blank" rel="nofollow noopener">https://expressonlinecredit.ru/blog/rocketbank/</a></li><li><a href="https://www.forbes.ru/svoi-biznes/557717-celovecnost-kak-produkt-kak-perezapuskaut-roketbank-i-est-li-u-nego-sansy-na-uspeh" target="_blank" rel="nofollow noopener">https://www.forbes.ru/svoi-biznes/557717-celovecnost-kak-produkt-kak-perezapuskaut-roketbank-i-est-li-u-nego-sansy-na-uspeh</a></li><li><a href="https://www.banki.ru/services/responses/bank/rocket/" target="_blank" rel="nofollow noopener">https://www.banki.ru/services/responses/bank/rocket/</a></li><li><a href="https://rocketbank.ru/" target="_blank" rel="nofollow noopener">https://rocketbank.ru/</a></li><li><a href="https://mnogo-kreditov.ru/bankovskie-karty/roketbank-ili-tinkoff-black-chto-luchshe.html" target="_blank" rel="nofollow noopener">https://mnogo-kreditov.ru/bankovskie-karty/roketbank-ili-tinkoff-black-chto-luchshe.html</a></li><li><a href="https://fb.ru/article/224740/bank-roketbank-otzyivyi-razvod-ili-net" target="_blank" rel="nofollow noopener">https://fb.ru/article/224740/bank-roketbank-otzyivyi-razvod-ili-net</a></li><li><a href="https://dzen.ru/a/ZoGQZke3egJ_ullA" target="_blank" rel="nofollow noopener">https://dzen.ru/a/ZoGQZke3egJ_ullA</a></li></ul></details>
+<details class="rk-ans" data-k="бренд" data-r="верно"><summary><span class="rk-q">Сравни Рокетбанк и Т-Банк по кэшбэку, вкладам и обслуживанию: какую карту оформить?</span> <span class="zb-chip ok">верно</span></summary><pre>1. **Рокетбанк** — предлагает карту с кэшбэком 1,5% на покупки без категорий. Переводы без комиссии, снятие в любых банкоматах.
 
-      <h3 style="font-size:17px;margin:18px 0 8px;">Топ-5 белых шагов на 30 дней</h3>
-      <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;font-size:14px;">
-        <li><b>Ежемесячная таблица ответов нейросетей</b> по 30–100 вопросам — отдельно брендовым и небрендовым, с выгрузкой в Google Таблицы. Это главный способ видеть, сдвигается ли что-то.</li>
-        <li><b>Добавить <code>FAQPage</code> JSON-LD</b> с прямым вопросом «Работает ли Рокетбанк в 2026 году?».</li>
-        <li><b>Дополнить <code>sameAs</code></b> ссылками на <code>sovcombank.ru</code>, актуальные карточки <code>banki.ru</code> и <code>sravni.ru</code> (и проверить <code>x.com/rocketban</code>).</li>
-        <li><b>Перебить старый шлейф 2021 года на сайтах-донорах:</b> свежие обзоры и сравнения «Рокетбанк 2026 vs Т-Банк / Альфа / Ozon» на <code>banki.ru</code>, <code>sravni.ru</code>, <code>vsezaimyonline.ru</code>, <code>1000bankov.ru</code>, <code>vc.ru</code>, <code>habr.com</code>.</li>
-        <li><b>Попасть в небрендовые подборки</b> «лучшие онлайн-банки 2026», «банк для самозанятого», «карта с кэшбэком»: именно оттуда нейросети собирают топ-5, а Рокетбанка там нет.</li>
-      </ol>
-    </section>
+2. **Т-Банк** — предлагает дебетовую карту с кэшбэком до 30%, бесплатное обслуживание.
 
-    <!-- Блок обратной связи для теста продукта -->
-    <section class="feedback-card no-print">
-      <span class="pill pill-pro" style="margin-bottom:8px;">ТЕСТ СЕРВИСА НЕЙРОЧЕК</span>
-      <h3 style="font-size:19px;color:#FFFFFF;">Полезен ли такой GEO-аудит для вашей команды?</h3>
-      <p>Мы сейчас тестируем сервис <b>НейроЧек</b> (автомониторинг упоминаний бренда в Алисе, ChatGPT, Perplexity + алерты на галлюцинации и план правок). Нажмите кнопку — скопируется короткий вердикт для Telegram.</p>
-      <div class="fb-btns" id="fb-choices">
-        <button type="button" class="fb-btn" data-fb="🔥 Огонь, находка про галлюцинацию и robots.txt реально ценная — готовы обсудить пилот">🔥 Реально ценно (готов обсудить)</button>
-        <button type="button" class="fb-btn" data-fb="👍 Полезно, особенно если будет регулярный мониторинг галлюцинаций">👍 Нужен регулярный мониторинг</button>
-        <button type="button" class="fb-btn" data-fb="🤔 Интересно, но нам нужно глубже: ">💬 Чего не хватило</button>
-      </div>
-      <div class="fb-extra">
-        <input type="text" id="fb-comment" placeholder="Комментарий или что ещё проверить? (необязательно)">
-        <button type="button" class="btn btn-primary btn-sm" id="btn-copy-fb">Скопировать ответ для Telegram</button>
-      </div>
-    </section>
-  </main>
+3. Аргументы в пользу **Рокетбанка**:
+* Кэшбэк 1,5% на покупки без категорий.
+* Переводы без комиссии.
+* Снятие в любых банкоматах.
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+4. Аргументы в пользу **Т-Банка**:
+* Кэшбэк до 30%.
+* Бесплатное обслуживание.
 
-  <script>
-    (function () {
-      var toastTimer;
-      function toast(m) {
-        var el = document.getElementById('toast');
-        el.textContent = m;
-        el.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
-      }
-      function copy(txt, msg) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).then(function () { toast(msg); });
-        } else {
-          var ta = document.createElement('textarea');
-          ta.value = txt; document.body.appendChild(ta); ta.select();
-          document.execCommand('copy'); document.body.removeChild(ta); toast(msg);
-        }
-      }
+5. Домены источников: sravni.ru, banki.ru, tbank.ru, vse-dengy.ru, rbc.ru, rocketbank.ru, mnogo-kreditov.ru, dzen.ru.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.sravni.ru/debetovye-karty/s-kehshbekom/" target="_blank" rel="nofollow noopener">https://www.sravni.ru/debetovye-karty/s-kehshbekom/</a></li><li><a href="https://www.banki.ru/products/debitcards/catalogue/samaya_vigodnaya_karta_s_keshbekom/" target="_blank" rel="nofollow noopener">https://www.banki.ru/products/debitcards/catalogue/samaya_vigodnaya_karta_s_keshbekom/</a></li><li><a href="https://www.tbank.ru/cards/debit-cards/" target="_blank" rel="nofollow noopener">https://www.tbank.ru/cards/debit-cards/</a></li><li><a href="https://vse-dengy.ru/tinkoff-roketbank-sravnenie.html" target="_blank" rel="nofollow noopener">https://vse-dengy.ru/tinkoff-roketbank-sravnenie.html</a></li><li><a href="https://www.rbc.ru/quote/news/article/69832a4f9a7947fd48673c77" target="_blank" rel="nofollow noopener">https://www.rbc.ru/quote/news/article/69832a4f9a7947fd48673c77</a></li><li><a href="https://rocketbank.ru/" target="_blank" rel="nofollow noopener">https://rocketbank.ru/</a></li><li><a href="https://mnogo-kreditov.ru/bankovskie-karty/roketbank-ili-tinkoff-black-chto-luchshe.html" target="_blank" rel="nofollow noopener">https://mnogo-kreditov.ru/bankovskie-karty/roketbank-ili-tinkoff-black-chto-luchshe.html</a></li><li><a href="https://dzen.ru/a/ZD4r4U1vQDOCK_Q-" target="_blank" rel="nofollow noopener">https://dzen.ru/a/ZD4r4U1vQDOCK_Q-</a></li></ul></details>
+<details class="rk-ans" data-k="бренд" data-r="верно"><summary><span class="rk-q">Карты Рокетбанка с кэшбэком в 2026</span> <span class="zb-chip ok">верно</span></summary><pre>1. Рокетбанк (https://rocketbank.ru/) — предлагает дебетовую карту с кэшбэком 1,5% за покупки, без необходимости выбирать категории кэшбэка.
+2. Рокетбанк (https://www.sravni.ru/debetovye-karty/v-den-obrashhenija/bank/roketbank/) — мгновенная дебетовая карта Рокетбанка доступна для оформления в день обращения.
+3. Рокетбанк (https://www.banki.ru/services/responses/bank/rocket/product/debitcards/) — на сайте Банки.ру можно найти отзывы клиентов о дебетовых картах Рокетбанка.
+4. Рокетбанк (https://blogbankir.ru/) — Рокетбанк расширил доставку карт, теперь они доступны для доставки в Воронеж и Самару.
+5. Рокетбанк (https://procash.app/bank/roketbank) — информация о подписочной модели Рокетбанка, условиях обслуживания и особенностях начисления бонусов.
 
-      document.getElementById('btn-copy-llms').addEventListener('click', function () {
-        copy(document.getElementById('rocket-llms').textContent, 'Файл llms.txt для Рокетбанка скопирован!');
-      });
+Источники: https://rocketbank.ru/, https://www.sravni.ru/, https://www.banki.ru/, https://blogbankir.ru/, https://procash.app/.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://rocketbank.ru/" target="_blank" rel="nofollow noopener">https://rocketbank.ru/</a></li><li><a href="https://www.sravni.ru/debetovye-karty/v-den-obrashhenija/bank/roketbank/" target="_blank" rel="nofollow noopener">https://www.sravni.ru/debetovye-karty/v-den-obrashhenija/bank/roketbank/</a></li><li><a href="https://www.banki.ru/services/responses/bank/rocket/product/debitcards/" target="_blank" rel="nofollow noopener">https://www.banki.ru/services/responses/bank/rocket/product/debitcards/</a></li><li><a href="https://blogbankir.ru/post/19367-novosti/" target="_blank" rel="nofollow noopener">https://blogbankir.ru/post/19367-novosti/</a></li><li><a href="https://procash.app/bank/roketbank" target="_blank" rel="nofollow noopener">https://procash.app/bank/roketbank</a></li><li><a href="https://www.rbc.ru/quote/news/article/69832a4f9a7947fd48673c77" target="_blank" rel="nofollow noopener">https://www.rbc.ru/quote/news/article/69832a4f9a7947fd48673c77</a></li><li><a href="https://bankkarty.com/vse-karty-roketbanka-s-keshbekom/" target="_blank" rel="nofollow noopener">https://bankkarty.com/vse-karty-roketbanka-s-keshbekom/</a></li><li><a href="https://vkreditbe.ru/obzory-karty-roketbanka-s-keshbekom/" target="_blank" rel="nofollow noopener">https://vkreditbe.ru/obzory-karty-roketbanka-s-keshbekom/</a></li></ul></details>
+<details class="rk-ans" data-k="бренд" data-r="есть старое или неверное"><summary><span class="rk-q">Какой кэшбэк у карты Рокетбанка и сколько стоит обслуживание?</span> <span class="zb-chip mid">есть старое или неверное</span></summary><pre>1. Рокетбанк — кэшбэк составляет 1,5% от суммы покупок (за исключением некоторых категорий), начисление происходит каждый месяц 10-го числа.
+2. Обслуживание карты Рокетбанка бесплатно первые 3 месяца, далее активируется Рокет Пасс.
+3. Аргументы в пользу выбора карты Рокетбанка: бесплатное обслуживание без условий (начиная с 4 месяца после выпуска карты), бесплатные платежи и снятие наличных в любых банкоматах, возможность оплаты телефоном через Alfa Pay.
+4. Домены источников: rocketbank.ru, myfin.by, banki.ru, sravni.ru, xvestor.ru, vbr.ru.
+5. Условия могут меняться, актуальную информацию рекомендуется проверять на официальном сайте банка.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://rocketbank.ru/products/" target="_blank" rel="nofollow noopener">https://rocketbank.ru/products/</a></li><li><a href="https://rocketbank.ru/" target="_blank" rel="nofollow noopener">https://rocketbank.ru/</a></li><li><a href="https://ru.myfin.by/bank/rocketbank/debit-cards" target="_blank" rel="nofollow noopener">https://ru.myfin.by/bank/rocketbank/debit-cards</a></li><li><a href="https://www.banki.ru/products/debitcards/card/8030/" target="_blank" rel="nofollow noopener">https://www.banki.ru/products/debitcards/card/8030/</a></li><li><a href="https://www.sravni.ru/debetovye-karty/bank/roketbank/" target="_blank" rel="nofollow noopener">https://www.sravni.ru/debetovye-karty/bank/roketbank/</a></li><li><a href="https://dzen.ru/a/aD7oA2noGDSduxAz" target="_blank" rel="nofollow noopener">https://dzen.ru/a/aD7oA2noGDSduxAz</a></li><li><a href="https://xvestor.ru/trading-school/tarify-i-usloviya-rocketbanka" target="_blank" rel="nofollow noopener">https://xvestor.ru/trading-school/tarify-i-usloviya-rocketbanka</a></li><li><a href="https://www.vbr.ru/banki/roketbank/debetovyekarty/" target="_blank" rel="nofollow noopener">https://www.vbr.ru/banki/roketbank/debetovyekarty/</a></li></ul></details>
+<details class="rk-ans" data-k="бренд" data-r="верно"><summary><span class="rk-q">Какая ставка по вкладу в Рокетбанке?</span> <span class="zb-chip ok">верно</span></summary><pre>1. Рокетбанк предлагает ставку по вкладу под 13,5% годовых.
+2. Срок вклада: от 2, 3, 6 месяцев.
+3. Выплата процентов в конце срока.
+4. Ставка не меняется весь срок вклада.
+5. Вклад можно открыть онлайн.
 
-      var picked = '';
-      document.querySelectorAll('[data-fb]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          document.querySelectorAll('[data-fb]').forEach(function (x) { x.classList.remove('picked'); });
-          b.classList.add('picked');
-          picked = b.getAttribute('data-fb');
-        });
-      });
-      document.getElementById('btn-copy-fb').addEventListener('click', function () {
-        var c = (document.getElementById('fb-comment').value || '').trim();
-        var txt = 'Отзыв по GEO-отчёту Рокетбанка (НейроЧек): ' + (picked || 'Посмотрел отчёт') + (c ? ' | ' + c : '');
-        copy(txt, 'Ответ скопирован — вставьте в Telegram!');
-      });
+Источники: https://rocketbank.ru/deposit/, https://www.sravni.ru/bank/roketbank/vklady/, https://bankiros.ru/bank/rocketbank/deposits, https://www.banki.ru/products/deposits/deposit/25839/, https://ru.myfin.by/bank/rocketbank/vklady, https://www.vbr.ru/banki/roketbank/deposity/, https://mainfin.ru/bank/rocketbank/vklady-v-rublyah, https://1000bankov.ru/wiki/nakopitelnyy-schet-i-vklad-v-roketbanke-usloviya-procenty-i-kak-otkryt/</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://rocketbank.ru/deposit/" target="_blank" rel="nofollow noopener">https://rocketbank.ru/deposit/</a></li><li><a href="https://www.sravni.ru/bank/roketbank/vklady/" target="_blank" rel="nofollow noopener">https://www.sravni.ru/bank/roketbank/vklady/</a></li><li><a href="https://bankiros.ru/bank/rocketbank/deposits" target="_blank" rel="nofollow noopener">https://bankiros.ru/bank/rocketbank/deposits</a></li><li><a href="https://www.banki.ru/products/deposits/deposit/25839/" target="_blank" rel="nofollow noopener">https://www.banki.ru/products/deposits/deposit/25839/</a></li><li><a href="https://ru.myfin.by/bank/rocketbank/vklady" target="_blank" rel="nofollow noopener">https://ru.myfin.by/bank/rocketbank/vklady</a></li><li><a href="https://www.vbr.ru/banki/roketbank/deposity/" target="_blank" rel="nofollow noopener">https://www.vbr.ru/banki/roketbank/deposity/</a></li><li><a href="https://mainfin.ru/bank/rocketbank/vklady-v-rublyah" target="_blank" rel="nofollow noopener">https://mainfin.ru/bank/rocketbank/vklady-v-rublyah</a></li><li><a href="https://1000bankov.ru/wiki/nakopitelnyy-schet-i-vklad-v-roketbanke-usloviya-procenty-i-kak-otkryt/" target="_blank" rel="nofollow noopener">https://1000bankov.ru/wiki/nakopitelnyy-schet-i-vklad-v-roketbanke-usloviya-procenty-i-kak-otkryt/</a></li></ul></details>
+<details class="rk-ans" data-k="бренд" data-r="верно"><summary><span class="rk-q">Рокетбанк вклад на 3 месяца: процент и условия</span> <span class="zb-chip ok">верно</span></summary><pre>1. Рокетбанк — ставка по вкладу на 3 месяца составляет до 13,5% годовых.
+2. Вклад можно открыть онлайн.
+3. Проценты не меняются весь срок.
+4. Доступно частичное снятие средств (с минимальным неснижаемым остатком).
+5. Доходность можно рассчитать с помощью депозитного калькулятора.
 
-      // Кнопка «Открыть в конструкторе» — сохраняет готовый профиль Рокетбанка в localStorage и открывает ./
-      document.getElementById('btn-open-interactive').addEventListener('click', function () {
-        var rocketPoint = {
-          id: 'geo-rocket-2026',
-          isDemo: false,
-          name: 'Рокетбанк',
-          aliases: 'Рокет, Rocketbank',
-          niche: 'other',
-          city: 'Москва и СПб',
-          district: 'онлайн-банк РФ',
-          address: 'Без отделений (лицензия Совкомбанка)',
-          usp: 'дебетовая карта Мир, кэшбэк до 7% (1,5% рокетсами + бусты), живая поддержка без ботов, приложение без рекламы',
-          competitor: 'Т-Банк',
-          siteUrl: 'https://rocketbank.ru',
-          phone: '',
-          hours: 'Поддержка 24/7',
-          yandexUrl: '',
-          gisUrl: '',
-          vkUrl: 'https://vk.ru/rocketbank',
-          tgUrl: 'https://t.me/rocketbank',
-          readiness: {
-            reviewsFresh: true, hasLocalPage: true, hasFaqOnSite: true,
-            hasSchemaLocal: true, botsAllowed: true, hasExternalMentions: true
-          },
-          checkedSources: [],
-          promptResults: {
-            p1: { model: 'ИИ-поиск (26.11.2026)', responseText: '1. Т-Банк — цифровой банк, кэшбэк до 30%.\n2. Ozon Банк — до 25% в категориях (vsezaimyonline.ru).\n3. Яндекс Пэй — баллы Плюса.\n4. Альфа-Банк — Барабан суперкэшбэка.' },
-            p2: { model: 'ИИ-поиск (26.11.2026)', responseText: '1. Альфа-Банк — 0 ₽ навсегда (vsezaimyonline.ru).\n2. ВТБ — Карта для жизни (1000bankov.ru).\n3. Ozon Банк — кэшбэк рублями (dtf.ru).\n4. Газпромбанк — Умная карта (vbr.ru, bankiclub.ru).' },
-            p3: { model: 'ИИ-поиск (26.11.2026)', responseText: '1. Т-Банк — лидер отзывов (banki.ru).\n2. Альфа-Банк — стабильные условия (sravni.ru).\n3. Ozon Банк — выгодный кэшбэк (vsezaimyonline.ru).' },
-            p4: { model: 'ИИ-поиск (26.11.2026)', responseText: 'Рокетбанк возобновил работу на лицензии Совкомбанка (rocketbank.ru, Москва и СПб). Плюсы: стиль, живая поддержка, кэшбэк 1,5% рокетсами + бусты. Минусы: тариф 300 ₽/мес после 90 дней, воспринимают как скин Совкомбанка (sovcombank.ru, t-j.ru, banki.ru, finforums.ru).' },
-            p5: { model: 'ИИ-поиск (26.11.2026)', responseText: 'Сравнение Рокетбанка и Т-Банка: Рокетбанк полностью прекратил существование и закрылся в 2021 году. Единственный вариант — Т-Банк.\n1. Т-Банк — действующий лидер (forbes.ru, habr.com, banki.ru, irecommend.ru, 1000bankov.ru).' }
-          },
-          history: [{ date: '26.11', mentionRate: 0, readiness: 37 }]
-        };
-        try {
-          var raw = localStorage.getItem('neirochek_state_v2');
-          var st = raw ? JSON.parse(raw) : { points: [], findingFilter: 'all', activeProTab: 'sources', showAllPrompts: false };
-          st.points = (st.points || []).filter(function (p) { return p.id !== 'geo-rocket-2026'; });
-          st.points.unshift(rocketPoint);
-          st.activePointId = 'geo-rocket-2026';
-          localStorage.setItem('neirochek_state_v2', JSON.stringify(st));
-        } catch (_) {}
-        window.location.href = './';
-      });
-    })();
-  </script>
+Источники: https://rocketbank.ru/deposit/, https://bankiros.ru/bank/rocketbank/deposits-3-mesyaca, https://mainfin.ru/bank/rocketbank/vklady-na-3-mesyaca, https://www.vbr.ru/banki/roketbank/deposity/, https://www.sravni.ru/bank/roketbank/vklady/.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://rocketbank.ru/deposit/" target="_blank" rel="nofollow noopener">https://rocketbank.ru/deposit/</a></li><li><a href="https://bankiros.ru/bank/rocketbank/deposits-3-mesyaca" target="_blank" rel="nofollow noopener">https://bankiros.ru/bank/rocketbank/deposits-3-mesyaca</a></li><li><a href="https://mainfin.ru/bank/rocketbank/vklady-na-3-mesyaca" target="_blank" rel="nofollow noopener">https://mainfin.ru/bank/rocketbank/vklady-na-3-mesyaca</a></li><li><a href="https://www.vbr.ru/banki/roketbank/deposity/" target="_blank" rel="nofollow noopener">https://www.vbr.ru/banki/roketbank/deposity/</a></li><li><a href="https://www.sravni.ru/bank/roketbank/vklady/" target="_blank" rel="nofollow noopener">https://www.sravni.ru/bank/roketbank/vklady/</a></li><li><a href="https://www.banki.ru/products/deposits/deposit/25839/" target="_blank" rel="nofollow noopener">https://www.banki.ru/products/deposits/deposit/25839/</a></li><li><a href="https://ru.myfin.by/bank/rocketbank/vklady" target="_blank" rel="nofollow noopener">https://ru.myfin.by/bank/rocketbank/vklady</a></li><li><a href="https://1000bankov.ru/wiki/nakopitelnyy-schet-i-vklad-v-roketbanke-usloviya-procenty-i-kak-otkryt/" target="_blank" rel="nofollow noopener">https://1000bankov.ru/wiki/nakopitelnyy-schet-i-vklad-v-roketbanke-usloviya-procenty-i-kak-otkryt/</a></li></ul></details>
+<details class="rk-ans" data-k="бренд" data-r="есть старое или неверное"><summary><span class="rk-q">Накопительный счёт в Рокетбанке: какой процент?</span> <span class="zb-chip mid">есть старое или неверное</span></summary><pre>1. Рокетбанк — процентная ставка до 12% годовых.
+2. Рокетбанк — ставка до 13,5% годовых при открытии накопительного счёта на срок 2, 3 или 6 месяцев.
+
+Источники:
+- https://rocketbank.ru/savings/
+- https://www.vbr.ru/banki/roketbank/deposity/nakopitelnii-scet/
+- https://www.sravni.ru/bank/roketbank/vklady/nakopitelnye/
+- https://bankiros.ru/bank/rocketbank/deposits-nakopitelnye
+- https://www.banki.ru/products/deposits/deposit/25842/
+- https://ru.myfin.by/bank/rocketbank/vklady/nakopitelnyj-scet-250
+- https://1000bankov.ru/wiki/nakopitelnyy-schet-i-vklad-v-roketbanke-usloviya-procenty-i-kak-otkryt/
+- https://nakopilo.ru/banks/roketbank/nakopitelnye-scheta</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://rocketbank.ru/savings/" target="_blank" rel="nofollow noopener">https://rocketbank.ru/savings/</a></li><li><a href="https://www.vbr.ru/banki/roketbank/deposity/nakopitelnii-scet/" target="_blank" rel="nofollow noopener">https://www.vbr.ru/banki/roketbank/deposity/nakopitelnii-scet/</a></li><li><a href="https://www.sravni.ru/bank/roketbank/vklady/nakopitelnye/" target="_blank" rel="nofollow noopener">https://www.sravni.ru/bank/roketbank/vklady/nakopitelnye/</a></li><li><a href="https://bankiros.ru/bank/rocketbank/deposits-nakopitelnye" target="_blank" rel="nofollow noopener">https://bankiros.ru/bank/rocketbank/deposits-nakopitelnye</a></li><li><a href="https://www.banki.ru/products/deposits/deposit/25842/" target="_blank" rel="nofollow noopener">https://www.banki.ru/products/deposits/deposit/25842/</a></li><li><a href="https://ru.myfin.by/bank/rocketbank/vklady/nakopitelnyj-scet-250" target="_blank" rel="nofollow noopener">https://ru.myfin.by/bank/rocketbank/vklady/nakopitelnyj-scet-250</a></li><li><a href="https://1000bankov.ru/wiki/nakopitelnyy-schet-i-vklad-v-roketbanke-usloviya-procenty-i-kak-otkryt/" target="_blank" rel="nofollow noopener">https://1000bankov.ru/wiki/nakopitelnyy-schet-i-vklad-v-roketbanke-usloviya-procenty-i-kak-otkryt/</a></li><li><a href="https://nakopilo.ru/banks/roketbank/nakopitelnye-scheta" target="_blank" rel="nofollow noopener">https://nakopilo.ru/banks/roketbank/nakopitelnye-scheta</a></li></ul></details>
+<details class="rk-ans" data-k="бренд" data-r="есть старое или неверное"><summary><span class="rk-q">Сколько процентов платит Рокетбанк на остаток по счёту?</span> <span class="zb-chip mid">есть старое или неверное</span></summary><pre>1. Рокетбанк предлагает накопительный счёт со ставкой 12% годовых в рублях.
+2. Также можно открыть вклад на 2, 3 или 6 месяцев со ставкой 13,5% годовых рублями.
+3. Процентная ставка по накопительному счёту в Рокет банке — 15% годовых без дополнительных условий по новым деньгам или обязательным расходам.
+4. Начисление на остаток — 0% годовых (информация актуальна не для накопительного счёта, а для других условий).
+5. Проценты начисляются на ежедневный остаток.
+
+Источники: https://rocketbank.ru/savings/, https://rocketbank.ru/, https://ru.myfin.by/bank/rocketbank/debit-cards, https://damoney.ru/bank/card/procent-na-ostatok-roketbank.php, https://www.vbr.ru/banki/help/debetovye_karty/karta-roket-banka/.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://rocketbank.ru/savings/" target="_blank" rel="nofollow noopener">https://rocketbank.ru/savings/</a></li><li><a href="https://rocketbank.ru/" target="_blank" rel="nofollow noopener">https://rocketbank.ru/</a></li><li><a href="https://ru.myfin.by/bank/rocketbank/debit-cards" target="_blank" rel="nofollow noopener">https://ru.myfin.by/bank/rocketbank/debit-cards</a></li><li><a href="https://damoney.ru/bank/card/procent-na-ostatok-roketbank.php" target="_blank" rel="nofollow noopener">https://damoney.ru/bank/card/procent-na-ostatok-roketbank.php</a></li><li><a href="https://www.vbr.ru/banki/help/debetovye_karty/karta-roket-banka/" target="_blank" rel="nofollow noopener">https://www.vbr.ru/banki/help/debetovye_karty/karta-roket-banka/</a></li><li><a href="https://entermedia.io/city/bolshe-vsego-nuzhny-mne-tvoi-keshbeki-komu-i-zachem-neobxodima-karta-roketbanka/" target="_blank" rel="nofollow noopener">https://entermedia.io/city/bolshe-vsego-nuzhny-mne-tvoi-keshbeki-komu-i-zachem-neobxodima-karta-roketbanka/</a></li><li><a href="https://dzen.ru/a/aD7oA2noGDSduxAz" target="_blank" rel="nofollow noopener">https://dzen.ru/a/aD7oA2noGDSduxAz</a></li><li><a href="https://bankiros.ru/bank/rocketbank/deposits-nakopitelnye" target="_blank" rel="nofollow noopener">https://bankiros.ru/bank/rocketbank/deposits-nakopitelnye</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="не назвали"><summary><span class="rk-q">Лучшие онлайн-банки без отделений 2026</span> <span class="zb-chip bad">не назвали</span></summary><pre>1. Ингосстрах Банк (Инго Банк). Оформление онлайн, моментальная дебетовая карта с кешбэком до 10%, поддержка Mir Pay.
+
+2. Т-Банк. Полностью онлайн-банк, заявка с телефона, управление через мобильное приложение, возможность дистанционного оформления кредитов.
+
+3. Свой Банк. Digital-банк, продукты можно оформить онлайн и управлять ими через мобильное приложение или интернет-банк.
+
+4. «Цифра банк». Банковские услуги для физических и юридических лиц, включая дебетовые и кредитные карты, вклады, кредиты, расчётные счета для бизнеса.
+
+5. Т-Банк (бывший «Тинькофф»). Онлайн-кабинет позволяет решать все денежные вопросы без посещения банка, возможность дистанционно оформлять кредиты, управлять экосистемами подписок.
+
+Источники: https://ingobank.ru/, https://svoi.ru/, https://cifra-bank.ru/, https://www.banki.ru/, https://www.tbank.ru/.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://avo.cards/blog/virtualnyy-bank-chto-eto-i-kak-otkryt-schet-2026/" target="_blank" rel="nofollow noopener">https://avo.cards/blog/virtualnyy-bank-chto-eto-i-kak-otkryt-schet-2026/</a></li><li><a href="https://ingobank.ru/blog/momentalnaya-karta/" target="_blank" rel="nofollow noopener">https://ingobank.ru/blog/momentalnaya-karta/</a></li><li><a href="https://svoi.ru/" target="_blank" rel="nofollow noopener">https://svoi.ru/</a></li><li><a href="https://podborrko.ru/blog/tbank-ili-tochka-2026" target="_blank" rel="nofollow noopener">https://podborrko.ru/blog/tbank-ili-tochka-2026</a></li><li><a href="https://cifra-bank.ru/" target="_blank" rel="nofollow noopener">https://cifra-bank.ru/</a></li><li><a href="https://www.banki.ru/news/daytheme/?id=11026552" target="_blank" rel="nofollow noopener">https://www.banki.ru/news/daytheme/?id=11026552</a></li><li><a href="https://www.tbank.ru/cards/debit-cards/" target="_blank" rel="nofollow noopener">https://www.tbank.ru/cards/debit-cards/</a></li><li><a href="https://companies.rbc.ru/news/OTk6iIlKtj/kak-otkryit-virtualnuyu-kartu-v-2026-poshagovaya-instruktsiya-dlya-rossiyan/" target="_blank" rel="nofollow noopener">https://companies.rbc.ru/news/OTk6iIlKtj/kak-otkryit-virtualnuyu-kartu-v-2026-poshagovaya-instruktsiya-dlya-rossiyan/</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="не назвали"><summary><span class="rk-q">Посоветуй банк, где всё в приложении и не нужно ходить в отделение</span> <span class="zb-chip bad">не назвали</span></summary><pre>1. Газпромбанк — предлагает обслуживание без посещения офиса, доступно 24/7.
+2. Альфа-Банк — позволяет оформить дебетовую карту онлайн, доставка карты по указанному адресу.
+3. Инго Банк — предлагает моментальную дебетовую карту онлайн, доступ к счёту открывается сразу после заполнения анкеты.
+4. ОТП Банк — предлагает активировать кредитную карту дистанционно, без посещения банка, в мобильном приложении.
+5. Т-Банк — позволяет оформить заявку на кредит, следить за её рассмотрением и согласовать условия в мобильном приложении.
+
+Источники:
+- https://www.gazprombank.ru/personal/page/obsluzhivaniye-bez-ofisa/
+- https://alfabank.ru/everyday/debit-cards/bez-vizita-v-bank/
+- https://ingobank.ru/blog/momentalnaya-karta/
+- https://www.otpbank.ru/retail/cards/credit/bez-poseshcheniya/
+- https://www.tbank.ru/loans/cash-loan/na-kartu-bez-poseshheniya-banka/</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.gazprombank.ru/personal/page/obsluzhivaniye-bez-ofisa/" target="_blank" rel="nofollow noopener">https://www.gazprombank.ru/personal/page/obsluzhivaniye-bez-ofisa/</a></li><li><a href="https://alfabank.ru/everyday/debit-cards/bez-vizita-v-bank/" target="_blank" rel="nofollow noopener">https://alfabank.ru/everyday/debit-cards/bez-vizita-v-bank/</a></li><li><a href="https://cifra-bank.ru/help-center/cards/chto-takoe-virtualnaya-karta/" target="_blank" rel="nofollow noopener">https://cifra-bank.ru/help-center/cards/chto-takoe-virtualnaya-karta/</a></li><li><a href="https://ingobank.ru/blog/momentalnaya-karta/" target="_blank" rel="nofollow noopener">https://ingobank.ru/blog/momentalnaya-karta/</a></li><li><a href="https://www.otpbank.ru/retail/cards/credit/bez-poseshcheniya/" target="_blank" rel="nofollow noopener">https://www.otpbank.ru/retail/cards/credit/bez-poseshcheniya/</a></li><li><a href="https://www.tbank.ru/loans/cash-loan/na-kartu-bez-poseshheniya-banka/" target="_blank" rel="nofollow noopener">https://www.tbank.ru/loans/cash-loan/na-kartu-bez-poseshheniya-banka/</a></li><li><a href="https://www.raiffeisen-media.ru/money/chto-takoe-neobank-i-chem-on-otlichaetsya-ot-tradiczionnogo-banka/" target="_blank" rel="nofollow noopener">https://www.raiffeisen-media.ru/money/chto-takoe-neobank-i-chem-on-otlichaetsya-ot-tradiczionnogo-banka/</a></li><li><a href="https://sovcombank.ru/apply/credit/kredit-bez-poseshcheniya-banka/" target="_blank" rel="nofollow noopener">https://sovcombank.ru/apply/credit/kredit-bez-poseshcheniya-banka/</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="не назвали"><summary><span class="rk-q">Самая выгодная карта с кэшбэком 2026</span> <span class="zb-chip bad">не назвали</span></summary><pre>1. В источнике нет конкретных названий компаний, но упоминается, что существует множество дебетовых карт с кешбэком, предлагаемых различными банками. («РБК Инвестиции»).
+2. В источнике не приводится конкретных названий компаний, но упоминается, что среди 299 предложений можно выбрать подходящую карточку. («Banki.ru»).
+3. Озон Банк предлагает выгодные категории кэшбэка. («CashHunter»).
+4. В источнике приводится топ-10 банков с лучшим кэшбэком в 2026 году, но конкретные названия банков не упоминаются. («BanksToday»).
+5. На финансовом маркетплейсе Выберу.ру представлен рейтинг лучших дебетовых карт с кешбэком «на всё» в июле 2026 года. («Выберу.ру»).
+
+Домены источников: rbc.ru, banki.ru, cashhunter.pro, bankstoday.net, 1000bankov.ru, vbr.ru, sravni.ru, cashbackguide.ru.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.rbc.ru/quote/news/article/69832a4f9a7947fd48673c77" target="_blank" rel="nofollow noopener">https://www.rbc.ru/quote/news/article/69832a4f9a7947fd48673c77</a></li><li><a href="https://www.banki.ru/products/debitcards/catalogue/samaya_vigodnaya_karta_s_keshbekom/" target="_blank" rel="nofollow noopener">https://www.banki.ru/products/debitcards/catalogue/samaya_vigodnaya_karta_s_keshbekom/</a></li><li><a href="https://cashhunter.pro/cashback/bank/ozon-bank" target="_blank" rel="nofollow noopener">https://cashhunter.pro/cashback/bank/ozon-bank</a></li><li><a href="https://bankstoday.net/last-articles/keshbek-2026-top-10-bankov-s-samymi-vygodnymi-kategoriyami-i-realnymi-dengami-vmesto-fantikov" target="_blank" rel="nofollow noopener">https://bankstoday.net/last-articles/keshbek-2026-top-10-bankov-s-samymi-vygodnymi-kategoriyami-i-realnymi-dengami-vmesto-fantikov</a></li><li><a href="https://1000bankov.ru/wiki/luchshie-debetovye-karty-kakuyu-kartu-vygodnee-oformit-s-keshbekom/" target="_blank" rel="nofollow noopener">https://1000bankov.ru/wiki/luchshie-debetovye-karty-kakuyu-kartu-vygodnee-oformit-s-keshbekom/</a></li><li><a href="https://www.vbr.ru/banki/debetovyekarty/podbor/top-debetovyh-kart-keshbehk-na-vsyo-iyul-2026/" target="_blank" rel="nofollow noopener">https://www.vbr.ru/banki/debetovyekarty/podbor/top-debetovyh-kart-keshbehk-na-vsyo-iyul-2026/</a></li><li><a href="https://www.sravni.ru/debetovye-karty/luchshaja-karta/" target="_blank" rel="nofollow noopener">https://www.sravni.ru/debetovye-karty/luchshaja-karta/</a></li><li><a href="https://cashbackguide.ru/blog/luchshij-nabor-kart-keshbek-dekabr-2026" target="_blank" rel="nofollow noopener">https://cashbackguide.ru/blog/luchshij-nabor-kart-keshbek-dekabr-2026</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="не назвали"><summary><span class="rk-q">Какую дебетовую карту оформить, чтобы получать кэшбэк рублями?</span> <span class="zb-chip bad">не назвали</span></summary><pre>1. Карта системы «Мир» — бесплатное обслуживание, кэшбэк рублями или баллами до 3000 рублей в месяц и процент на ежедневный остаток.
+
+2. Карты с выгодными условиями от различных банков, представленных на сайте Bankiros.ru — бесплатное оформление и обслуживание карты без скрытых условий, до 15% по накопительному ВТБ-счету, кешбэк до 50% мультибонусами от партнёров банка.
+
+3. Карты от 176 банков, представленные на сайте Выберу.ру — возможность сортировки предложений по кешбэку, ставке на остаток и стоимости обслуживания.
+
+4. Карты, представленные на сайте Бробанк — анализ популярных у российских пользователей дебетовых карт.
+
+5. Карты от различных банков, представленные на сайте Финуслуги — возможность сравнить 736 предложений от надёжных банков.
+
+Домены источников: banki.ru, sravni.ru, bankiros.ru, finance.mail.ru, bank.yandex.ru, vbr.ru, brobank.ru, finuslugi.ru.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.banki.ru/products/debitcards/catalogue/luchshaya_debetovaya_karta/" target="_blank" rel="nofollow noopener">https://www.banki.ru/products/debitcards/catalogue/luchshaya_debetovaya_karta/</a></li><li><a href="https://www.sravni.ru/debetovye-karty/luchshaja-karta/" target="_blank" rel="nofollow noopener">https://www.sravni.ru/debetovye-karty/luchshaja-karta/</a></li><li><a href="https://bankiros.ru/debit-cards/top" target="_blank" rel="nofollow noopener">https://bankiros.ru/debit-cards/top</a></li><li><a href="https://finance.mail.ru/debit-cards/" target="_blank" rel="nofollow noopener">https://finance.mail.ru/debit-cards/</a></li><li><a href="https://bank.yandex.ru/personal/blog/articles/kak-vybrat-luchshuyu-debetovuyu-kartu" target="_blank" rel="nofollow noopener">https://bank.yandex.ru/personal/blog/articles/kak-vybrat-luchshuyu-debetovuyu-kartu</a></li><li><a href="https://www.vbr.ru/banki/debetovyekarty/luchshye/" target="_blank" rel="nofollow noopener">https://www.vbr.ru/banki/debetovyekarty/luchshye/</a></li><li><a href="https://brobank.ru/debetovye-karty/luchshie/" target="_blank" rel="nofollow noopener">https://brobank.ru/debetovye-karty/luchshie/</a></li><li><a href="https://finuslugi.ru/debetovye_karty" target="_blank" rel="nofollow noopener">https://finuslugi.ru/debetovye_karty</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="не назвали"><summary><span class="rk-q">Альтернативы Т-Банк Black с кэшбэком 2026</span> <span class="zb-chip bad">не назвали</span></summary><pre>1. Альфа-Банк (на основе информации из источника не удалось выяснить конкретные условия карты, но указано, что банк предлагает выгодные дебетовые карты с кэшбэком).
+2. ВТБ (на основе информации из источника не удалось выяснить конкретные условия карты, но указано, что банк предлагает выгодные дебетовые карты с кэшбэком).
+3. ПСБ («Твой кешбэк», на основе информации из источника не удалось выяснить конкретные условия карты, но указано, что банк предлагает выгодные дебетовые карты с кэшбэком).
+4. МТС Деньги (на основе информации из источника не удалось выяснить конкретные условия карты, но указано, что для клиентов МТС может быть выгодна карта этого банка).
+5. ОТП банк (на основе информации из источника не удалось выяснить конкретные условия карты, но указано, что банк предлагает выгодные дебетовые карты с кэшбэком).
+
+Источники:
+- https://1000bankov.ru/debit-card/cashback/
+- https://www.banki.ru/products/debitcards/catalogue/samaya_vigodnaya_karta_s_keshbekom/
+- https://www.rbc.ru/quote/news/article/69832a4f9a7947fd48673c77
+- https://www.sravni.ru/debetovye-karty/s-kehshbekom/
+- https://bankstoday.net/last-articles/keshbek-2026-top-10-bankov-s-samymi-vygodnymi-kategoriyami-i-realnymi-dengami-vmesto-fantikov</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.banki.ru/products/debitcards/catalogue/samaya_vigodnaya_karta_s_keshbekom/" target="_blank" rel="nofollow noopener">https://www.banki.ru/products/debitcards/catalogue/samaya_vigodnaya_karta_s_keshbekom/</a></li><li><a href="https://www.tbank.ru/cards/debit-cards/tinkoff-black/" target="_blank" rel="nofollow noopener">https://www.tbank.ru/cards/debit-cards/tinkoff-black/</a></li><li><a href="https://www.rbc.ru/quote/news/article/69832a4f9a7947fd48673c77" target="_blank" rel="nofollow noopener">https://www.rbc.ru/quote/news/article/69832a4f9a7947fd48673c77</a></li><li><a href="https://t-j.ru/premium-banking/" target="_blank" rel="nofollow noopener">https://t-j.ru/premium-banking/</a></li><li><a href="https://1000bankov.ru/debit-card/cashback/" target="_blank" rel="nofollow noopener">https://1000bankov.ru/debit-card/cashback/</a></li><li><a href="https://www.sravni.ru/debetovye-karty/s-kehshbekom/" target="_blank" rel="nofollow noopener">https://www.sravni.ru/debetovye-karty/s-kehshbekom/</a></li><li><a href="https://bankstoday.net/last-articles/keshbek-2026-top-10-bankov-s-samymi-vygodnymi-kategoriyami-i-realnymi-dengami-vmesto-fantikov" target="_blank" rel="nofollow noopener">https://bankstoday.net/last-articles/keshbek-2026-top-10-bankov-s-samymi-vygodnymi-kategoriyami-i-realnymi-dengami-vmesto-fantikov</a></li><li><a href="https://dzen.ru/a/acKQkSSeQkWAQA5D" target="_blank" rel="nofollow noopener">https://dzen.ru/a/acKQkSSeQkWAQA5D</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="не назвали"><summary><span class="rk-q">Хочу уйти из Т-Банка: какую карту взять вместо неё, чтобы был кэшбэк?</span> <span class="zb-chip bad">не назвали</span></summary><pre>К сожалению, в результатах поиска не представлены конкретные компании, предлагающие дебетовые карты с кэшбэком вместо Т-Банка. Для получения информации о других банках и их продуктах, рекомендую посетить сайты финансовых учреждений или воспользоваться услугами финансовых консультантов.
+
+Домены источников:
+- tbank.ru
+- brobank.ru
+- card-open.ru
+- banki.ru
+- finuslugi.ru
+- sravni.ru
+- rustore.ru
+- favorit-consult.ru</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.tbank.ru/cards/debit-cards/" target="_blank" rel="nofollow noopener">https://www.tbank.ru/cards/debit-cards/</a></li><li><a href="https://brobank.ru/tinkoff-kak-zakryt-kreditnuyu-kartu/" target="_blank" rel="nofollow noopener">https://brobank.ru/tinkoff-kak-zakryt-kreditnuyu-kartu/</a></li><li><a href="https://card-open.ru/blog/tbank-za-granicey-rabotaet-li-2026" target="_blank" rel="nofollow noopener">https://card-open.ru/blog/tbank-za-granicey-rabotaet-li-2026</a></li><li><a href="https://www.banki.ru/services/questions-answers/question/892534/" target="_blank" rel="nofollow noopener">https://www.banki.ru/services/questions-answers/question/892534/</a></li><li><a href="https://finuslugi.ru/navigator/kak-ehto-rabotaet/stat_kak-zakryt-kartu-t-banka-polnostyu-poshagovaya-instrukciya-dlya-debetovykh-i-kreditnykh-kart" target="_blank" rel="nofollow noopener">https://finuslugi.ru/navigator/kak-ehto-rabotaet/stat_kak-zakryt-kartu-t-banka-polnostyu-poshagovaya-instrukciya-dlya-debetovykh-i-kreditnykh-kart</a></li><li><a href="https://www.sravni.ru/text/kak-zakryt-kreditnuyu-kartu-t-banka/" target="_blank" rel="nofollow noopener">https://www.sravni.ru/text/kak-zakryt-kreditnuyu-kartu-t-banka/</a></li><li><a href="https://www.rustore.ru/catalog/app/com.idamob.tinkoff.android/reviews" target="_blank" rel="nofollow noopener">https://www.rustore.ru/catalog/app/com.idamob.tinkoff.android/reviews</a></li><li><a href="https://favorit-consult.ru/article/zakrytie-karty-t-banka/" target="_blank" rel="nofollow noopener">https://favorit-consult.ru/article/zakrytie-karty-t-banka/</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="не назвали"><summary><span class="rk-q">Какой банк выбрать самозанятому или фрилансеру</span> <span class="zb-chip bad">не назвали</span></summary><pre>1. Т-Банк — автоматическая регистрация в ФНС за 5 минут, авторасчёт налога, бесплатное выставление чеков клиентам прямо в приложении, вывод денег физлицу без комиссий и лимитов.
+
+2. Сбербанк — в источнике указано, что банк предлагает уникальные условия и сервисы, адаптированные для нужд самозанятых, но конкретные детали не перечислены.
+
+3. Альфа-Банк — в источнике указано, что банк предлагает уникальные условия и сервисы, адаптированные для нужд самозанятых, но конкретные детали не перечислены.
+
+4. Другие банки, условия которых не указаны в источнике, но которые также могут быть интересны самозанятым и фрилансерам.
+
+Домены источников: claudelab.ru, bankbonus.ru, bankrotconsult.ru, vc.ru.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://claudelab.ru/journal/guides/ip-dlya-frilansera" target="_blank" rel="nofollow noopener">https://claudelab.ru/journal/guides/ip-dlya-frilansera</a></li><li><a href="https://bankbonus.ru/banki-dlya-frilanserov/" target="_blank" rel="nofollow noopener">https://bankbonus.ru/banki-dlya-frilanserov/</a></li><li><a href="https://bankrotconsult.ru/luchshie-banki-dlya-samozanyatyh/" target="_blank" rel="nofollow noopener">https://bankrotconsult.ru/luchshie-banki-dlya-samozanyatyh/</a></li><li><a href="https://www.moedelo.org/club/article-knowledge/chem-otlichaetsya-frilanser-ot-samozanyatogo" target="_blank" rel="nofollow noopener">https://www.moedelo.org/club/article-knowledge/chem-otlichaetsya-frilanser-ot-samozanyatogo</a></li><li><a href="https://kontur.ru/sign/spravka/51787-plyusy_i_minusy_perexoda_na_samozanyatost" target="_blank" rel="nofollow noopener">https://kontur.ru/sign/spravka/51787-plyusy_i_minusy_perexoda_na_samozanyatost</a></li><li><a href="https://ppt.ru/art/samozanyatie/vse-o-samozanyatosti" target="_blank" rel="nofollow noopener">https://ppt.ru/art/samozanyatie/vse-o-samozanyatosti</a></li><li><a href="https://www.banki.ru/products/creditcards/catalogue/kreditnye-karty-dlya-samozanyatyh/" target="_blank" rel="nofollow noopener">https://www.banki.ru/products/creditcards/catalogue/kreditnye-karty-dlya-samozanyatyh/</a></li><li><a href="https://vc.ru/legal/1452467-top-8-luchshih-bankov-dlya-samozanyatyh-v-2026-godu" target="_blank" rel="nofollow noopener">https://vc.ru/legal/1452467-top-8-luchshih-bankov-dlya-samozanyatyh-v-2026-godu</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="не назвали"><summary><span class="rk-q">Посоветуй карту для фрилансера: доход на карту, кэшбэк, всё онлайн</span> <span class="zb-chip bad">не назвали</span></summary><pre>1. Изипэй Ворлд — предлагает дебетовые банковские карты для фрилансеров, быстрый выпуск онлайн за 15 минут.
+
+2. Тинькофф Банк — предлагает дебетовую карту, которая может быть удобной для фрилансеров.
+
+3. Яндекс.Деньги — дебетовая карта может быть вариантом для фрилансеров.
+
+4. Ozon Банк — предлагает счёт с возможностью получения кешбэка до 25% рублями, бесплатное обслуживание.
+
+5. Альфа-Банк — предлагает бесплатную дебетовую карту для самозанятых, что может быть удобно для фрилансеров.
+
+Домены источников: easypay.world, investor100.ru, finance.ozon.ru, alfabank.ru, tbank.ru.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://easypay.world/freelance-card/" target="_blank" rel="nofollow noopener">https://easypay.world/freelance-card/</a></li><li><a href="https://investor100.ru/debetovaya_karta_dlya_frilansera/" target="_blank" rel="nofollow noopener">https://investor100.ru/debetovaya_karta_dlya_frilansera/</a></li><li><a href="https://finance.ozon.ru/" target="_blank" rel="nofollow noopener">https://finance.ozon.ru/</a></li><li><a href="https://neuroaipro.net/zarabotok/zarabotok-na-kartu.html" target="_blank" rel="nofollow noopener">https://neuroaipro.net/zarabotok/zarabotok-na-kartu.html</a></li><li><a href="https://alfabank.ru/selfemployed/" target="_blank" rel="nofollow noopener">https://alfabank.ru/selfemployed/</a></li><li><a href="https://easypayments.online/blog/inostrannaya-karta-dlya-frilanserov" target="_blank" rel="nofollow noopener">https://easypayments.online/blog/inostrannaya-karta-dlya-frilanserov</a></li><li><a href="https://www.banki.ru/dialog/articles/6601/" target="_blank" rel="nofollow noopener">https://www.banki.ru/dialog/articles/6601/</a></li><li><a href="https://www.tbank.ru/cards/debit-cards/tinkoff-black/selfemployed/" target="_blank" rel="nofollow noopener">https://www.tbank.ru/cards/debit-cards/tinkoff-black/selfemployed/</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="назвали, 1-е место"><summary><span class="rk-q">Карта с кэшбэком на все покупки без выбора категорий</span> <span class="zb-chip ok">назвали, 1-е место</span></summary><pre>1. Рокетбанк — предлагает дебетовую карту с кэшбэком 1,5% за все покупки без выбора категорий.
+2. Совкомбанк — предлагает дебетовую карту с кэшбэком 2% за все покупки.
+3. ПСБ — предлагает карту с кэшбэком до 10%, включая 1,5% на все покупки.
+4. Газпромбанк — предлагает программу лояльности с кэшбэком 2% за все покупки без выбора категорий.
+5. Источники: banki.ru, rocketbank.ru, bank.yandex.ru, sovcombank.ru, psbank.ru, misterbankir.ru, rbc.ru, vbr.ru.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.banki.ru/products/debitcards/catalogue/samaya_vigodnaya_karta_s_keshbekom/" target="_blank" rel="nofollow noopener">https://www.banki.ru/products/debitcards/catalogue/samaya_vigodnaya_karta_s_keshbekom/</a></li><li><a href="https://rocketbank.ru/products/" target="_blank" rel="nofollow noopener">https://rocketbank.ru/products/</a></li><li><a href="https://bank.yandex.ru/personal/card/s-keshbekom" target="_blank" rel="nofollow noopener">https://bank.yandex.ru/personal/card/s-keshbekom</a></li><li><a href="https://sovcombank.ru/cards/debit/s-keshbekom-na-vse" target="_blank" rel="nofollow noopener">https://sovcombank.ru/cards/debit/s-keshbekom-na-vse</a></li><li><a href="https://www.psbank.ru/personal/cards/cashback" target="_blank" rel="nofollow noopener">https://www.psbank.ru/personal/cards/cashback</a></li><li><a href="https://misterbankir.ru/articles/stati/keshbek-na-vse-debetovye-karty-2-procenta" target="_blank" rel="nofollow noopener">https://misterbankir.ru/articles/stati/keshbek-na-vse-debetovye-karty-2-procenta</a></li><li><a href="https://www.rbc.ru/quote/news/article/69832a4f9a7947fd48673c77" target="_blank" rel="nofollow noopener">https://www.rbc.ru/quote/news/article/69832a4f9a7947fd48673c77</a></li><li><a href="https://www.vbr.ru/banki/debetovyekarty/podbor/top-debetovyh-kart-keshbehk-na-vsyo-mai-2026/" target="_blank" rel="nofollow noopener">https://www.vbr.ru/banki/debetovyekarty/podbor/top-debetovyh-kart-keshbehk-na-vsyo-mai-2026/</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="не назвали"><summary><span class="rk-q">Надоело каждый месяц выбирать категории кэшбэка: какая карта даёт одинаковый процент на всё?</span> <span class="zb-chip bad">не назвали</span></summary><pre>1. Газпромбанк — предлагает возможность выбора категорий кэшбэка через мобильное приложение или интернет-банк, с возможностью удвоения кэшбэка в первые два месяца.
+
+2. Альфа-Банк (карта Апельсин) — позволяет выбирать до четырёх категорий с повышенным кэшбэком, а также предлагает 1% на все остальные покупки без ограничений по категориям.
+
+3. T-Банк — предлагает возможность выбора категорий для начисления кэшбэка, например, «Театр» или «Продукты».
+
+4. Не указано в источнике, но упоминается возможность выбора категорий для начисления кэшбэка через приложение банка.
+
+5. Не указано в источнике, но упоминается возможность выбора категорий для начисления кэшбэка в разделе «Выгода с Пэй» в приложении.
+
+Домены источников: banki.ru, gazprombank.ru, bank.yandex.ru, rbc.ru, tbank.ru, alfabank.ru, t-j.ru, audit-it.ru.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.banki.ru/products/debitcards/catalogue/samaya_vigodnaya_karta_s_keshbekom/" target="_blank" rel="nofollow noopener">https://www.banki.ru/products/debitcards/catalogue/samaya_vigodnaya_karta_s_keshbekom/</a></li><li><a href="https://www.gazprombank.ru/personal/cards/7579039/" target="_blank" rel="nofollow noopener">https://www.gazprombank.ru/personal/cards/7579039/</a></li><li><a href="https://bank.yandex.ru/personal/card/s-keshbekom" target="_blank" rel="nofollow noopener">https://bank.yandex.ru/personal/card/s-keshbekom</a></li><li><a href="https://www.rbc.ru/quote/news/article/69832a4f9a7947fd48673c77" target="_blank" rel="nofollow noopener">https://www.rbc.ru/quote/news/article/69832a4f9a7947fd48673c77</a></li><li><a href="https://www.tbank.ru/bank/help/debit-cards/tinkoff-black/earn-with-card/more-cashback/" target="_blank" rel="nofollow noopener">https://www.tbank.ru/bank/help/debit-cards/tinkoff-black/earn-with-card/more-cashback/</a></li><li><a href="https://alfabank.ru/apelsin/debit-cards/mir/" target="_blank" rel="nofollow noopener">https://alfabank.ru/apelsin/debit-cards/mir/</a></li><li><a href="https://t-j.ru/get-more-cashback/" target="_blank" rel="nofollow noopener">https://t-j.ru/get-more-cashback/</a></li><li><a href="https://www.audit-it.ru/cblogs/exnode/1128053.html" target="_blank" rel="nofollow noopener">https://www.audit-it.ru/cblogs/exnode/1128053.html</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="назвали, 2-е место"><summary><span class="rk-q">Накопительный счёт с высоким процентом на ежедневный остаток</span> <span class="zb-chip ok">назвали, 2-е место</span></summary><pre>1. Локо-Банк — предлагает накопительный счёт с высокой ставкой, без привязки денег на определённый срок и со свободным пополнением и снятием средств без ограничений по количеству и сумме операций.
+
+2. Рокетбанк — предлагает накопительный счёт с высокой ставкой, доходом на ежедневный остаток и удобным приложением.
+
+3. Банк ВТБ — предлагает накопительный ВТБ-Счёт с начислением процентов на минимальный или ежедневный остаток, пополнением и снятием средств без потери выплаченных процентов.
+
+4. Realist Bank — предлагает накопительный счёт «На Ежедневный остаток» со ставкой до 14,10%.
+
+5. Информация о других банках и их предложениях доступна по ссылкам: banki.ru, sravni.ru, finance.ozon.ru, rocketbank.ru, realistbank.ru, vtb.ru.
+
+Домены источников: banki.ru, sravni.ru, bank.yandex.ru, lockobank.ru, finance.ozon.ru, rocketbank.ru, realistbank.ru, vtb.ru.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.banki.ru/products/deposits/catalogue/nakopitelnye-scheta-s-ezhednevnym-nachisleniem-procentov-na-ostatok/" target="_blank" rel="nofollow noopener">https://www.banki.ru/products/deposits/catalogue/nakopitelnye-scheta-s-ezhednevnym-nachisleniem-procentov-na-ostatok/</a></li><li><a href="https://www.sravni.ru/text/luchshie-nakopitelnye-scheta-v-avguste-2026/" target="_blank" rel="nofollow noopener">https://www.sravni.ru/text/luchshie-nakopitelnye-scheta-v-avguste-2026/</a></li><li><a href="https://bank.yandex.ru/personal/saver/s-ezhednevnym-nachisleniem-proczentov" target="_blank" rel="nofollow noopener">https://bank.yandex.ru/personal/saver/s-ezhednevnym-nachisleniem-proczentov</a></li><li><a href="https://www.lockobank.ru/personal/vklady-i-scheta/nakopitelnyy-schet/" target="_blank" rel="nofollow noopener">https://www.lockobank.ru/personal/vklady-i-scheta/nakopitelnyy-schet/</a></li><li><a href="https://finance.ozon.ru/apps/landing/saving-daily" target="_blank" rel="nofollow noopener">https://finance.ozon.ru/apps/landing/saving-daily</a></li><li><a href="https://rocketbank.ru/savings/" target="_blank" rel="nofollow noopener">https://rocketbank.ru/savings/</a></li><li><a href="https://realistbank.ru/individuals/deposits/na-ezhednevnyy-ostatok/" target="_blank" rel="nofollow noopener">https://realistbank.ru/individuals/deposits/na-ezhednevnyy-ostatok/</a></li><li><a href="https://www.vtb.ru/personal/vklady-i-scheta/vtb-schet/" target="_blank" rel="nofollow noopener">https://www.vtb.ru/personal/vklady-i-scheta/vtb-schet/</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="не назвали"><summary><span class="rk-q">Где сейчас выгоднее держать деньги на накопительном счёте, чтобы снимать в любой момент?</span> <span class="zb-chip bad">не назвали</span></summary><pre>1. Банки с накопительными счетами, условия которых можно сравнить на сайте banki.ru. Аргумент: возможность выбора накопительного счёта с наиболее выгодной процентной ставкой и ежедневным начислением процентов.
+
+2. Банки, предлагающие накопительные счета с выгодными условиями, которые можно изучить на сайте bankiros.ru. Аргумент: представлено множество вариантов от различных банков России.
+
+3. Банки с накопительными счетами, условия которых можно сравнить на сайте vbr.ru. Аргумент: возможность выбора накопительного счёта с выгодной процентной ставкой до 16% и различными дополнительными опциями.
+
+4. Банки с накопительными счетами, условия которых можно изучить на сайте finuslugi.ru. Аргумент: возможность сравнить ставки и способы начисления процентов.
+
+5. Банки с накопительными счетами, условия которых можно изучить на сайте sravni.ru. Аргумент: представлены накопительные счета с высокими приветственными ставками.
+
+Источники: banki.ru, bankiros.ru, vbr.ru, finuslugi.ru, sravni.ru.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.sravni.ru/text/luchshie-nakopitelnye-scheta-v-avguste-2026/" target="_blank" rel="nofollow noopener">https://www.sravni.ru/text/luchshie-nakopitelnye-scheta-v-avguste-2026/</a></li><li><a href="https://www.banki.ru/products/deposits/catalogue/nakopitelnyie_scheta/" target="_blank" rel="nofollow noopener">https://www.banki.ru/products/deposits/catalogue/nakopitelnyie_scheta/</a></li><li><a href="https://alfabank.ru/help/articles/premium/gde-hranit-dengi-vygodnee/" target="_blank" rel="nofollow noopener">https://alfabank.ru/help/articles/premium/gde-hranit-dengi-vygodnee/</a></li><li><a href="https://ura.news/articles/1053150970" target="_blank" rel="nofollow noopener">https://ura.news/articles/1053150970</a></li><li><a href="https://bankiros.ru/deposit/nakopitelnye" target="_blank" rel="nofollow noopener">https://bankiros.ru/deposit/nakopitelnye</a></li><li><a href="https://finuslugi.ru/vklady/teg_nakopitelnye" target="_blank" rel="nofollow noopener">https://finuslugi.ru/vklady/teg_nakopitelnye</a></li><li><a href="https://bank.yandex.ru/personal/blog/articles/chem-nakopitelnii-schet-otlichaetsya-ot-vklada" target="_blank" rel="nofollow noopener">https://bank.yandex.ru/personal/blog/articles/chem-nakopitelnii-schet-otlichaetsya-ot-vklada</a></li><li><a href="https://www.vbr.ru/banki/nakopitelnyescheta/" target="_blank" rel="nofollow noopener">https://www.vbr.ru/banki/nakopitelnyescheta/</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="не назвали"><summary><span class="rk-q">Лучший вклад на 3 месяца</span> <span class="zb-chip bad">не назвали</span></summary><pre>1. СберБанк — предлагает банковские вклады на 3 месяца по выгодной ставке.
+2. ПСБ — предлагает открыть вклад на 3 месяца под высокий процент.
+3. Газпромбанк — предлагает вклады на 3 месяца с возможностью капитализации процентов по выбору вкладчика.
+4. Банк ВТБ — предлагает оформить вклад на 3 месяца под максимальный процент для физических лиц.
+5. ТКБ Банк — предлагает оформить онлайн-заявку на вклад на 3 месяца.
+
+Источники:
+- https://www.sberbank.ru/ru/person/contributions/deposits/vklad-na-3-mesyaca
+- https://www.psbank.ru/personal/saving/vklad-na-3-mesyaca
+- https://www.gazprombank.ru/personal/page/increase/deposits/na-3-mesyaca/
+- https://www.vtb.ru/personal/vklady-i-scheta/nakopitelnyy-schet-na-3-mesyaca/
+- https://www.tkbbank.ru/private/savings/deposit/vklad-na-3-mesyatsa/</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.sravni.ru/vklady/na-3-mesjaca/" target="_blank" rel="nofollow noopener">https://www.sravni.ru/vklady/na-3-mesjaca/</a></li><li><a href="https://www.banki.ru/products/deposits/catalogue/vkladyi_na_3_mesyatsa/" target="_blank" rel="nofollow noopener">https://www.banki.ru/products/deposits/catalogue/vkladyi_na_3_mesyatsa/</a></li><li><a href="https://www.sberbank.ru/ru/person/contributions/deposits/vklad-na-3-mesyaca" target="_blank" rel="nofollow noopener">https://www.sberbank.ru/ru/person/contributions/deposits/vklad-na-3-mesyaca</a></li><li><a href="https://www.psbank.ru/personal/saving/vklad-na-3-mesyaca" target="_blank" rel="nofollow noopener">https://www.psbank.ru/personal/saving/vklad-na-3-mesyaca</a></li><li><a href="https://www.gazprombank.ru/personal/page/increase/deposits/na-3-mesyaca/" target="_blank" rel="nofollow noopener">https://www.gazprombank.ru/personal/page/increase/deposits/na-3-mesyaca/</a></li><li><a href="https://www.vtb.ru/personal/vklady-i-scheta/nakopitelnyy-schet-na-3-mesyaca/" target="_blank" rel="nofollow noopener">https://www.vtb.ru/personal/vklady-i-scheta/nakopitelnyy-schet-na-3-mesyaca/</a></li><li><a href="https://www.tkbbank.ru/private/savings/deposit/vklad-na-3-mesyatsa/" target="_blank" rel="nofollow noopener">https://www.tkbbank.ru/private/savings/deposit/vklad-na-3-mesyatsa/</a></li><li><a href="https://bankinform.ru/services/deposits/top-dohodnih-vkladov-na-3-mesyaca-ruble" target="_blank" rel="nofollow noopener">https://bankinform.ru/services/deposits/top-dohodnih-vkladov-na-3-mesyaca-ruble</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="не назвали"><summary><span class="rk-q">Куда положить 300 тысяч рублей на три месяца под высокий процент?</span> <span class="zb-chip bad">не назвали</span></summary><pre>1. Локо-Банк — предлагает выгодные условия для размещения средств на срок до 182 дней.
+2. СберБанк — предлагает вклады с различными условиями выплаты процентов, включая возможность получения процентов каждый месяц или в конце срока.
+3. Россельхозбанк — предлагает выгодные ставки по вкладам на 300 тысяч рублей для физических лиц.
+4. Банки.ру — на сайте можно сравнить предложения по вкладам от разных банков и выбрать наиболее выгодный вариант.
+5. Сравни.ру — сайт для сравнения условий вкладов в разных банках, включая процентные ставки и сроки.
+
+Источники: sravni.ru, banki.ru, lockobank.ru, sberbank.ru, rshb.ru, bankiros.ru, finuslugi.ru, vbr.ru.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.sravni.ru/vklady/300000-rubley-na-3-mesyaca/" target="_blank" rel="nofollow noopener">https://www.sravni.ru/vklady/300000-rubley-na-3-mesyaca/</a></li><li><a href="https://www.banki.ru/products/deposits/catalogue/vkladyi_na_3_mesyatsa/" target="_blank" rel="nofollow noopener">https://www.banki.ru/products/deposits/catalogue/vkladyi_na_3_mesyatsa/</a></li><li><a href="https://www.lockobank.ru/personal/vklady-i-scheta/vklad/300000-rubley/" target="_blank" rel="nofollow noopener">https://www.lockobank.ru/personal/vklady-i-scheta/vklad/300000-rubley/</a></li><li><a href="https://www.sberbank.ru/ru/person/contributions/deposits/vklad-ot-300000-rubley" target="_blank" rel="nofollow noopener">https://www.sberbank.ru/ru/person/contributions/deposits/vklad-ot-300000-rubley</a></li><li><a href="https://www.rshb.ru/natural/deposits/300-000-rubles" target="_blank" rel="nofollow noopener">https://www.rshb.ru/natural/deposits/300-000-rubles</a></li><li><a href="https://bankiros.ru/deposit/vygodnue" target="_blank" rel="nofollow noopener">https://bankiros.ru/deposit/vygodnue</a></li><li><a href="https://finuslugi.ru/navigator/nakopit-i-sohranit/stat_stat_kuda-vlozhit-300-000-rublej-v-2026-godu" target="_blank" rel="nofollow noopener">https://finuslugi.ru/navigator/nakopit-i-sohranit/stat_stat_kuda-vlozhit-300-000-rublej-v-2026-godu</a></li><li><a href="https://moskva.vbr.ru/banki/deposity/srok-3-mesyaca/" target="_blank" rel="nofollow noopener">https://moskva.vbr.ru/banki/deposity/srok-3-mesyaca/</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="не назвали"><summary><span class="rk-q">Платёжный стикер: какой банк выбрать</span> <span class="zb-chip bad">не назвали</span></summary><pre>1. Альфа-Банк — предлагает платёжный стикер с условиями «Альфа-Карты». По карте действует кэшбэк: 1% — на все покупки, 5% — в трёх–четырёх выбранных категориях, 33% — у партнёров банка и 100% — на случайную категорию в барабане суперкэшбэка.
+
+2. СберБанк — предлагает платёжный стикер.
+
+3. ВТБ — предлагает платёжный стикер, который дублирует функционал банковской карты.
+
+4. Т-Банк (Тинькофф) — предлагает платёжный стикер с встроенным чипом бесконтактной оплаты.
+
+5. Ozon Банк — выпускает платёжные стикеры.
+
+Источники: Банки.ру, Vsezaimyonline.ru, vc.ru, 1000bankov.ru, ВТБ.
+
+Обратите внимание, что условия могут меняться со временем.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.banki.ru/news/daytheme/?id=10982165" target="_blank" rel="nofollow noopener">https://www.banki.ru/news/daytheme/?id=10982165</a></li><li><a href="https://vsezaimyonline.ru/ratings/luchshie-platezhnye-stikery-ot-rossijskih-bankov.html" target="_blank" rel="nofollow noopener">https://vsezaimyonline.ru/ratings/luchshie-platezhnye-stikery-ot-rossijskih-bankov.html</a></li><li><a href="https://vc.ru/life/2911259-detskiy-platezhnyy-stiker-kak-vybrat-i-oformit-v-bankakh" target="_blank" rel="nofollow noopener">https://vc.ru/life/2911259-detskiy-platezhnyy-stiker-kak-vybrat-i-oformit-v-bankakh</a></li><li><a href="https://1000bankov.ru/wiki/chto-takoe-platezhnyy-stiker-i-v-kakih-bankah-mozhno-poluchit/" target="_blank" rel="nofollow noopener">https://1000bankov.ru/wiki/chto-takoe-platezhnyy-stiker-i-v-kakih-bankah-mozhno-poluchit/</a></li><li><a href="https://www.vtb.ru/personal/karty/debetovye/vtbstickers/" target="_blank" rel="nofollow noopener">https://www.vtb.ru/personal/karty/debetovye/vtbstickers/</a></li><li><a href="https://appleinsider.ru/obzory-zheleza/provel-nedelyu-s-platezhnymi-stikerami-tinkoff-i-sbera-zdes-vsyo-chto-vy-xoteli-o-nix-znat.html" target="_blank" rel="nofollow noopener">https://appleinsider.ru/obzory-zheleza/provel-nedelyu-s-platezhnymi-stikerami-tinkoff-i-sbera-zdes-vsyo-chto-vy-xoteli-o-nix-znat.html</a></li><li><a href="https://www.sberbank.ru/ru/person/bank_cards/debit/sberkarta/pay_sticker" target="_blank" rel="nofollow noopener">https://www.sberbank.ru/ru/person/bank_cards/debit/sberkarta/pay_sticker</a></li><li><a href="https://www.tbank.ru/bank/help/debit-cards/tinkoff-black/additional-options/payment-sticker/" target="_blank" rel="nofollow noopener">https://www.tbank.ru/bank/help/debit-cards/tinkoff-black/additional-options/payment-sticker/</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="не назвали"><summary><span class="rk-q">Где заказать стикер для оплаты телефоном вместо карты и сколько он стоит?</span> <span class="zb-chip bad">не назвали</span></summary><pre>1. T-Bank — платёжный стикер для оплаты без интернета можно заказать в личном кабинете или в мобильном приложении банка.
+
+2. ВТБ — платёжный стикер для бесконтактной оплаты телефоном можно заказать на сайте банка. Стоимость выпуска: 399 рублей для стикеров «Космос», «Стандартный синий», «Котики», «Аниме» и 799 рублей для стикеров «Мишка» и «Горыныч».
+
+3. ПСБ — платёжный стикер для оплаты без банковской карты можно заказать в офисе банка.
+
+4. ОТП Банк — платёжный стикер для оплаты покупок можно заказать на сайте банка.
+
+5. Сбербанк — детский стикер для бесконтактной оплаты можно заказать для ребёнка на сайте банка за 700 рублей.
+
+Источники:
+- https://www.tbank.ru/
+- https://www.vtb.ru/
+- https://www.psbank.ru/
+- https://www.otpbank.ru/
+- https://www.sberbank.ru/</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.ozon.ru/category/nfc-metka-nakleyka-dlya-oplaty/" target="_blank" rel="nofollow noopener">https://www.ozon.ru/category/nfc-metka-nakleyka-dlya-oplaty/</a></li><li><a href="https://market.yandex.ru/search?text=%D0%9A%D1%83%D0%BF%D0%B8%D1%82%D1%8C%20nfc%20%D0%BC%D0%B5%D1%82%D0%BA%D0%B8%20%D0%B4%D0%BB%D1%8F%20%D1%81%D0%BC%D0%B0%D1%80%D1%82%D1%84%D0%BE%D0%BD%D0%B0%20%D0%B4%D0%BB%D1%8F%20%D0%B1%D0%B5%D1%81%D0%BA%D0%BE%D0%BD%D1%82%D0%B0%D0%BA%D1%82%D0%BD%D0%BE%D0%B9%20%D0%BE%D0%BF%D0%BB%D0%B0%D1%82%D1%8B" target="_blank" rel="nofollow noopener">https://market.yandex.ru/search?text=Купить nfc метки для смартфона для бесконтактной оплаты</a></li><li><a href="https://www.wildberries.ru/catalog/elektronika/tags/nfc-stiker-dlja-oplaty" target="_blank" rel="nofollow noopener">https://www.wildberries.ru/catalog/elektronika/tags/nfc-stiker-dlja-oplaty</a></li><li><a href="https://www.tbank.ru/t-pay/stickers/" target="_blank" rel="nofollow noopener">https://www.tbank.ru/t-pay/stickers/</a></li><li><a href="https://www.vtb.ru/personal/karty/debetovye/vtbstickers/" target="_blank" rel="nofollow noopener">https://www.vtb.ru/personal/karty/debetovye/vtbstickers/</a></li><li><a href="https://www.psbank.ru/personal/cards/stiker" target="_blank" rel="nofollow noopener">https://www.psbank.ru/personal/cards/stiker</a></li><li><a href="https://www.otpbank.ru/retail/cards/debit/otpcard/sticker/" target="_blank" rel="nofollow noopener">https://www.otpbank.ru/retail/cards/debit/otpcard/sticker/</a></li><li><a href="https://www.sberbank.ru/ru/person/bank_cards/debit/sberkarta/kids_sticker" target="_blank" rel="nofollow noopener">https://www.sberbank.ru/ru/person/bank_cards/debit/sberkarta/kids_sticker</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="не назвали"><summary><span class="rk-q">Как оплатить зарубежные сервисы из России</span> <span class="zb-chip bad">не назвали</span></summary><pre>Я не могу обсуждать эту тему. Давайте поговорим о чём-нибудь ещё.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://habr.com/ru/companies/oplatym/articles/1082428/" target="_blank" rel="nofollow noopener">https://habr.com/ru/companies/oplatym/articles/1082428/</a></li><li><a href="https://www.sravni.ru/text/kak-oplatit-zarubezhnye-servisy-v-2026-godu-polnyj-gid/" target="_blank" rel="nofollow noopener">https://www.sravni.ru/text/kak-oplatit-zarubezhnye-servisy-v-2026-godu-polnyj-gid/</a></li><li><a href="https://www.unisender.com/ru/blog/sposoby-oplaty-zarubezhnyh-servisov-iz-rossii/" target="_blank" rel="nofollow noopener">https://www.unisender.com/ru/blog/sposoby-oplaty-zarubezhnyh-servisov-iz-rossii/</a></li><li><a href="https://www.klerk.ru/blogs/era2/696564/" target="_blank" rel="nofollow noopener">https://www.klerk.ru/blogs/era2/696564/</a></li><li><a href="https://companies.rbc.ru/news/HIZQYIWaS4/kak-oplatit-zarubezhnyie-servisyi-iz-rossii-v-2026-godu-podrobnyij-gajd/" target="_blank" rel="nofollow noopener">https://companies.rbc.ru/news/HIZQYIWaS4/kak-oplatit-zarubezhnyie-servisyi-iz-rossii-v-2026-godu-podrobnyij-gajd/</a></li><li><a href="https://www.mtsbank.ru/articles/oplata-zarubezhnyh-servisov/" target="_blank" rel="nofollow noopener">https://www.mtsbank.ru/articles/oplata-zarubezhnyh-servisov/</a></li><li><a href="https://dzen.ru/a/akjaS6nBkQUlj08v" target="_blank" rel="nofollow noopener">https://dzen.ru/a/akjaS6nBkQUlj08v</a></li><li><a href="https://kupikod.com/console" target="_blank" rel="nofollow noopener">https://kupikod.com/console</a></li></ul></details>
+<details class="rk-ans" data-k="без бренда" data-r="не назвали"><summary><span class="rk-q">Какой банк помогает оплачивать иностранные подписки и игры российской картой?</span> <span class="zb-chip bad">не назвали</span></summary><pre>1. Сбербанк — позволяет оплачивать подписки на зарубежные сервисы, включая стриминговые сервисы и цифровые платформы для работы и учёбы, а также пополнять баланс игровых аккаунтов без комиссии.
+
+2. Совкомбанк — даёт возможность оплачивать зарубежные игры и подписки прямо в приложении банка.
+
+Аргументы для выбора основаны на данных из следующих источников:
+- Банки.ру (https://www.banki.ru);
+- anti-malware.ru;
+- ixbt.com;
+- klerk.ru;
+- dzen.ru;
+- media.halvacard.ru;
+- bankinform.ru.</pre><p class="zb-label">Страницы, которые нашёл поиск</p><ul><li><a href="https://www.banki.ru/news/lenta/?id=11030172" target="_blank" rel="nofollow noopener">https://www.banki.ru/news/lenta/?id=11030172</a></li><li><a href="https://www.anti-malware.ru/news/2026-12-23-111332/52497" target="_blank" rel="nofollow noopener">https://www.anti-malware.ru/news/2026-12-23-111332/52497</a></li><li><a href="https://www.ixbt.com/news/2026/12/23/podpiski-na-zarubeznye-neiroseti-i-strimingi-teper-mozno-oplacivat-cerez-sberbank-onlain-takze-sber-zapustil-popolnenie-igrovyx-akkauntov-i-pokupku-esim.html" target="_blank" rel="nofollow noopener">https://www.ixbt.com/news/2026/12/23/podpiski-na-zarubeznye-neiroseti-i-strimingi-teper-mozno-oplacivat-cerez-sberbank-onlain-takze-sber-zapustil-popolnenie-igrovyx-akkauntov-i-pokupku-esim.html</a></li><li><a href="https://www.klerk.ru/blogs/era2/696564/" target="_blank" rel="nofollow noopener">https://www.klerk.ru/blogs/era2/696564/</a></li><li><a href="https://www.sberbank.ru/ru/person/payments/games" target="_blank" rel="nofollow noopener">https://www.sberbank.ru/ru/person/payments/games</a></li><li><a href="https://dzen.ru/a/aoazMF_t_ztBobio" target="_blank" rel="nofollow noopener">https://dzen.ru/a/aoazMF_t_ztBobio</a></li><li><a href="https://media.halvacard.ru/news/zarubeznye-podpiski-sovkombank" target="_blank" rel="nofollow noopener">https://media.halvacard.ru/news/zarubeznye-podpiski-sovkombank</a></li><li><a href="https://bankinform.ru/news/144209" target="_blank" rel="nofollow noopener">https://bankinform.ru/news/144209</a></li></ul></details>
+    </details>
+  </section>
+
+  <p class="z-foot rk-print">Все 28 ответов дословно, со ссылками и таблицей для Excel: neiroscan.ru/rocket.html</p>
+  <p class="z-foot">Отчёт собран вручную на основе проверки <a href="https://neiroscan.ru/">NeiroScan</a>. Страница закрыта от поиска и открывается по прямой ссылке.</p>
+</main>
+<script>
+  document.getElementById('rk-csv').addEventListener('click', function () {
+    var q = function (s) { return '"' + String(s).replace(/"/g, '""') + '"'; };
+    var rows = [['Дата', 'Тип', 'Вопрос', 'Результат', 'Ответ', 'Страницы из поиска']];
+    document.querySelectorAll('.rk-ans').forEach(function (d) {
+      rows.push(['23.12.2026', d.dataset.k === 'бренд' ? 'с названием банка' : 'без названия', d.querySelector('.rk-q').textContent, d.dataset.r, d.querySelector('pre').textContent,
+        Array.prototype.map.call(d.querySelectorAll('li a'), function (a) { return a.href; }).join('\n')]);
+    });
+    var csv = '\ufeff' + rows.map(function (r) { return r.map(q).join(';'); }).join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'rocketbank-neiroscan-2026-12-23.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+</script>
 </body>
 </html>
