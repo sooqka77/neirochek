@@ -578,6 +578,7 @@
           <section class="card" id="part-ai">
             <span class="eyebrow">Часть 2 · Ответы нейросетей и ваш сайт</span>
             <h2 style="font-size:20px;margin-bottom:8px;">Что нейросети отвечают вашим клиентам</h2>
+            ${r.cityNote ? `<p style="margin-bottom:12px;padding:11px 14px;border-radius:10px;background:#FFF9EB;border:1px solid #F3DFA8;font-size:14.5px;">${esc(r.cityNote)}</p>` : ''}
             ${r.profile && r.profile.source === 'llm' ? `<p class="hint" style="margin-bottom:12px;"><b>Как мы поняли ваш бизнес по сайту и карточке:</b> ${esc(r.profile.what || '')}${r.profile.audienceText ? ` · клиенты: ${esc(r.profile.audienceText)}` : ''} · ${r.profile.geoScope === 'russia' ? 'работаете по всей России' : esc([r.profile.city, r.profile.geoScope === 'district' ? r.profile.district : ''].filter(Boolean).join(', '))}${(r.profile.products || []).length ? ` · главное: ${esc(r.profile.products.slice(0, 3).join(', '))}` : ''}. Вопросы ниже составлены так, как их задают ваши клиенты.</p>` : ''}
             <div class="tbl-wrap" style="margin-bottom:16px;"><table class="audit-tbl">
               <thead><tr><th>О чём вопрос</th><th>Вопрос клиента</th><th>Назвали вас?</th><th>Кого ещё назвали</th></tr></thead>

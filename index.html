@@ -35,9 +35,10 @@
       </a>
       <div class="topbar-right">
         <nav class="nav-links no-print" aria-label="Сервисы">
-          <a class="nav-link" href="https://checkgeo.ru/">Карты · CheckGeo</a>
-          <a class="nav-link active" href="./">ИИ · NeiroScan</a>
+          <a class="nav-link" href="https://checkgeo.ru/"><span class="nl-pre">Карты · </span>CheckGeo</a>
+          <a class="nav-link active" href="./"><span class="nl-pre">ИИ · </span>NeiroScan</a>
           <a class="nav-link" href="#pricing-section">Тарифы</a>
+          <a class="nav-link" href="#for-networks">Для сетей</a>
         </nav>
       </div>
     </div>
@@ -81,11 +82,24 @@
       <!-- Живой прогресс автоматической проверки -->
       <div class="scan-progress hidden no-print" id="scan-progress">
         <div class="scan-head">
-          <span id="scan-status">Запускаем проверку...</span>
+          <span id="scan-status" role="status" aria-live="polite">Запускаем проверку...</span>
           <span class="mono" id="scan-pct">0%</span>
         </div>
         <div class="scan-track"><div class="scan-fill" id="scan-fill"></div></div>
         <p class="hint" id="scan-note" style="margin-top:8px;">Находим вашу точку и задаём 5 вопросов нейросети.</p>
+      </div>
+
+      <!-- Город неясен или хотят другой: один тап вместо догадки -->
+      <div class="city-ask hidden no-print" id="city-ask" role="group" aria-labelledby="city-ask-title">
+        <p class="ca-title" id="city-ask-title">Какой город проверить?</p>
+        <p class="ca-sub" id="city-ask-sub"></p>
+        <div class="ca-chips" id="city-ask-chips"></div>
+        <form class="ca-form" id="city-ask-form">
+          <label for="city-ask-input" class="sr-only">Другой город</label>
+          <input type="text" id="city-ask-input" autocomplete="address-level2" placeholder="Другой город">
+          <button type="submit">Проверить</button>
+        </form>
+        <button type="button" class="ca-cancel" id="city-ask-cancel">Отмена</button>
       </div>
     </div>
 
@@ -180,7 +194,13 @@
           </div>
         </div>
 
-        <div id="site-audit-banner" class="hidden" style="margin-top:14px;padding:11px 14px;border-radius:10px;background:#F0FDF4;border:1px solid #BBF7D0;font-size:14px;"></div>
+        <p class="hint res-how">Индекс: 55% — ответы нейросети, 45% — готовность сайта и карточки. «Не проверено» в него не входит. В другой день нейросеть может ответить иначе.</p>
+        <div id="site-audit-banner" class="hidden"></div>
+        <div class="res-next no-print">
+          <button type="button" class="btn btn-primary" data-order-plan="Рекомендации по 1 каналу (250 ₽ · 1 точка)">Получить план исправлений — 250 ₽</button>
+          <button type="button" class="btn btn-outline" data-order-plan="Полный PRO-аудит Карты + ИИ (950 ₽ · 1 точка)">Нейросети + Карты — 950 ₽</button>
+          <button type="button" class="link-btn" data-order-plan="VIP Корпоративный мониторинг (от 5 000 ₽/мес)">Несколько филиалов?</button>
+        </div>
         <div id="hallucination-slot"></div>
       </section>
 
@@ -449,7 +469,7 @@
         </div>
       </div>
 
-      <div class="vip-box">
+      <div class="vip-box" id="for-networks">
         <div>
           <span class="vip-tag">Для сетей · от 5 000 ₽ в месяц</span>
           <h3 style="font-size:18px;">Присмотр за всеми точками каждый месяц</h3>
@@ -487,7 +507,7 @@
             <span class="eyebrow" id="order-eyebrow">Оплата отчёта</span>
             <h3 id="order-title">Заказ отчёта</h3>
           </div>
-          <button type="button" class="btn btn-outline btn-xs" id="btn-close-order">✕</button>
+          <button type="button" class="btn btn-outline btn-xs" id="btn-close-order" aria-label="Закрыть">✕</button>
         </div>
         <p class="hint" id="order-plan-label" style="margin-top:4px;font-weight:600;color:var(--ink);"></p>
         <p class="order-price" id="order-price"></p>
@@ -496,15 +516,30 @@
             <label for="ord-point">Ваша точка — ссылка на Яндекс Карты, сайт или название с городом</label>
             <input type="text" id="ord-point" required placeholder="Например: Шестерёнка, Москва или ссылка">
           </div>
+          <div class="field hidden" id="ord-card">
+            <label for="ord-yandex">Ссылка на вашу карточку в Яндекс Картах</label>
+            <input type="text" id="ord-yandex" inputmode="url" placeholder="https://yandex.ru/maps/org/...">
+            <p class="hint">Сами мы карточку не нашли. Без неё в отчёте не будет разбора Карт и отзывов.</p>
+          </div>
           <div class="field">
             <label for="ord-contact">Почта — для чека и ссылки на отчёт</label>
               <input type="email" id="ord-contact" required autocomplete="email" placeholder="name@mail.ru">
           </div>
+          <div class="hidden" id="ord-lead">
+            <div class="field">
+              <label for="ord-branches" id="ord-branches-label">Сколько филиалов и в каких городах</label>
+              <input type="text" id="ord-branches" maxlength="200">
+            </div>
+            <div class="field">
+              <label for="ord-comment">Комментарий, если хотите</label>
+              <textarea id="ord-comment" rows="2" maxlength="800"></textarea>
+            </div>
+          </div>
           <div class="btn-row" style="margin-top:14px;">
             <button type="submit" class="btn btn-dark" style="flex:1;" id="order-submit">Оплатить</button>
           </div>
-          <p class="hint" id="order-status" style="margin-top:8px;"></p>
-            <p class="hint" style="margin-top:6px;font-size:12.5px;">Нажимая «Оплатить», вы принимаете <a href="oferta.html" target="_blank">оферту</a> и <a href="privacy.html" target="_blank">политику обработки данных</a>.</p>
+          <p class="hint" id="order-status" role="status" aria-live="polite" style="margin-top:8px;"></p>
+            <p class="hint" id="order-consent" style="margin-top:6px;font-size:12.5px;">Нажимая «Оплатить», вы принимаете <a href="oferta.html" target="_blank">оферту</a> и <a href="privacy.html" target="_blank">политику обработки данных</a>.</p>
         </form>
       </div>
     </div>
@@ -521,6 +556,7 @@
   <script src="config.js"></script>
   <script src="data.js"></script>
   <script src="brand-match.js"></script>
+  <script src="cities.js"></script>
   <script src="source-presence.js"></script>
   <script src="engine.js"></script>
   <script src="app.js"></script>

@@ -217,10 +217,8 @@
 
   function parseCityFromDistrict(districtText, explicitCity) {
     if (explicitCity) return explicitCity;
-    const raw = String(districtText || '').trim();
-    if (!raw) return 'Москва';
-    const first = raw.split(/[,/]+/)[0].trim();
-    return first || 'Москва';
+    // «метро Чкаловская» — не город: берём только то, что правда город
+    return Cities.find(districtText)[0] || '';
   }
 
   function syncPointFromForm() {
@@ -284,13 +282,57 @@
     if (first && first.length >= 2 && first.length <= 40 && !/^(главная|home|index)$/i.test(first)) return first;
     try { return new URL(siteUrl).hostname.replace(/^www\./, '').split('.')[0].replace(/^./, c => c.toUpperCase()); } catch (_) { return 'Ваш бизнес'; }
   }
-  const CITY_RE = /(?:^|[^а-яё])(Москва|Москве|Санкт-Петербург|Петербург|Зеленоград|Казань|Екатеринбург|Новосибирск|Краснодар|Нижний Новгород|Самара|Ростов-на-Дону|Уфа|Сочи|Воронеж|Пермь|Тюмень|Химки|Мытищи|Одинцово|Красногорск|Балашиха|Подольск|Королёв|Люберцы)(?=$|[^а-яё])/i;
-  function cityFromText(text) {
-    const m = String(text || '').match(CITY_RE);
-    if (!m) return '';
-    const c = m[1];
-    return /^москве$/i.test(c) ? 'Москва' : /^петербург$/i.test(c) ? 'Санкт-Петербург' : c;
+  /* Город, про который правда спрашивали нейросеть. Он же — в шапке, вопросах, коде и заказе */
+  function askedCity(pt) {
+    const pf = pt.profile;
+    if (pt.scope === 'russia' || (pf && pf.geoScope === 'russia')) return '';
+    // Старые сохранённые проверки: шапка могла говорить «Казань», а вопросы были про Москву — верим вопросам
+    if (pf && !pf.cityStatus && Array.isArray(pf.prompts)) return Cities.find(pf.prompts.map(p => p.text).join('. '))[0] || pt.city || '';
+    return (pf && pf.city) || pt.city || '';
   }
+  const wholeRussia = (pt) => pt.scope === 'russia' || !!(pt.profile && pt.profile.geoScope === 'russia');
+  const needsCity = (pt) => !wholeRussia(pt) && (pt.profile && pt.profile.cityStatus ? pt.profile.cityStatus !== 'ok' : !pt.city);
+
+  /* Спрашиваем город: чипы с городами сайта, свой вариант или вся Россия. Возвращает выбор или null, если передумали */
+  let closeCityAsk = null;
+  function askCity(pt, { change = false } = {}) {
+    if (closeCityAsk) closeCityAsk(null);
+    const pf = pt.profile || {};
+    const opts = (pf.cityOptions || []).slice(0, 6);
+    const box = $('city-ask'), input = $('city-ask-input');
+    $('city-ask-title').textContent = opts.length > 1 ? 'Какой город проверить?' : 'В каком городе вы работаете?';
+    $('city-ask-sub').textContent = [pt.name, pf.what].filter(Boolean).join(' · ')
+      + (change ? '' : opts.length > 1 ? '. Городов несколько, а нейросеть в каждом отвечает по-своему.' : '. На сайте города не нашли, а без него ответы будут неточными.');
+    $('city-ask-chips').innerHTML = opts.map(c => `<button type="button" class="ca-chip" data-city="${esc(c)}">${esc(c)}</button>`).join('')
+      + '<button type="button" class="ca-chip ca-chip-soft" data-scope="russia">Вся Россия, онлайн</button>';
+    input.value = '';
+    box.classList.remove('hidden');
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => { const f = opts.length ? box.querySelector('.ca-chip') : input; if (f) f.focus({ preventScroll: true }); }, 300);
+    return new Promise(resolve => {
+      const done = (v) => { closeCityAsk = null; box.classList.add('hidden'); box.onclick = null; $('city-ask-form').onsubmit = null; resolve(v); };
+      closeCityAsk = done;
+      box.onclick = (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.scope) done({ scope: 'russia', city: '' });
+        else if (b.dataset.city) done({ scope: 'city', city: b.dataset.city });
+        else if (b.id === 'city-ask-cancel') done(null);
+      };
+      $('city-ask-form').onsubmit = (e) => { e.preventDefault(); const c = Cities.canon(input.value); if (c.length >= 2) done({ scope: 'city', city: c }); else input.focus(); };
+    });
+  }
+
+  /* Город сменили — всё, что относилось к точке в другом городе, забываем */
+  function applyCityChoice(pt, choice) {
+    pt.city = choice.city; pt.scope = choice.scope;
+    ['district', 'address', 'yandexUrl', 'gisUrl', 'phone', 'cardTitle'].forEach(k => { pt[k] = ''; });
+    pt.readiness = createBlankPoint().readiness;
+    pt.cardMatch = null; pt.cardLoaded = false; pt.yandexStrength = null; pt.unansweredSample = []; pt.napChecked = false;
+    pt.profile = null; pt.siteChecklist = null; pt.siteSummary = '';
+    populateFormFromPoint(pt);
+  }
+
   /* Нет отметок «вид занятий» — спрашиваем о главной рубрике карточки («компьютерные курсы») */
   function categoryTermFromCard(m, niche) {
     const cats = (m && m.categories) || [];
@@ -300,8 +342,10 @@
     return niche === 'kids' && !/дет|ребён|подрост/.test(t) ? `${t} для детей` : t;
   }
 
-  async function runAutomatedCheck() {
+  const RUN_LABEL = 'Проверить в ИИ <span aria-hidden="true">→</span>';
+  async function runAutomatedCheck({ choice = null } = {}) {
     if (isScanning) return;
+    if (closeCityAsk) closeCityAsk(null);
     const errEl = $('form-error');
     errEl.classList.add('hidden');
     // Главное поле — сайт; если вставили ссылку на Карты или просто название, тоже поймём
@@ -344,7 +388,8 @@
     pt.siteUrl = cleanSite;
     pt.yandexUrl = cleanYandex;
     if (mainName) pt.name = mainName;
-    if (mainCity) pt.city = mainCity;
+    if (mainCity) { pt.city = Cities.canon(mainCity); pt.scope = 'city'; }
+    if (choice) { applyCityChoice(pt, choice); cleanYandex = ''; }
     if (cleanSite) $('g-site').value = cleanSite.replace(/^https?:\/\//i, '').replace(/\/$/, '');
     if (cleanYandex) $('g-yandex').value = cleanYandex;
 
@@ -375,7 +420,7 @@
     // Шаг 1 (автоматически): параллельный рентген карточки Яндекса + 2ГИС + сайта через /api/geo/lookup
     if (api && hasGeoOrSite) {
       setProgress(true, 10, cleanYandex ? 'Читаем карточку на Яндекс Картах...' : 'Находим вашу точку на Яндекс Картах и проверяем сайт...', cleanYandex || cleanSite || pt.name);
-      try {
+      const lookup = async () => { try {
         const ctrl = new AbortController();
         const t = setTimeout(() => ctrl.abort(), 40000);
         const r = await fetch(`${api}/api/geo/lookup`, {
@@ -389,6 +434,9 @@
             district: pt.district,
             niche: pt.niche || 'default',
             siteUrl: cleanSite,
+            scope: pt.scope || '',
+            // Город неясен — сервер не гадает, а возвращает варианты: спросим человека
+            askCity: true,
             // Нейросеть читает сайт и карточку: чем занимаетесь, кому продаёте, где — и составляет вопросы клиентов
             profile: true
           })
@@ -408,7 +456,7 @@
             const sem = data.yandexCard.semantics || {};
             if (m.title && (!pt.name || data.cardMatch)) pt.name = m.title;
             pt.cardTitle = m.title || '';
-            if (m.locality && !pt.city) pt.city = m.locality;
+            if (!pt.city) pt.city = Cities.find(m.address)[0] || Cities.canon(m.locality);
             if (!pt.district) pt.district = m.metro && m.metro.name ? `метро ${m.metro.name}` : '';
             // Карточку нашёл сервер — адрес берём с неё, а не старый из формы
             if (m.address && (!pt.address || data.cardMatch)) pt.address = m.address;
@@ -502,13 +550,35 @@
           if (data.siteReport && !(data.yandexCard && data.yandexCard.ok)) {
             const rep = data.siteReport;
             if (!pt.name) pt.name = nameFromSite(rep, cleanSite);
-            if (!pt.city) pt.city = cityFromText([rep.title, rep.description, rep.textSample].join(' ')) || '';
             if (!pt.niche) pt.niche = NeiroEngine.detectNicheFromText([rep.title, rep.h1, rep.description].join(' ')) || 'other';
           }
+          // Город решает сервер один раз — берём его же для вопросов, шапки и заказа
+          if (pt.profile && pt.profile.cityStatus) pt.city = wholeRussia(pt) ? '' : pt.profile.city;
           if (summaryParts.length) pt.siteSummary = summaryParts.join(' · ');
         }
       } catch (_) {
         pt.siteSummary = `Не удалось прочитать карточку/сайт автоматически — показали разбор по ответам ИИ.`;
+      } };
+      await lookup();
+      if (needsCity(pt)) {
+        // Не угадываем город: оценка не по тому городу хуже, чем один вопрос
+        if (!pt.name) pt.name = cleanSite ? nameFromSite(null, cleanSite) : 'Ваш бизнес';
+        setProgress(false, 0);
+        btn.textContent = 'Выберите город';
+        const picked = await askCity(pt);
+        if (!picked) {
+          isScanning = false; btn.disabled = false; btn.innerHTML = RUN_LABEL;
+          $('g-site').focus();
+          return;
+        }
+        applyCityChoice(pt, picked);
+        cleanYandex = '';
+        saveState();
+        btn.textContent = 'Проверяем…';
+        setProgress(true, 14, picked.city ? `Ищем вашу точку: ${picked.city}...` : 'Готовим вопросы для всей России...', pt.name);
+        await lookup();
+        // Сервер не ответил — город всё равно тот, что выбрал человек
+        if (!pt.city) pt.city = picked.city;
       }
       doneSteps++;
       setProgress(true, (doneSteps / totalSteps) * 100, 'Карточка и сайт проверены · переходим к нейросетям...', '');
@@ -526,7 +596,6 @@
     }
 
     if (!pt.name) pt.name = cleanSite ? nameFromSite(null, cleanSite) : 'Ваш бизнес';
-    if (!pt.city) pt.city = 'Москва';
     if (!pt.niche) pt.niche = 'other';
     saveState();
     populateFormFromPoint(pt);
@@ -542,7 +611,7 @@
         method: 'POST',
         signal: ctrl.signal,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: p.text, businessName: pt.name, searchQuery: p.searchQuery, city: pt.city, scope: pt.profile ? pt.profile.geoScope : '' })
+        body: JSON.stringify({ prompt: p.text, businessName: pt.name, searchQuery: p.searchQuery, city: askedCity(pt), scope: wholeRussia(pt) ? 'russia' : (pt.profile ? pt.profile.geoScope : '') })
       });
       clearTimeout(t);
       const data = await r.json();
@@ -587,15 +656,15 @@
     }
 
     state.hasRunCheck = true;
+    pt.checkedAt = new Date().toISOString();
     saveState();
     populateFormFromPoint(pt);
+    // Полоску прячем до прокрутки: иначе страница сдвигается, и название уезжает под шапку
+    setProgress(false, 0);
     renderAll();
 
-    setProgress(true, 100, 'Готово! Результаты собраны ниже.', '');
-    setTimeout(() => setProgress(false, 0), 900);
-
     btn.disabled = false;
-    btn.innerHTML = 'Проверить в ИИ <span aria-hidden="true">→</span>';
+    btn.innerHTML = RUN_LABEL;
     isScanning = false;
 
     if (aiErrors >= 2) {
@@ -794,13 +863,14 @@
         <div class="prompt-card ${cardCls}" data-pid="${esc(p.id)}">
           <div class="prompt-top">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span class="intent-tag">#${idx + 1} · ${esc(p.intent)}</span>
+              <span class="intent-tag">#${idx + 1}${p.intent && p.intent !== p.title ? ` · ${esc(p.intent)}` : ''}</span>
               <strong style="font-size:14.5px;">${esc(p.title)}</strong>
             </div>
             ${badgeHtml}
           </div>
           <div class="prompt-q">${esc(p.text)}</div>
           ${answerPassport(saved)}
+          <p class="hint ai-self">Спросить самому в другой нейросети:</p>
           <div class="ai-btn-row">
             <button type="button" class="ai-chip ru-main" data-launch-url="${esc(p.links.yandexAi)}" data-copy-q="${esc(p.text)}">Яндекс AI (Алиса) ↗</button>
             <button type="button" class="ai-chip ru-giga" data-launch-url="${esc(p.links.gigachat)}" data-copy-q="${esc(p.text)}">GigaChat ↗</button>
@@ -954,18 +1024,21 @@
     if (!state.hasRunCheck) return;
 
     const pt = getPoint();
-    const safePt = Object.assign({}, pt, { name: pt.name || 'Ваш бизнес', city: pt.city || 'Москва' });
+    const safePt = Object.assign({}, pt, { name: pt.name || 'Ваш бизнес', city: askedCity(pt) });
     const audit = NeiroEngine.runGeoAudit(safePt);
 
     $('res-title').textContent = safePt.name;
     const addrEl = $('res-addr');
     if (addrEl) {
-      const addr = String(safePt.address || safePt.district || safePt.city || '').replace(/^Москва,\s*/, '');
+      const addr = String(safePt.address || safePt.district || '').replace(/^Москва,\s*/, '');
+      const when = pt.checkedAt ? new Date(pt.checkedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : '';
+      const asked = wholeRussia(pt) ? 'вся Россия' : safePt.city || 'город не указан';
       const cm = pt.cardMatch;
       const how = !cm ? '' : cm.source === 'site_link' ? 'Точку нашли по ссылке на вашем сайте.'
         : cm.source === 'domain' ? (cm.confidence === 'high' ? 'Точку нашли в Яндекс Картах по адресу сайта.' : `По адресу сайта в Картах ${cm.candidates.length} ${pluralRu(cm.candidates.length, 'точка', 'точки', 'точек')} — проверили ту, где больше всего отзывов.`)
         : 'Точку нашли в Картах по названию — проверьте, что это вы.';
-      addrEl.innerHTML = esc(addr) + (how ? ` <span class="found-note">${esc(how)} <button type="button" class="link-btn" data-wrong-point>Не та точка?</button></span>` : '');
+      addrEl.innerHTML = `<span class="res-meta"><b>${esc(asked)}</b> <button type="button" class="link-btn" data-change-city>Другой город</button>${when ? ` · проверка ${esc(when)}` : ''} · ${esc(audit.status.who || 'нейросеть Яндекса с поиском')}</span>`
+        + (addr ? `<span class="found-note">${esc(addr)}</span>` : '') + (how ? ` <span class="found-note">${esc(how)} <button type="button" class="link-btn" data-wrong-point>Не та точка?</button></span>` : '');
     }
     $('res-score').textContent = audit.totalScore;
     const stBadge = $('res-status');
@@ -986,9 +1059,9 @@
       : '—';
 
     $('res-kpis').innerHTML = `
-      <div class="kpi-box accent"><span class="k">Видимость в ИИ</span><span class="v">${l.mentionRate !== null ? l.mentionRate + '%' : '—'}</span><span class="kpi-note">${l.discoveryTested ? `назвали в ${l.mentionedCount} из ${l.discoveryTested} ${l.discoveryTested === 1 ? 'ответа' : 'ответов'}` : (l.discoveryFailed ? 'нейросеть не ответила' : 'ещё не проверяли')}${l.discoveryTested && l.discoveryPlanned > l.discoveryTested ? ` · получено ${l.discoveryTested} из ${l.discoveryPlanned}` : ''}</span></div>
+      <div class="kpi-box accent"><span class="k">Видимость в ИИ</span><span class="v">${l.mentionRate !== null ? l.mentionRate + '%' : '—'}</span><span class="kpi-note">${l.discoveryTested ? `назвали в ${l.mentionedCount} из ${l.discoveryTested} ${l.discoveryTested === 1 ? 'ответа' : 'ответов'} этой проверки` : (l.discoveryFailed ? 'нейросеть не ответила' : 'ещё не проверяли')}${l.discoveryTested && l.discoveryPlanned > l.discoveryTested ? ` · получено ${l.discoveryTested} из ${l.discoveryPlanned}` : ''}</span></div>
       <div class="kpi-box"><span class="k">В топ-3 ИИ</span><span class="v">${l.top3Rate !== null ? l.top3Rate + '%' : '—'}</span></div>
-      <div class="kpi-box"><span class="k">Готовность к ИИ</span><span class="v">${audit.readinessScore}/100</span></div>
+      <div class="kpi-box"><span class="k">Готовность к ИИ</span><span class="v">${audit.readinessScore}/100</span><span class="kpi-note">сайт и карточка</span></div>
       <div class="kpi-box"><span class="k">По вашему названию</span><span class="v" style="font-size:15px;padding-top:4px;">${brandText}</span></div>
     `;
 
@@ -997,8 +1070,7 @@
         return `
         <div class="pillar-row">
           <span>${esc(pl.label)}</span>
-          <div class="bar-track"></div>
-          <span class="mono" style="text-align:right;font-weight:700;color:var(--muted);white-space:nowrap;font-size:12px;justify-self:end;">не проверено</span>
+          <span class="mono pl-none">не проверено</span>
         </div>`;
       }
       const pct = Math.round((pl.score / pl.max) * 100);
@@ -1014,7 +1086,10 @@
 
     const sb = $('site-audit-banner');
     if (pt.siteSummary) {
-      sb.textContent = '✓ ' + pt.siteSummary;
+      // Зелёным — только когда всё в порядке: «не найдено» с галочкой читалось как похвала
+      const trouble = /не найден|нет главного|⚠|без ответа|Не удалось/i.test(pt.siteSummary);
+      sb.textContent = (trouble ? 'Что увидели: ' : '✓ ') + pt.siteSummary;
+      sb.classList.toggle('is-warn', trouble);
       sb.classList.remove('hidden');
     } else {
       sb.classList.add('hidden');
@@ -1109,7 +1184,7 @@
     renderDashboardOnly();
     if (state.hasRunCheck) {
       const pt = getPoint();
-      const safePt = Object.assign({}, pt, { name: pt.name || 'Ваш бизнес', city: pt.city || 'Москва' });
+      const safePt = Object.assign({}, pt, { name: pt.name || 'Ваш бизнес', city: askedCity(pt) });
       const audit = NeiroEngine.runGeoAudit(safePt);
       renderPrompts(pt, audit);
     }
@@ -1119,6 +1194,13 @@
     $('geo-form').addEventListener('submit', (e) => {
       e.preventDefault();
       runAutomatedCheck();
+    });
+
+    // «Другой город» в шапке результата: выбрали — проверяем заново уже по нему
+    document.addEventListener('click', async (e) => {
+      if (!(e.target.closest && e.target.closest('[data-change-city]')) || isScanning) return;
+      const choice = await askCity(getPoint(), { change: true });
+      if (choice) runAutomatedCheck({ choice });
     });
 
     // Синхронизация полей уточнения внутри tune-drawer
@@ -1273,10 +1355,10 @@
     // Что покупают: название, цена и что внутри — показываем в окне оплаты
     const TARIFF_INFO = {
       recs_250: { title: 'Разбор 1 канала · Нейросети', price: 250, online: true, desc: 'Все 5 ответов нейросети Яндекса целиком и с источниками, ошибки сайта, план 7 шагов и 5 вопросов маркетологу.' },
-      pro_950: { title: 'Всё под ключ · Карты + нейросети', price: 950, online: true, desc: 'Оба разбора (Карты + Яндекс + ChatGPT), разбор до 50 отзывов и конкурентов + все готовые материалы: ответы на 15 отзывов, картинка с QR-кодом, прайс, «вопросы и ответы» и код для сайта, план на 14 дней.' },
+      pro_950: { title: 'Всё под ключ · Карты + нейросети', price: 950, online: true, desc: 'Оба разбора (Карты + Яндекс + ChatGPT), разбор до 50 отзывов и конкурентов + все готовые материалы: ответы на 15 отзывов, картинка с QR-кодом, прайс, «вопросы и ответы» и код для сайта, план на 14 дней. Вставить готовое на сайт и в карточку вам нужно самим.' },
       pack_3: { title: 'Пакет на 3 точки', price: 2490, online: false, desc: '3 полных отчёта «Карты + ИИ» и сравнение филиалов.' },
       pack_10: { title: 'Пакет на 10 точек', price: 6900, online: false, desc: 'Рейтинг всех филиалов и единый план работ.' },
-      vip_5000: { title: 'Мониторинг для сетей', price: 0, online: false, desc: 'Ежемесячный замер видимости в Картах и нейросетях. Расскажите о сети — предложим пилот.' },
+      vip_5000: { title: 'Пилот для сети', price: 0, online: false, desc: 'Каждый месяц замеряем все ваши точки в Картах и нейросетях и присылаем задачи команде. Расскажите о сети, предложим, с чего начать.' },
       ai_site: { title: 'ИИ-сайт: создание и размещение', price: 5500, online: true, monthly: 2500, desc: 'Сайт, который нейросети легко читают: текст без скриптов, разметка, цены таблицей, ответы на вопросы клиентов. Размещаем у себя, добавляем в Яндекс и Bing, обновляем каждый месяц.' }
     };
 
@@ -1284,33 +1366,67 @@
     const ordBack = $('order-backdrop');
     let selectedPlan = '';
     let ordInitialPoint = '';
+    let ordOpener = null;
+    const closeOrder = () => {
+      if (ordBack.classList.contains('hidden')) return;
+      ordBack.classList.add('hidden');
+      if (ordOpener && ordOpener.focus) ordOpener.focus({ preventScroll: true });
+    };
     document.querySelectorAll('[data-order-plan]').forEach(btn => {
       btn.addEventListener('click', () => {
+        ordOpener = btn;
         selectedPlan = btn.getAttribute('data-order-plan') || '';
         const pt = getPoint();
         const tid = planToTariff(selectedPlan);
         const info = TARIFF_INFO[tid];
         const online = !!info && info.online;
+        const lead = !online;
         $('order-eyebrow').textContent = tid === 'ai_site' ? 'Заказ сайта' : online ? 'Оплата отчёта' : 'Заявка';
         const ptLbl = document.querySelector('label[for="ord-point"]');
-        if (ptLbl) ptLbl.textContent = tid === 'ai_site' ? 'Ваш сайт сейчас или название компании' : 'Ваша точка — сайт, ссылка на Яндекс Карты или название';
+        if (ptLbl) ptLbl.textContent = tid === 'ai_site' ? 'Ваш сайт сейчас или название компании' : lead ? 'Компания: название или сайт' : 'Ваша точка — сайт, ссылка на Яндекс Карты или название';
         $('order-title').textContent = info ? info.title : selectedPlan;
         $('order-plan-label').textContent = info ? info.desc : '';
         $('order-price').innerHTML = info && info.price ? `${info.price.toLocaleString('ru-RU')} ₽ <span>${info.monthly ? `создание и первый месяц · дальше ${info.monthly.toLocaleString('ru-RU')} ₽ в месяц` : online ? 'разово, без подписки · 1 точка' : ''}</span>` : '';
-        ordInitialPoint = [pt.name, pt.city, pt.yandexUrl || pt.siteUrl].filter(Boolean).join(' · ');
+        ordInitialPoint = [pt.name, lead ? '' : askedCity(pt), pt.yandexUrl || pt.siteUrl].filter(Boolean).join(' · ');
         $('ord-point').value = ordInitialPoint;
         const ordLbl = document.querySelector('label[for="ord-contact"]');
-        if (ordLbl) ordLbl.textContent = tid === 'ai_site' ? 'Почта — для чека и связи по сайту' : 'Почта — для чека и ссылки на отчёт';
-        $('order-status').textContent = tid === 'ai_site' ? 'После оплаты напишем вам на почту в течение рабочего дня и начнём делать сайт.' : online ? 'Отчёт соберётся сам и откроется после оплаты, обычно за 1–2 минуты.' : 'Ответим на почту в течение рабочего дня.';
+        if (ordLbl) ordLbl.textContent = tid === 'ai_site' ? 'Почта — для чека и связи по сайту' : lead ? 'Куда ответить: почта или Telegram' : 'Почта — для чека и ссылки на отчёт';
+        const contactEl = $('ord-contact');
+        contactEl.type = lead ? 'text' : 'email';
+        contactEl.placeholder = lead ? 'name@mail.ru или @имя' : 'name@mail.ru';
+        $('ord-lead').classList.toggle('hidden', !lead);
+        $('ord-branches').required = lead;
+        $('ord-branches-label').textContent = tid === 'vip_5000' ? 'Сколько филиалов и в каких городах' : 'Какие точки проверить: ссылки или названия с городом';
+        $('ord-branches').placeholder = tid === 'vip_5000' ? 'Например: 12, Москва и Казань' : 'Через запятую, можно начать с одной';
+        // Полный отчёт без карточки — без половины про Карты. Говорим до оплаты, а не после
+        const noCard = tid === 'pro_950' && state.hasRunCheck && !pt.cardLoaded && !pt.yandexUrl;
+        $('ord-card').classList.toggle('hidden', !noCard);
+        $('ord-yandex').value = '';
+        $('order-consent').innerHTML = lead
+          ? 'Нажимая «Оставить заявку», вы соглашаетесь с <a href="privacy.html" target="_blank">политикой обработки данных</a>.'
+          : 'Нажимая «Оплатить», вы принимаете <a href="oferta.html" target="_blank">оферту</a> и <a href="privacy.html" target="_blank">политику обработки данных</a>.';
+        $('order-status').textContent = tid === 'ai_site' ? 'После оплаты напишем вам на почту в течение рабочего дня и начнём делать сайт.' : online ? 'Отчёт соберётся сам и откроется после оплаты, обычно за 1–2 минуты.' : 'Сейчас платить не нужно. Ответим в течение рабочего дня.';
         const subBtn = $('order-submit');
         subBtn.disabled = false;
-        subBtn.textContent = online ? `Оплатить ${info.price.toLocaleString('ru-RU')} ₽` : 'Отправить заявку';
+        subBtn.textContent = online ? `Оплатить ${info.price.toLocaleString('ru-RU')} ₽` : 'Оставить заявку';
         ordBack.classList.remove('hidden');
+        setTimeout(() => (($('ord-point').value && !lead) ? contactEl : $('ord-point').value ? $('ord-branches') : $('ord-point')).focus(), 60);
         trackEvent('order_open', { plan: selectedPlan });
       });
     });
-    $('btn-close-order').addEventListener('click', () => ordBack.classList.add('hidden'));
-    ordBack.addEventListener('click', (e) => { if (e.target === ordBack) ordBack.classList.add('hidden'); });
+    $('btn-close-order').addEventListener('click', closeOrder);
+    ordBack.addEventListener('click', (e) => { if (e.target === ordBack) closeOrder(); });
+    // С клавиатуры: Esc закрывает, Tab не уходит за пределы окна
+    document.addEventListener('keydown', (e) => {
+      if (ordBack.classList.contains('hidden')) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeOrder(); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...ordBack.querySelectorAll('button, input, textarea, a[href]')].filter(x => !x.disabled && x.offsetParent);
+      const first = f[0], last = f[f.length - 1];
+      if (!ordBack.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
     // Ссылка из отчёта «Заказать ИИ-сайт» (?plan=ai-site) сразу открывает окно оплаты
     if (new URLSearchParams(location.search).get('plan') === 'ai-site') {
       const aiBtn = document.querySelector('[data-order-plan^="ИИ-сайт"]');
@@ -1333,16 +1449,24 @@
         $('ord-point').focus();
         return;
       }
+      if (!online && !/^[^\s@]+@[^\s@]+\.[^\s@]+$|^@[a-z0-9_]{4,32}$|t\.me\/\+?[a-z0-9_-]{4,}/i.test(contact) && contact.replace(/\D/g, '').length < 10) {
+        stEl.textContent = 'Проверьте почту или Telegram: иначе мы не сможем ответить.';
+        $('ord-contact').focus();
+        return;
+      }
       const userEdited = Boolean(pointName && pointName !== ordInitialPoint);
       const yMatch = pointName.match(/https?:\/\/[^\s]*yandex\.[a-z]+\/[^\s,]+/i);
       const urlMatch = pointName.match(/https?:\/\/(?![^\s]*yandex\.)[^\s,]+/i);
-      const bareDom = !yMatch && !urlMatch ? pointName.match(/\b([a-z0-9][a-z0-9-]*\.(?:ru|рф|com|org|net|io|pro|su|moscow|spb\.ru))(?:\/[^\s,]*)?/i) : null;
+      const bareDom = !yMatch && !urlMatch ? pointName.match(/(?:^|[\s,(])([a-zа-яё0-9][a-zа-яё0-9.-]*\.(?:ru|рф|com|org|net|io|pro|su|moscow))(?:\/[^\s,]*)?/i) : null;
       const parsedYandex = yMatch ? yMatch[0] : '';
-      const parsedSite = urlMatch ? urlMatch[0] : (bareDom ? 'https://' + bareDom[0] : '');
+      const parsedSite = urlMatch ? urlMatch[0] : (bareDom ? 'https://' + bareDom[1] : '');
+      const cardUrl = ($('ord-yandex').value || '').trim().replace(/^(?!https?:\/\/)(?=\S)/i, 'https://');
       const payloadInput = userEdited
         ? {
             name: (parsedYandex || parsedSite) ? '' : pointName,
-            city: '',
+            // Человек вписал город в строку — отчёт будет про него
+            city: Cities.find(pointName.replace(/https?:\/\/\S+/g, ' '))[0] || '',
+            scope: '',
             district: '',
             niche: 'other',
             usp: '',
@@ -1353,7 +1477,8 @@
           }
         : {
             name: pt.name || ((parsedYandex || parsedSite) ? '' : pointName),
-            city: pt.city || '',
+            city: askedCity(pt),
+            scope: wholeRussia(pt) ? 'russia' : askedCity(pt) ? 'city' : '',
             district: pt.district || '',
             niche: pt.niche || 'other',
             usp: pt.usp || '',
@@ -1363,9 +1488,11 @@
             phone: pt.phone || ''
           };
 
+      if (cardUrl && /yandex\./i.test(cardUrl)) payloadInput.yandexUrl = cardUrl;
+
       const restoreBtn = () => {
         subBtn.disabled = false;
-        subBtn.textContent = online ? `Оплатить ${info.price.toLocaleString('ru-RU')} ₽` : 'Отправить заявку';
+        subBtn.textContent = online ? `Оплатить ${info.price.toLocaleString('ru-RU')} ₽` : 'Оставить заявку';
       };
       subBtn.disabled = true;
       subBtn.textContent = online ? 'Переходим к оплате...' : 'Отправляем...';
@@ -1380,6 +1507,7 @@
               tariffId,
               contact,
               email: contact,
+              ...(online ? {} : { lead: { branches: $('ord-branches').value.trim(), comment: $('ord-comment').value.trim() } }),
               input: payloadInput
             })
           });
@@ -1399,8 +1527,8 @@
             restoreBtn();
             stEl.textContent = online
               ? 'Заказ сохранён, но платёжный шлюз временно не ответил — попробуйте ещё раз через минуту или напишите на hello@checkgeo.ru.'
-              : '✓ Заявка принята! Напишем на указанную почту в течение рабочего дня.';
-            if (!online) setTimeout(() => ordBack.classList.add('hidden'), 2000);
+              : `✓ Заявка у нас. Ответим в течение рабочего дня: ${contact}.`;
+            if (!online) { subBtn.disabled = true; subBtn.textContent = 'Заявка отправлена'; $('ord-comment').value = ''; }
             return;
           }
         } catch (_) {

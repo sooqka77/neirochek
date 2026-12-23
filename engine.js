@@ -28,7 +28,7 @@
 
   function buildPromptMatrix(point) {
     const niche = NeiroData.NICHES[point.niche] || NeiroData.NICHES.other;
-    const city = (point.city || 'Москва').trim();
+    const city = (point.city || 'Россия').trim();
     // Район неизвестен (дали только сайт) — спрашиваем про город целиком, без выдуманного района
     const district = (point.district || '§D§').trim();
     const name = (point.name || 'Моя компания').trim();
@@ -480,11 +480,6 @@
           if (an.position && an.position <= 3) top3Count++;
         } else if (an.citedOnly) citedOnlyCount++;
       }
-      if (!isDirectBrandCheck) {
-        for (const c of an.competitors) {
-          competitorCounts[c] = (competitorCounts[c] || 0) + 1;
-        }
-      }
       for (const d of an.domains) {
         domainCounts[d] = (domainCounts[d] || 0) + 1;
       }
@@ -492,6 +487,13 @@
         hallucinations.push({ promptTitle: p.title, model: entry.model || 'ИИ', flag: h });
       }
     }
+
+    // «Школа робототехники «Айтишкино»» и «Айтишкино» в разных ответах — одна компания
+    const compAnswers = Object.values(perPromptAnalysis).filter(a => !a.isDirectBrandCheck);
+    BrandMatch.unifyCompanies(compAnswers.map(a => a.competitors)).forEach((names, i) => {
+      compAnswers[i].competitors = names;
+      for (const c of names) competitorCounts[c] = (competitorCounts[c] || 0) + 1;
+    });
 
     const mentionRate = discoveryTested > 0 ? Math.round((mentionedCount / discoveryTested) * 100) : null;
     const top3Rate = discoveryTested > 0 ? Math.round((top3Count / discoveryTested) * 100) : null;
@@ -513,13 +515,13 @@
       const m = mentionedCount;
       const models = Array.from(new Set(Object.values(promptResults).filter(e => e && e.responseText).map(e => String(e.model || ''))));
       const isGpt = (x) => /chatgpt|gpt-?4|gpt-?5|openai/i.test(x);
-      const who = models.some(isGpt) && models.some(x => !isGpt(x)) ? 'отвечали Яндекс и ChatGPT'
-        : models.some(isGpt) ? 'отвечал ChatGPT' : 'отвечала нейросеть Яндекса с поиском';
+      const who = models.some(isGpt) && models.some(x => !isGpt(x)) ? 'Яндекс и ChatGPT'
+        : models.some(isGpt) ? 'ChatGPT' : 'нейросеть Яндекса с поиском';
       const cited = citedOnlyCount ? ` Ещё в ${citedOnlyCount} ${citedOnlyCount === 1 ? 'ответе' : 'ответах'} она взяла данные с вашего сайта, но вас не назвала.` : '';
-      const facts = `Назвали в ${m} из ${n} ${n === 1 ? 'ответа' : 'ответов'} на вопросы без вашего названия · ${who}.${cited} Готовность сайта и карточки к ИИ — ${readinessScore} из 100.`;
-      if (m === 0) return { code: 'bad', label: 'Нейросеть не называет вас', summary: facts };
-      if (m / n >= 0.75) return { code: 'good', label: 'Нейросеть советует вас', summary: facts };
-      return { code: 'mid', label: `Называет в ${m} из ${n} ответов`, summary: facts };
+      const facts = `Назвали в ${m} из ${n} ${n === 1 ? 'ответа' : 'ответов'} на вопросы, где вашего названия не было.${cited}`;
+      if (m === 0) return { code: 'bad', label: 'Нейросеть не называет вас', summary: facts, who };
+      if (m / n >= 0.75) return { code: 'good', label: 'Нейросеть советует вас', summary: facts, who };
+      return { code: 'mid', label: `Называет в ${m} из ${n} ответов`, summary: facts, who };
     }
 
     const topCompetitors = Object.entries(competitorCounts)
@@ -620,19 +622,19 @@
       '@context': 'https://schema.org',
       '@type': niche.schemaType,
       name: (point.name || 'Название компании').trim(),
-      description: `${(point.name || '').trim()} — ${(point.usp || niche.label).trim()} (${(point.city || 'Москва').trim()}, ${(point.district || '').trim()}).`,
+      description: `${(point.name || '').trim()} — ${(point.usp || niche.label).trim()}${point.city || point.district ? ` (${[point.city, point.district].filter(Boolean).join(', ')})` : ''}.`,
       url: (point.siteUrl || 'https://vash-site.ru').trim(),
       telephone: (point.phone || '+7 (XXX) XXX-XX-XX').trim(),
       priceRange: niche.priceRange,
       address: {
         '@type': 'PostalAddress',
         addressCountry: 'RU',
-        addressLocality: (point.city || 'Москва').trim(),
+        addressLocality: (point.city || 'Укажите город').trim(),
         streetAddress: (point.address || point.district || 'Укажите точный адрес').trim()
       },
       areaServed: {
         '@type': 'Place',
-        name: `${(point.city || 'Москва').trim()}, ${(point.district || 'район').trim()}`
+        name: `${(point.city || 'Укажите город').trim()}, ${(point.district || 'район').trim()}`
       },
       openingHours: (point.hours || 'Mo-Su 09:00-21:00').trim()
     };
@@ -645,7 +647,7 @@
   function generateLlmsTxt(point) {
     const niche = NeiroData.NICHES[point.niche] || NeiroData.NICHES.other;
     const name = (point.name || 'Название компании').trim();
-    const city = (point.city || 'Москва').trim();
+    const city = (point.city || 'Укажите город').trim();
     const district = (point.district || '').trim();
     const address = (point.address || district || 'Укажите точный адрес').trim();
     const usp = (point.usp || niche.label).trim();
@@ -740,7 +742,7 @@ Allow: /`;
     const niche = NeiroData.NICHES[point.niche] || NeiroData.NICHES.other;
     const vars = {
       name: (point.name || 'Наша точка').trim(),
-      city: (point.city || 'Москва').trim(),
+      city: (point.city || 'Укажите город').trim(),
       district: (point.district || 'вашем районе').trim(),
       address: (point.address || point.district || 'уточните адрес').trim(),
       usp: (point.usp || niche.label).trim()

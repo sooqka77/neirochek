@@ -203,5 +203,21 @@
   /* Нейросеть назвала вас именем с вашего же сайта («Футбольная школа ФК «ЗЕНИТ»» у «Чемпионики») и взяла данные с этого сайта — это вы */
   function namedBySite(line, fullText, m) { return related(line, m) && citesSite(fullText, m); }
 
-  return { build, find, mentions, related, citesSite, namedBySite, cleanCompetitorName, answerBody, skeleton, GENERIC };
+  /* Чем название отличается от других: «Школа робототехники «Айтишкино»» и «Айтишкино» → айтишкино */
+  function companyKey(name) {
+    const q = String(name || '').match(/[«"]([^«»"]{3,})[»"]/);
+    const all = words(q ? q[1] : name);
+    const own = all.filter(w => !w.split('-').every(x => GENERIC.has(x) || GENERIC_STEM.test(x) || /^(?:it|ит)$/.test(x)));
+    return (own.length ? own : all).join(' ');
+  }
+
+  /* Одну компанию нейросеть в разных ответах пишет по-разному — считаем её один раз. Показываем самое полное написание.
+   * lists — массивы названий по ответам; возвращает такие же массивы без разнобоя и повторов */
+  function unifyCompanies(lists) {
+    const best = new Map();
+    for (const l of lists) for (const n of l || []) { const k = companyKey(n); if (!best.has(k) || String(n).length > best.get(k).length) best.set(k, String(n)); }
+    return lists.map(l => [...new Set((l || []).map(n => best.get(companyKey(n))))]);
+  }
+
+  return { build, find, mentions, related, citesSite, namedBySite, companyKey, unifyCompanies, cleanCompetitorName, answerBody, skeleton, GENERIC };
 });
